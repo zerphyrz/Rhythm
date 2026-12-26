@@ -26,7 +26,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Rhythm"
+rootProject.name = "ZeroMix"
 include(":app")
 include(":native-audio")
 include(":macrobenchmark")

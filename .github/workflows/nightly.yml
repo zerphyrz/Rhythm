@@ -185,7 +185,7 @@ jobs:
             exit 0
           fi
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          MESSAGE="⚙️ <b>Rhythm Nightly Build Started</b>"
+          MESSAGE="⚙️ <b>ZeroMix Nightly Build Started</b>"
           MESSAGE+=$'\n\n'
           MESSAGE+="📦 <b>Version:</b> <code>${{ steps.version_info.outputs.name }}</code>"
           MESSAGE+=$'\n'
@@ -221,10 +221,10 @@ jobs:
         if: steps.check_version.outputs.should_run == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: Rhythm-Nightly-Artifacts
+          name: ZeroMix-Nightly-Artifacts
           path: |
-            app/build/outputs/apk/github/release/Rhythm-*-githubRelease*.apk
-            app/build/outputs/apk/fdroid/release/Rhythm-*-fdroidRelease*.apk
+            app/build/outputs/apk/github/release/ZeroMix-*-githubRelease*.apk
+            app/build/outputs/apk/fdroid/release/ZeroMix-*-fdroidRelease*.apk
           retention-days: 30
 
       # ── Notifications ────────────────────────────────────────────────────────
@@ -233,7 +233,7 @@ jobs:
         if: success() && steps.check_version.outputs.should_run == 'true'
         id: find_apk
         run: |
-          APK_PATH=$(find app/build/outputs/apk/github/release -name "Rhythm-*-githubRelease.apk" ! -name "*-arm64-v8a.apk" ! -name "*-armeabi-v7a.apk" ! -name "*-x86_64.apk" ! -name "*-x86.apk" | head -n 1)
+          APK_PATH=$(find app/build/outputs/apk/github/release -name "ZeroMix-*-githubRelease.apk" ! -name "*-arm64-v8a.apk" ! -name "*-armeabi-v7a.apk" ! -name "*-x86_64.apk" ! -name "*-x86.apk" | head -n 1)
           if [ -z "$APK_PATH" ]; then
             echo "No APK found — skipping notifications."
             echo "path=" >> $GITHUB_OUTPUT
@@ -257,7 +257,7 @@ jobs:
             exit 0
           fi
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          CAPTION="🎵 <b>Rhythm Nightly Build</b>"
+          CAPTION="🎵 <b>ZeroMix Nightly Build</b>"
           CAPTION+=$'\n\n'
           CAPTION+="📦 <b>Version:</b> <code>${{ steps.version_info.outputs.name }}</code>"
           CAPTION+=$'\n'
@@ -308,11 +308,11 @@ jobs:
 
           cat > /tmp/discord_payload.json <<EOF
           {
-            "username": "Rhythm CI",
-            "avatar_url": "https://github.com/cromaguy/Rhythm/raw/main/assets/icon.png",
+            "username": "ZeroMix CI",
+            "avatar_url": "https://github.com/zerphyrz/Rhythm/raw/main/assets/icon.png",
             "embeds": [
               {
-                "title": "🎵 Rhythm Nightly Build Available",
+                "title": "🎵 ZeroMix Nightly Build Available",
                 "description": "A new nightly build has been compiled and is ready for testing.",
                 "url": "${RUN_URL}",
                 "color": 7340031,
@@ -354,7 +354,7 @@ jobs:
                   }
                 ],
                 "footer": {
-                  "text": "Rhythm CI • Nightly Channel"
+                  "text": "ZeroMix CI • Nightly Channel"
                 },
                 "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
               }
@@ -380,7 +380,7 @@ jobs:
             exit 0
           fi
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          MESSAGE="❌ <b>Rhythm Nightly Build Failed</b>"
+          MESSAGE="❌ <b>ZeroMix Nightly Build Failed</b>"
           MESSAGE+=$'\n\n'
           MESSAGE+="📦 <b>Version:</b> <code>${{ steps.version_info.outputs.name }}</code>"
           MESSAGE+=$'\n'

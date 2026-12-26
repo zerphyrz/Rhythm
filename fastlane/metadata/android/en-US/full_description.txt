@@ -1,6 +1,6 @@
-Your Music, Your Rhythm
+Your Music, Your Mix
 
-Rhythm is a beautiful music player for Android. It brings your local library and streaming servers together in one calm, Material 3 Expressive experience.
+ZeroMix is a beautiful music player for Android. It brings your local library and streaming servers together in one calm, Material 3 Expressive experience.
 
 Listen your way
 Play FLAC, ALAC, Opus, WAV, MP3, OGG, AIFF and DSD with gapless playback and high resolution output. Connect a USB DAC for bit perfect playback, shape the sound with a ten band equalizer, or choose from over 6,000 AutoEQ profiles for your headphones.
@@ -12,9 +12,9 @@ Lyrics that keep up
 Follow synced lyrics from LRCLib, embedded tags and TTML, with word by word highlighting, translations and a quiet instrumental break indicator. Tap a line to seek or share a lyric card.
 
 Made to connect
-Stream from Subsonic compatible servers and Jellyfin, download albums for offline listening, and queue music from your home screen. Crossfade, AutoMix, ReplayGain, a sleep timer and Rhythm Guard hearing protection are built in.
+Stream from Subsonic compatible servers and Jellyfin, download albums for offline listening, and queue music from your home screen. Crossfade, AutoMix, ReplayGain, a sleep timer and ZeroMix Guard hearing protection are built in.
 
 Private by design
-No ads. No analytics. No accounts. Rhythm works fully offline and is proudly open source under GPL v3.
+No ads. No analytics. No accounts. ZeroMix works fully offline and is proudly open source under GPL v3.
 
-Your Music, Your Rhythm
+Your Music, Your Mix

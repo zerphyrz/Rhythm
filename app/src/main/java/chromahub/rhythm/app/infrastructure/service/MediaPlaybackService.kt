@@ -1030,7 +1030,7 @@ notificationManager.createNotificationChannel(channel)
 notificationManager.createNotificationChannel(sleepTimerChannel)
     }
     
-    private fun startForegroundWithNotification(title: String = "Rhythm Music", content: String = "Rhythm is starting.") {
+    private fun startForegroundWithNotification(title: String = "ZeroMix Music", content: String = "ZeroMix is starting.") {
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(content)
@@ -1953,7 +1953,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                     val prefs = getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
                     Song(
                         id = songId,
-                        title = prefs.getString("song_title", "Rhythm") ?: "Rhythm",
+                        title = prefs.getString("song_title", "ZeroMix") ?: "ZeroMix",
                         artist = prefs.getString("artist_name", "") ?: "",
                         album = prefs.getString("album_name", "") ?: "",
                         uri = Uri.EMPTY,
@@ -2422,7 +2422,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         
                         val song = Song(
                             id = songId,
-                            title = prefs.getString("song_title", "Rhythm") ?: "Rhythm",
+                            title = prefs.getString("song_title", "ZeroMix") ?: "ZeroMix",
                             artist = prefs.getString("artist_name", "") ?: "",
                             album = prefs.getString("album_name", "") ?: "",
                             uri = Uri.EMPTY,
@@ -3235,7 +3235,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 .setMediaId("root")
                 .setMediaMetadata(
                     MediaMetadata.Builder()
-                        .setTitle("Rhythm Music Library")
+                        .setTitle("ZeroMix Music Library")
                         .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_MIXED)
                         .setIsPlayable(false)
                         .setIsBrowsable(true)
@@ -4537,7 +4537,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             appendLine("Settings - AutoEQ: ${appSettings.autoEQProfile.value}")
             appendLine("Settings - Band levels: ${appSettings.equalizerBandLevels.value}")
             appendLine("")
-            appendLine("--- Rhythm Bass Boost ---")
+            appendLine("--- ZeroMix Bass Boost ---")
             appendLine("Processor: ${if (rhythmBassBoostProcessor != null) "initialized" else "null"}")
             rhythmBassBoostProcessor?.let { bb ->
                 appendLine("Enabled state: ${bb.isEnabled()}")
@@ -4547,7 +4547,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             appendLine("Settings - Strength: ${appSettings.bassBoostStrength.value}")
             appendLine("Available: $isBassBoostAvailable")
             appendLine("")
-            appendLine("--- Rhythm Spatialization ---")
+            appendLine("--- ZeroMix Spatialization ---")
             appendLine("Processor: ${if (rhythmSpatializationProcessor != null) "initialized" else "null"}")
             rhythmSpatializationProcessor?.let { sp ->
                 appendLine("Enabled state: ${sp.isEnabled()}")
@@ -4656,8 +4656,8 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     fun getSpatializationStatus(): String {
         return when {
             rhythmSpatializationProcessor == null -> "Not initialized"
-            !rhythmSpatializationProcessor!!.isEnabled() -> "Available (Rhythm-based)"
-            else -> "Active (Rhythm-based)"
+            !rhythmSpatializationProcessor!!.isEnabled() -> "Available (ZeroMix-based)"
+            else -> "Active (ZeroMix-based)"
         }
     }
 

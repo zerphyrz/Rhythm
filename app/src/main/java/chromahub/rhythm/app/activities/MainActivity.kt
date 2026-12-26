@@ -1259,7 +1259,7 @@ class MainActivity : AppCompatActivity() {
             OnboardingStep.STREAMING_SERVICE_CHOICE -> "Streaming Service Choice"
             OnboardingStep.STREAMING_SETUP -> "Streaming Setup"
             OnboardingStep.PERMISSIONS -> "Permissions"
-            OnboardingStep.RHYTHM_GUARD -> "Rhythm Guard"
+            OnboardingStep.RHYTHM_GUARD -> "ZeroMix Guard"
             OnboardingStep.UPDATER -> "Updates"
             OnboardingStep.FULL_TOUR_PROMPT -> "Setup Depth Choice"
             OnboardingStep.PROFILE -> "Setup Profile"
@@ -1273,7 +1273,7 @@ class MainActivity : AppCompatActivity() {
             OnboardingStep.MEDIA_SCAN -> "Media Scan"
             OnboardingStep.WIDGETS -> "Widgets"
             OnboardingStep.INTEGRATIONS -> "Integrations"
-            OnboardingStep.RHYTHM_STATS -> "Rhythm Stats"
+            OnboardingStep.RHYTHM_STATS -> "ZeroMix Stats"
             OnboardingStep.SETUP_FINISHED -> "Setup Finished"
             OnboardingStep.COMPLETE -> "Complete"
         }

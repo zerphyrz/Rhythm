@@ -9,6 +9,7 @@ package chromahub.rhythm.app.shared.presentation.screens.settings
 
 
 
+import chromahub.rhythm.app.infrastructure.network.ProjectRepository
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import androidx.compose.foundation.layout.PaddingValues
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
@@ -348,8 +349,8 @@ fun AboutScreen(
                         shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 20.dp, bottomEnd = 20.dp),
                         onClick = {
                             val allInfo = buildString {
-                                appendLine("=== Rhythm System Information ===")
-                                appendLine("App: Rhythm")
+                                appendLine("=== ZeroMix System Information ===")
+                                appendLine("App: ZeroMix")
                                 appendLine("Version: ${BuildConfig.VERSION_NAME}")
                                 appendLine("Build: ${BuildConfig.VERSION_CODE} ($buildVariant)")
                                 appendLine("Target SDK: ${appInfo.targetSdkVersion}")
@@ -510,8 +511,8 @@ fun AboutScreen(
                         item = SettingItem(
                             icon = RhythmIcons.BugReport,
                             title = context.getString(R.string.settings_about_report_bug),
-                            description = "github.com/cromaguy/Rhythm/issues",
-                            onClick = { openUrl("https://github.com/cromaguy/Rhythm/issues") }
+                            description = ProjectRepository.URL.removePrefix("https://"),
+                            onClick = { openUrl(ProjectRepository.URL) }
                         )
                     ),
                     toMaterial3SettingsItem(
@@ -528,20 +529,10 @@ fun AboutScreen(
                         context = context,
                         hapticFeedback = haptics,
                         item = SettingItem(
-                            icon = MaterialSymbolIcon("chat", filled = true),
-                            title = stringResource(R.string.aboutscreen_discord_community),
-                            description = "discord.gg/XjPyUYPQYc",
-                            onClick = { openUrl("https://discord.gg/XjPyUYPQYc") }
-                        )
-                    ),
-                    toMaterial3SettingsItem(
-                        context = context,
-                        hapticFeedback = haptics,
-                        item = SettingItem(
-                            icon = MaterialSymbolIcon("send", filled = true),
-                            title = stringResource(R.string.cd_telegram_support),
-                            description = "t.me/RhythmSupport",
-                            onClick = { openUrl("https://t.me/RhythmSupport") }
+                            icon = RhythmIcons.Code,
+                            title = stringResource(R.string.zm_about_based_on, ProjectRepository.ORIGINAL_NAME),
+                            description = ProjectRepository.ORIGINAL_URL.removePrefix("https://"),
+                            onClick = { openUrl(ProjectRepository.ORIGINAL_URL) }
                         )
                     ),
                     toMaterial3SettingsItem(

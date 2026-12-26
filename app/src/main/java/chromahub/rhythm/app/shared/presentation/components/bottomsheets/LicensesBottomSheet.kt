@@ -273,6 +273,15 @@ fun LicensesBottomSheet(
                 haptic = haptic
             ),
             licenseItem(
+                name = "Signalsmith Stretch",
+                description = context.getString(R.string.zm_licenses_signalsmith),
+                license = "MIT License",
+                url = "https://github.com/Signalsmith-Audio/signalsmith-stretch",
+                icon = RhythmIcons.Actions.Info,
+                context = context,
+                haptic = haptic
+            ),
+            licenseItem(
                 name = "Media3 FFmpeg Decoder",
                 description = context.getString(R.string.licenses_desc_media3_ffmpeg_decoder),
                 license = "Apache License (FFmpeg: LGPL)",

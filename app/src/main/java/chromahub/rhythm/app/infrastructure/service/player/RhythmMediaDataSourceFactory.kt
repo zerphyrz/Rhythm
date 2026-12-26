@@ -46,7 +46,7 @@ object RhythmMediaDataSourceFactory {
             .build()
 
         val upstreamFactory = OkHttpDataSource.Factory(okHttpClient)
-            .setUserAgent("Rhythm/${BuildConfig.VERSION_NAME} (Android)")
+            .setUserAgent("ZeroMix/${BuildConfig.VERSION_NAME} (Android)")
         val cacheDataSourceFactory = CacheDataSource.Factory()
             .setCache(AudioCacheManager.getCache(appContext))
             .setUpstreamDataSourceFactory(DefaultDataSource.Factory(appContext, upstreamFactory))

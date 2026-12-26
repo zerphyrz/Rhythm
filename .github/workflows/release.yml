@@ -53,14 +53,14 @@ jobs:
       - name: Generate checksums
         run: |
           cd app/build/outputs/apk/github/release
-          for file in Rhythm-*-githubRelease*.apk; do
+          for file in ZeroMix-*-githubRelease*.apk; do
             if [ -f "$file" ]; then
               sha256sum "$file" > "$file.sha256"
               md5sum "$file" > "$file.md5"
             fi
           done
           cd $GITHUB_WORKSPACE/app/build/outputs/apk/fdroid/release
-          for file in Rhythm-*-fdroidRelease*.apk; do
+          for file in ZeroMix-*-fdroidRelease*.apk; do
             if [ -f "$file" ]; then
               sha256sum "$file" > "$file.sha256"
               md5sum "$file" > "$file.md5"
@@ -87,12 +87,12 @@ jobs:
           prerelease: ${{ steps.prerelease.outputs.value }}
           body_path: release_notes.md
           files: |
-            app/build/outputs/apk/github/release/Rhythm-*-githubRelease*.apk
-            app/build/outputs/apk/github/release/Rhythm-*-githubRelease*.apk.sha256
-            app/build/outputs/apk/github/release/Rhythm-*-githubRelease*.apk.md5
-            app/build/outputs/apk/fdroid/release/Rhythm-*-fdroidRelease*.apk
-            app/build/outputs/apk/fdroid/release/Rhythm-*-fdroidRelease*.apk.sha256
-            app/build/outputs/apk/fdroid/release/Rhythm-*-fdroidRelease*.apk.md5
+            app/build/outputs/apk/github/release/ZeroMix-*-githubRelease*.apk
+            app/build/outputs/apk/github/release/ZeroMix-*-githubRelease*.apk.sha256
+            app/build/outputs/apk/github/release/ZeroMix-*-githubRelease*.apk.md5
+            app/build/outputs/apk/fdroid/release/ZeroMix-*-fdroidRelease*.apk
+            app/build/outputs/apk/fdroid/release/ZeroMix-*-fdroidRelease*.apk.sha256
+            app/build/outputs/apk/fdroid/release/ZeroMix-*-fdroidRelease*.apk.md5
 
       # ── Notifications ────────────────────────────────────────────────────────
 
@@ -100,7 +100,7 @@ jobs:
         if: success()
         id: find_apk
         run: |
-          APK_PATH=$(find app/build/outputs/apk/github/release -name "Rhythm-*-githubRelease.apk" ! -name "*-arm64-v8a.apk" ! -name "*-armeabi-v7a.apk" ! -name "*-x86_64.apk" ! -name "*-x86.apk" | head -n 1)
+          APK_PATH=$(find app/build/outputs/apk/github/release -name "ZeroMix-*-githubRelease.apk" ! -name "*-arm64-v8a.apk" ! -name "*-armeabi-v7a.apk" ! -name "*-x86_64.apk" ! -name "*-x86.apk" | head -n 1)
           if [ -z "$APK_PATH" ]; then
             echo "No APK found — skipping notifications."
             echo "path=" >> $GITHUB_OUTPUT
@@ -124,9 +124,9 @@ jobs:
           fi
           IS_BETA="${{ steps.prerelease.outputs.value }}"
           if [ "$IS_BETA" = "true" ]; then
-            BADGE="🔶 <b>Rhythm Beta Release</b>"
+            BADGE="🔶 <b>ZeroMix Beta Release</b>"
           else
-            BADGE="✅ <b>Rhythm Stable Release</b>"
+            BADGE="✅ <b>ZeroMix Stable Release</b>"
           fi
           RELEASE_URL="https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}"
           CAPTION="${BADGE}"
@@ -171,20 +171,20 @@ jobs:
 
           if [ "$IS_BETA" = "true" ]; then
             EMBED_COLOR=16744272   # orange #FF8010
-            EMBED_TITLE="🔶 Rhythm Beta Release"
-            EMBED_DESC="A new **beta release** of Rhythm is now available on GitHub!"
+            EMBED_TITLE="🔶 ZeroMix Beta Release"
+            EMBED_DESC="A new **beta release** of ZeroMix is now available on GitHub!"
             NOTE="This is a **beta/pre-release** build. Please report issues on [GitHub Issues](https://github.com/${{ github.repository }}/issues)."
           else
             EMBED_COLOR=5763719    # green #57F287
-            EMBED_TITLE="✅ Rhythm Stable Release"
-            EMBED_DESC="A new **stable release** of Rhythm is now available — update recommended!"
+            EMBED_TITLE="✅ ZeroMix Stable Release"
+            EMBED_DESC="A new **stable release** of ZeroMix is now available — update recommended!"
             NOTE="Turn on **Auto-Backup** in Settings so you can always recover your data."
           fi
 
           cat > /tmp/discord_payload.json <<EOF
           {
-            "username": "Rhythm Releases",
-            "avatar_url": "https://github.com/cromaguy/Rhythm/raw/main/assets/icon.png",
+            "username": "ZeroMix Releases",
+            "avatar_url": "https://github.com/zerphyrz/Rhythm/raw/main/assets/icon.png",
             "embeds": [
               {
                 "title": "${EMBED_TITLE}",
@@ -214,7 +214,7 @@ jobs:
                   }
                 ],
                 "footer": {
-                  "text": "Rhythm CI • Release Channel"
+                  "text": "ZeroMix CI • Release Channel"
                 },
                 "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
               }

@@ -126,4 +126,6 @@
     <string name="zm_previous">Previous song</string>
     <string name="zm_next">Next song</string>
     <string name="zm_play_pause">Play or pause</string>
+    <string name="zm_about_based_on">Based on %1$s</string>
+    <string name="zm_licenses_signalsmith">Pitch and tempo changes that keep the sound clean</string>
 </resources>

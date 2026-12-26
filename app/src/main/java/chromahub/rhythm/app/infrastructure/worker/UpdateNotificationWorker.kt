@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.worker
 
+import chromahub.rhythm.app.infrastructure.network.ProjectRepository
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -216,7 +217,7 @@ class UpdateNotificationWorker(
 
                 // Also check releases for any equal/higher Stable or Beta releases
                 var releaseVersionTag: String? = null
-                val releasesResponse = gitHubApiService.getReleases("cromaguy", "Rhythm")
+                val releasesResponse = gitHubApiService.getReleases(ProjectRepository.OWNER, ProjectRepository.NAME)
                 if (releasesResponse.isSuccessful && releasesResponse.body() != null) {
                     val allReleases = releasesResponse.body()
                     val bestRelease = allReleases?.filter { !it.draft }?.maxWithOrNull { r1, r2 ->
@@ -267,16 +268,16 @@ class UpdateNotificationWorker(
             // Fetch releases for stable or beta channels with conditional headers
             val response = if (channel == "beta") {
                 gitHubApiService.getReleasesWithHeaders(
-                    owner = "cromaguy",
-                    repo = "Rhythm",
+                    owner = ProjectRepository.OWNER,
+                    repo = ProjectRepository.NAME,
                     perPage = 10,
                     ifNoneMatch = lastETag,
                     ifModifiedSince = lastModified
                 )
             } else {
                 gitHubApiService.getLatestReleaseWithHeaders(
-                    owner = "cromaguy",
-                    repo = "Rhythm",
+                    owner = ProjectRepository.OWNER,
+                    repo = ProjectRepository.NAME,
                     ifNoneMatch = lastETag,
                     ifModifiedSince = lastModified
                 )

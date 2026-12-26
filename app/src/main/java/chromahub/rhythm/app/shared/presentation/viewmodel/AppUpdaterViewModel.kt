@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.shared.presentation.viewmodel
 
+import chromahub.rhythm.app.infrastructure.network.ProjectRepository
 import android.Manifest
 import android.app.Application
 import android.app.NotificationChannel
@@ -118,8 +119,8 @@ class AppUpdaterViewModel(
     private val updateDownloadCompletionAutoDismissMs = 7000L
 
     // GitHub repository information
-    private val githubOwner = "cromaguy"
-    private val githubRepo = "Rhythm"
+    private val githubOwner = ProjectRepository.OWNER
+    private val githubRepo = ProjectRepository.NAME
 
     // Update check interval (6 hours)
     private val updateCheckInterval = TimeUnit.HOURS.toMillis(6)
@@ -749,7 +750,7 @@ class AppUpdaterViewModel(
                             "Bug fixes and optimizations",
                         ),
                     knownIssues = emptyList(),
-                    downloadUrl = "https://github.com/cromaguy/Rhythm/releases",
+                    downloadUrl = ProjectRepository.RELEASES_URL,
                     apkAssetName = "rhythm-release.apk",
                     apkSize = 0,
                     releaseNotes = "Test update",
@@ -986,7 +987,7 @@ class AppUpdaterViewModel(
                     Request
                         .Builder()
                         .url(downloadUrl)
-                        .header("User-Agent", "Rhythm-App/${BuildConfig.VERSION_NAME} (Android)")
+                        .header("User-Agent", "ZeroMix-App/${BuildConfig.VERSION_NAME} (Android)")
 
                 // Add range header if resuming
                 if (existingLength > 0 && activeDownload != null) {

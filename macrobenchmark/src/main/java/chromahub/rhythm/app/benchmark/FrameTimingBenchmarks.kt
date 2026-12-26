@@ -276,6 +276,6 @@ class FrameTimingBenchmarks {
     }
 
     private companion object {
-        const val APP_PACKAGE = "chromahub.rhythm.app"
+        const val APP_PACKAGE = "io.github.zerphyrz.zeromix"
     }
 }

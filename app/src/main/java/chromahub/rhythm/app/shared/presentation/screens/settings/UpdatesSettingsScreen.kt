@@ -7,6 +7,7 @@
 
 package chromahub.rhythm.app.shared.presentation.screens.settings
 
+import chromahub.rhythm.app.infrastructure.network.ProjectRepository
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
 import chromahub.rhythm.app.ui.theme.ActiveItemShape
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
@@ -221,7 +222,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
             knownIssues = listOf(
                 "Simulated sandbox mode overrides actual remote check updates."
             ),
-            downloadUrl = "https://github.com/cromaguy/Rhythm/releases",
+            downloadUrl = ProjectRepository.RELEASES_URL,
             apkAssetName = "rhythm-v3.2.0-beta.apk",
             apkSize = 18454937, // ~17.6 MB
             releaseNotes = "Simulated update notes",
@@ -332,7 +333,7 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
         activeDownloadedFile != null -> "Version ${activeLatestVersion?.versionName ?: "?"} is ready to install"
         activeUpdateAvailable -> "Version ${activeLatestVersion?.versionName ?: "?"} • ${activeLatestVersion?.let { updaterViewModel.getReadableFileSize(it.apkSize) } ?: ""}"
         !autoCheckForUpdates -> context.getString(R.string.updates_auto_disabled)
-        else -> "Rhythm is up to date with the latest features and security updates"
+        else -> "ZeroMix is up to date with the latest features and security updates"
     }
 
     val headerBlendHeight = 24.dp
@@ -894,9 +895,9 @@ fun UpdatesSettingsScreen(onBackClick: () -> Unit) {
                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
                             val tag = currentVersion.versionName
                             val releaseUrl = if (tag.startsWith("v", ignoreCase = true)) {
-                                "https://github.com/cromaguy/Rhythm/releases/tag/$displayVersionName"
+                                "${ProjectRepository.RELEASES_URL}/tag/$displayVersionName"
                             } else {
-                                "https://github.com/cromaguy/Rhythm/releases/tag/v$displayVersionName"
+                                "${ProjectRepository.RELEASES_URL}/tag/v$displayVersionName"
                             }
                             try {
                                 val intent = Intent(Intent.ACTION_VIEW, (releaseUrl).toUri())

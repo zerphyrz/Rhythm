@@ -1308,7 +1308,7 @@ fun SettingsTipsRow(
                 "Expressive player active with $styleLabel backdrop"
             } else {
                 val posLabel = if (materialMoveControlsUp) "top" else "bottom"
-                "Rhythm player active with bar controls at $posLabel"
+                "ZeroMix player active with bar controls at $posLabel"
             }
             add(
                 SettingsTipData(

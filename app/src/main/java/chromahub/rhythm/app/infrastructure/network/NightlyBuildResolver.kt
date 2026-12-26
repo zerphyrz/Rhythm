@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.network
 
+import chromahub.rhythm.app.infrastructure.network.ProjectRepository
 import android.content.Context
 import android.util.Log
 import chromahub.rhythm.app.util.ChangelogFilter
@@ -29,16 +30,16 @@ data class NightlyBuild(
 object NightlyBuildResolver {
     private const val TAG = "NightlyBuildResolver"
 
-    private const val OWNER = "cromaguy"
-    private const val REPO = "Rhythm"
+    private const val OWNER = ProjectRepository.OWNER
+    private const val REPO = ProjectRepository.NAME
     private const val WORKFLOW_FILE = "nightly.yml"
     private const val BRANCH = "main"
-    private const val ARTIFACT_NAME = "Rhythm-Nightly-Artifacts"
+    private const val ARTIFACT_NAME = "ZeroMix-Nightly-Artifacts"
     private const val RUNS_TO_SCAN = 15
 
-    const val ARTIFACT_FILE_NAME = "Rhythm-Nightly-Artifacts.zip"
+    const val ARTIFACT_FILE_NAME = "ZeroMix-Nightly-Artifacts.zip"
     const val DOWNLOAD_URL =
-        "https://nightly.link/cromaguy/Rhythm/workflows/nightly.yml/main/Rhythm-Nightly-Artifacts.zip"
+        "https://nightly.link/${ProjectRepository.OWNER}/${ProjectRepository.NAME}/workflows/nightly.yml/main/ZeroMix-Nightly-Artifacts.zip"
 
     private const val CACHE_PREFS = "nightly_version_cache"
     private const val KEY_CACHED_SHA = "cached_sha"
@@ -144,7 +145,7 @@ object NightlyBuildResolver {
             rawClient.newCall(
                 Request.Builder()
                     .url(url)
-                    .header("User-Agent", "Rhythm-Updater")
+                    .header("User-Agent", "ZeroMix-Updater")
                     .build()
             ).execute().use { response ->
                 if (response.isSuccessful) response.body.string() else null

@@ -80,8 +80,8 @@ class MultiScrobblerManager private constructor(context: Context) {
                 put("track_name", track)
                 if (!album.isNullOrBlank()) put("release_name", album)
                 put("additional_info", JSONObject().apply {
-                    put("media_player", "Rhythm")
-                    put("submission_client", "Rhythm Android")
+                    put("media_player", "ZeroMix")
+                    put("submission_client", "ZeroMix Android")
                     put("submission_client_version", BuildConfig.VERSION_NAME)
                 })
             }
@@ -280,7 +280,7 @@ class MultiScrobblerManager private constructor(context: Context) {
         val req = Request.Builder()
             .url("$LISTENBRAINZ_BASE/1/submit-listens")
             .header("Authorization", "Token $token")
-            .header("User-Agent", "Rhythm/${BuildConfig.VERSION_NAME}")
+            .header("User-Agent", "ZeroMix/${BuildConfig.VERSION_NAME}")
             .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))
             .build()
         http.newCall(req).execute().use { resp ->
@@ -313,7 +313,7 @@ class MultiScrobblerManager private constructor(context: Context) {
         }.build()
         val req = Request.Builder()
             .url("$LIBREFM_BASE/2.0/")
-            .header("User-Agent", "Rhythm/${BuildConfig.VERSION_NAME}")
+            .header("User-Agent", "ZeroMix/${BuildConfig.VERSION_NAME}")
             .post(form)
             .build()
         return http.newCall(req).execute().use { resp ->
@@ -339,7 +339,7 @@ class MultiScrobblerManager private constructor(context: Context) {
         }
         val req = Request.Builder()
             .url("$base/apis/mlj_1/newscrobble")
-            .header("User-Agent", "Rhythm/${BuildConfig.VERSION_NAME}")
+            .header("User-Agent", "ZeroMix/${BuildConfig.VERSION_NAME}")
             .post(json.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
             .build()
         http.newCall(req).execute().use { resp -> resp.isSuccessful }
