@@ -522,7 +522,7 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                             description = context.getString(R.string.settings_scan_library_now_desc),
                             onClick = {
                                 HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                                musicViewModel.refreshLibrary(showMediaScanLoader = false)
+                                musicViewModel.refreshLibrary()
                                 Toast.makeText(
                                     context,
                                     context.getString(R.string.library_manual_scan_started),
@@ -1330,7 +1330,7 @@ fun MediaScanSettingsScreen(onBackClick: () -> Unit) {
                                 val changed = appSettings.minimumDuration.value != newDuration
                                 appSettings.setMinimumDuration(newDuration)
                                 if (changed) {
-                                    musicViewModel.refreshLibrary(showMediaScanLoader = false)
+                                    musicViewModel.refreshLibrary()
                                 }
                                 showDurationBottomSheet = false
                             },

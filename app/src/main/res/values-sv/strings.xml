@@ -115,20 +115,8 @@
     <string name="operation_importing_playlist">Importerar spellistafil…</string>
     <string name="notification_operations_channel_name">ZeroMix Bibliotek</string>
     <string name="notification_operations_channel_desc">Framsteg och resultat för biblioteksskanningar och spelliståtgärder</string>
-    <string name="notification_media_scan_title">ZeroMix Biblioteksskanning</string>
-    <string name="notification_media_scan_stage_songs">Skannar enhetslagring för ljudspår…</string>
-    <string name="notification_media_scan_stage_saving">Optimera och spara ljudspårdatabasen…</string>
-    <string name="notification_media_scan_stage_finishing">Slutför ljudindexering…</string>
-    <string name="notification_media_scan_complete_pending_setup">Ljudskanning avslutad, initiering av bakgrundsuppgifter…</string>
-    <string name="notification_media_scan_cancelled">Biblioteksskanningen avbröts.</string>
-    <string name="notification_media_scan_failed">Bibliotekssökning misslyckades. Kontrollera lagringsbehörigheterna och försök igen.</string>
     <string name="notification_playlist_export_title">ZeroMix Biblioteksexport</string>
     <string name="notification_playlist_import_title">ZeroMix Biblioteksimport</string>
-    <string name="notification_library_setup_title">ZeroMix Biblioteksinställningar</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">Biblioteket är optimerat och klart: %1$d spår, %2$d album, %3$d artister</item>
-        <item quantity="other">Biblioteket är optimerat och klart: %1$d spår, %2$d album, %3$d artister</item>
-    </plurals>
     <string name="notification_playlist_not_found">Exporten avbröts: målspellistan hittades inte.</string>
     <string name="notification_no_playlists_to_export">Exporten avbröts: inga spellistor hittades för säkerhetskopiering.</string>
     <string name="notification_operation_timed_out">Operationen tog timeout. Försök igen.</string>
@@ -351,11 +339,6 @@
     <string name="library_loading_albums">Laddar album…</string>
     <string name="library_loading_artists">Laddar artister…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Indexerar ljudfiler…</string>
-    <string name="detecting_genres">Analyserar spårgenrer…</string>
-    <string name="fetching_artwork">Löser albumomslag…</string>
-    <string name="extracting_metadata">Extraherar spårdetaljer…</string>
-    <string name="processing_library">Optimerar bibliotek…</string>
     <string name="library_no_songs">Inga låtar än</string>
     <string name="library_unknown_year">Okänt år</string>
     <string name="library_start_collection">Börja bygga din musiksamling</string>
@@ -398,7 +381,6 @@
     <string name="common_library">Bibliotek</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Din musik, din ZeroMix</string>
-    <string name="splash_ready">Redo att groove!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1670,7 +1652,6 @@
     <string name="settings_miniplayer_tablet_layout">Surfplattas layout på telefonen</string>
     <string name="settings_miniplayer_tablet_layout_desc">Använd minispelare i tablettstil på telefoner</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Skanning</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Sök i ZeroMix-inställningar…</string>
     <string name="clear_search">Rensa sökning</string>
@@ -2173,8 +2154,6 @@
     <string name="library_sort_date_modified">Ändringsdatum</string>
     <string name="library_sort_ascending">Stigande</string>
     <string name="library_sort_descending">Fallande</string>
-    <string name="library_scan_songs">Skannar låtar…</string>
-    <string name="library_scan_media">Skannar media…</string>
     <string name="library_category_all">Alla</string>
     <string name="library_category_short">Kort (&lt; 3 min)</string>
     <string name="library_category_medium">Medium (3–5 min)</string>

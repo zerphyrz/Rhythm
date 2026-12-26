@@ -114,19 +114,8 @@
     <string name="operation_importing_playlist">Đang nhập tệp danh sách phát…</string>
     <string name="notification_operations_channel_name">Thư viện ZeroMix</string>
     <string name="notification_operations_channel_desc">Tiến trình và kết quả của việc quét thư viện và các hành động trong danh sách phát</string>
-    <string name="notification_media_scan_title">Quét thư viện ZeroMix</string>
-    <string name="notification_media_scan_stage_songs">Đang quét bộ nhớ thiết bị để tìm các bản âm thanh…</string>
-    <string name="notification_media_scan_stage_saving">Tối ưu hóa và lưu cơ sở dữ liệu bản âm thanh…</string>
-    <string name="notification_media_scan_stage_finishing">Hoàn tất việc lập chỉ mục âm thanh…</string>
-    <string name="notification_media_scan_complete_pending_setup">Quá trình quét âm thanh đã hoàn tất, đang khởi chạy tác vụ nền…</string>
-    <string name="notification_media_scan_cancelled">Quá trình quét thư viện đã bị hủy.</string>
-    <string name="notification_media_scan_failed">Quét thư viện không thành công. Hãy kiểm tra quyền lưu trữ và thử lại.</string>
     <string name="notification_playlist_export_title">Xuất thư viện ZeroMix</string>
     <string name="notification_playlist_import_title">Nhập thư viện ZeroMix</string>
-    <string name="notification_library_setup_title">Thiết lập thư viện ZeroMix</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="other">Thư viện đã được tối ưu hóa và sẵn sàng: bản nhạc %1$d, album %2$d, nghệ sĩ %3$d</item>
-    </plurals>
     <string name="notification_playlist_not_found">Quá trình xuất bị hủy: không tìm thấy danh sách phát mục tiêu.</string>
     <string name="notification_no_playlists_to_export">Quá trình xuất bị hủy: không tìm thấy danh sách phát nào để sao lưu.</string>
     <string name="notification_operation_timed_out">Thao tác đã hết thời gian chờ. Vui lòng thử lại.</string>
@@ -341,11 +330,6 @@
     <string name="library_loading_albums">Đang tải album…</string>
     <string name="library_loading_artists">Đang tải nghệ sĩ…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Lập chỉ mục các tập tin âm thanh…</string>
-    <string name="detecting_genres">Phân tích thể loại bài hát…</string>
-    <string name="fetching_artwork">Giải quyết ảnh bìa album…</string>
-    <string name="extracting_metadata">Đang trích xuất chi tiết bản nhạc…</string>
-    <string name="processing_library">Tối ưu hóa thư viện…</string>
     <string name="library_no_songs">Chưa có bài hát nào</string>
     <string name="library_unknown_year">Năm không rõ</string>
     <string name="library_start_collection">Bắt đầu xây dựng bộ sưu tập nhạc của bạn</string>
@@ -387,7 +371,6 @@
     <string name="common_library">Thư viện</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Âm nhạc của bạn, ZeroMix của bạn</string>
-    <string name="splash_ready">Sẵn sàng lao vào!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1655,7 +1638,6 @@
     <string name="settings_miniplayer_tablet_layout">Bố cục máy tính bảng trên điện thoại</string>
     <string name="settings_miniplayer_tablet_layout_desc">Sử dụng trình phát mini kiểu máy tính bảng trên điện thoại</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Đang quét</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Tìm kiếm cài đặt ZeroMix…</string>
     <string name="clear_search">Xóa tìm kiếm</string>
@@ -2154,8 +2136,6 @@
     <string name="library_sort_date_modified">Ngày sửa đổi</string>
     <string name="library_sort_ascending">Tăng dần</string>
     <string name="library_sort_descending">Giảm dần</string>
-    <string name="library_scan_songs">Đang quét bài hát…</string>
-    <string name="library_scan_media">Đang quét phương tiện…</string>
     <string name="library_category_all">Tất cả</string>
     <string name="library_category_short">Ngắn (&lt; 3 phút)</string>
     <string name="library_category_medium">Trung bình (3–5 phút)</string>

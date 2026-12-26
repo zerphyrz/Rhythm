@@ -1678,7 +1678,6 @@ fun LibraryScreen(
             }
             
             val isBackgroundProcessing by musicViewModel.isBackgroundProcessing.collectAsState()
-            val isMediaScanning by musicViewModel.isMediaScanning.collectAsState()
             val isGenreDetectionRunning by musicViewModel.isGenreDetectionRunning.collectAsState()
             val isFetchingArtwork by musicViewModel.isFetchingArtwork.collectAsState()
             val isExtractingMetadata by musicViewModel.isExtractingMetadata.collectAsState()
@@ -2189,22 +2188,6 @@ fun LibraryScreen(
                                         .zIndex(5f)
                                 )
                             }
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible = isMediaScanning,
-                            enter = fadeIn() + expandVertically(),
-                            exit = fadeOut() + shrinkVertically(),
-                            modifier = with(this@Box) {
-                                Modifier
-                                    .fillMaxWidth()
-                                    .align(Alignment.TopCenter)
-                                    .padding(top = 8.dp)
-                            }
-                        ) {
-                            LibraryScanProgressBanner(musicViewModel = musicViewModel)
-                        }
-
-
-
                         val activeTabId = visibleTabIds.getOrNull(pagerState.currentPage) ?: ""
                         val hasContent = when (activeTabId) {
                             "SONGS" -> songs.isNotEmpty()
@@ -7206,80 +7189,3 @@ fun YearGroupedSongsContent(
         )
     }
 }
-
-@Composable
-fun LibraryScanProgressBanner(
-    musicViewModel: MusicViewModel,
-    modifier: Modifier = Modifier
-) {
-    val scanProgress by musicViewModel.scanProgress.collectAsState()
-    val context = androidx.compose.ui.platform.LocalContext.current
-
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        ),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val infiniteTransition = rememberInfiniteTransition(label = "scanIconRotation")
-            val rotation by infiniteTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(2000, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart
-                ),
-                label = "rotation"
-            )
-            
-            Icon(
-                imageVector = RhythmIcons.Refresh,
-                contentDescription = stringResource(R.string.settings_scanning),
-                modifier = Modifier
-                    .size(24.dp)
-                    .graphicsLayer { rotationZ = rotation }
-            )
-            
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = when (scanProgress.stage) {
-                        is ScanPhase.Songs -> context.getString(R.string.library_scan_songs)
-                        is ScanPhase.Incremental -> context.getString(R.string.library_scan_media)
-                        is ScanPhase.SavingDb -> context.getString(R.string.library_scan_media)
-                        else -> context.getString(R.string.library_scan_media)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-                if (scanProgress.total > 0) {
-                    Text(
-                        text = "${scanProgress.current} / ${scanProgress.total}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                    )
-                }
-            }
-            
-            M3CircularLoader(
-                modifier = Modifier.size(20.dp),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                strokeWidth = 2f
-            )
-        }
-    }
-}
-
-
-
-

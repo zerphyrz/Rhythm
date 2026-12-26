@@ -117,22 +117,8 @@
     <string name="operation_importing_playlist">Імпорт файлу списку відтворення…</string>
     <string name="notification_operations_channel_name">ZeroMix Бібліотека</string>
     <string name="notification_operations_channel_desc">Хід і результати для сканування бібліотеки та дій зі списком відтворення</string>
-    <string name="notification_media_scan_title">ZeroMix Сканування бібліотеки</string>
-    <string name="notification_media_scan_stage_songs">Сканування пам’яті пристрою для аудіодоріжок…</string>
-    <string name="notification_media_scan_stage_saving">Оптимізація та збереження бази даних звукових доріжок…</string>
-    <string name="notification_media_scan_stage_finishing">Завершення індексування аудіо…</string>
-    <string name="notification_media_scan_complete_pending_setup">Сканування аудіо завершено, ініціалізація фонових завдань…</string>
-    <string name="notification_media_scan_cancelled">Сканування бібліотеки скасовано.</string>
-    <string name="notification_media_scan_failed">Помилка сканування бібліотеки. Перевірте дозволи на зберігання та повторіть спробу.</string>
     <string name="notification_playlist_export_title">ZeroMix Експорт бібліотеки</string>
     <string name="notification_playlist_import_title">ZeroMix Імпорт бібліотеки</string>
-    <string name="notification_library_setup_title">ZeroMix Налаштування бібліотеки</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">Бібліотека оптимізована та готова: %1$d треків, %2$d альбомів, %3$d виконавців</item>
-        <item quantity="few">Бібліотека оптимізована та готова: %1$d треків, %2$d альбомів, %3$d виконавців</item>
-        <item quantity="many">Бібліотека оптимізована та готова: %1$d треків, %2$d альбомів, %3$d виконавців</item>
-        <item quantity="other">Бібліотека оптимізована та готова: %1$d треків, %2$d альбомів, %3$d виконавців</item>
-    </plurals>
     <string name="notification_playlist_not_found">Експорт скасовано: цільовий список відтворення не знайдено.</string>
     <string name="notification_no_playlists_to_export">Експорт скасовано: не знайдено списків відтворення для резервного копіювання.</string>
     <string name="notification_operation_timed_out">Час очікування операції минув. Спробуйте ще раз.</string>
@@ -371,11 +357,6 @@
     <string name="library_loading_albums">Завантаження альбомів…</string>
     <string name="library_loading_artists">Завантаження виконавців…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Індексування аудіофайлів…</string>
-    <string name="detecting_genres">Аналіз жанрів композицій…</string>
-    <string name="fetching_artwork">Вирішення обкладинки альбому…</string>
-    <string name="extracting_metadata">Отримання деталей треку…</string>
-    <string name="processing_library">Оптимізація бібліотеки…</string>
     <string name="library_no_songs">Пісень ще немає</string>
     <string name="library_unknown_year">Невідомий рік</string>
     <string name="library_start_collection">Почніть створювати свою музичну колекцію</string>
@@ -420,7 +401,6 @@
     <string name="common_library">Бібліотека</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Ваша музика, ваш ZeroMix</string>
-    <string name="splash_ready">Готовий до роботи!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1700,7 +1680,6 @@
     <string name="settings_miniplayer_tablet_layout">Схема планшета на телефоні</string>
     <string name="settings_miniplayer_tablet_layout_desc">Використовуйте міні-плеєр у стилі планшета на телефонах</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Сканування</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Пошук ZeroMix Налаштування…</string>
     <string name="clear_search">Очистити пошук</string>
@@ -2211,8 +2190,6 @@
     <string name="library_sort_date_modified">Дата зміни</string>
     <string name="library_sort_ascending">За зростанням</string>
     <string name="library_sort_descending">За спаданням</string>
-    <string name="library_scan_songs">Сканування пісень…</string>
-    <string name="library_scan_media">Сканування носія…</string>
     <string name="library_category_all">Усі</string>
     <string name="library_category_short">Короткий (&lt; 3 хв)</string>
     <string name="library_category_medium">Середній (3–5 хв)</string>

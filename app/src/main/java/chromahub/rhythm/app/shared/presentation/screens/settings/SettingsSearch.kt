@@ -2933,7 +2933,7 @@ fun buildSettingsSearchIndex(context: Context, streaming: Boolean = false): List
         add(SearchableSettingItem(
             id = "notifications_library_operations",
             title = context.getString(R.string.settings_library_operations_notifications),
-            description = context.getString(R.string.settings_library_operations_notifications_desc),
+            description = context.getString(R.string.zm_library_notifications_desc),
             keywords = listOf("library", "operations", "scan", "notifications", "sync"),
             icon = RhythmIcons.Notifications,
             route = SettingsRoutes.NOTIFICATIONS,

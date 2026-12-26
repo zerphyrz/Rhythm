@@ -119,24 +119,8 @@
     <string name="operation_importing_playlist">جارٍ استيراد ملف قائمة التشغيل…</string>
     <string name="notification_operations_channel_name">مكتبة ZeroMix.</string>
     <string name="notification_operations_channel_desc">التقدم والنتائج لعمليات مسح المكتبة وإجراءات قائمة التشغيل</string>
-    <string name="notification_media_scan_title">ZeroMix مسح المكتبة</string>
-    <string name="notification_media_scan_stage_songs">مسح مساحة تخزين الجهاز بحثًا عن المسارات الصوتية…</string>
-    <string name="notification_media_scan_stage_saving">تحسين وحفظ قاعدة بيانات المسارات الصوتية…</string>
-    <string name="notification_media_scan_stage_finishing">استكمال الفهرسة الصوتية…</string>
-    <string name="notification_media_scan_complete_pending_setup">تم الانتهاء من المسح الصوتي، وتهيئة مهام الخلفية…</string>
-    <string name="notification_media_scan_cancelled">تم إلغاء فحص المكتبة.</string>
-    <string name="notification_media_scan_failed">فشل فحص المكتبة. تحقق من أذونات التخزين وحاول مرة أخرى.</string>
     <string name="notification_playlist_export_title">تصدير المكتبة ZeroMix.</string>
     <string name="notification_playlist_import_title">استيراد المكتبة ZeroMix.</string>
-    <string name="notification_library_setup_title">إعداد المكتبة ZeroMix.</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="zero">المكتبة محسنة وجاهزة: %1$d مقطع صوتي، %2$d ألبوم، %3$d فنان</item>
-        <item quantity="one">المكتبة محسنة وجاهزة: %1$d مقطع صوتي، %2$d ألبوم، %3$d فنان</item>
-        <item quantity="two">المكتبة محسنة وجاهزة: %1$d مقطع صوتي، %2$d ألبوم، %3$d فنان</item>
-        <item quantity="few">المكتبة محسنة وجاهزة: %1$d مقطع صوتي، %2$d ألبوم، %3$d فنان</item>
-        <item quantity="many">المكتبة محسنة وجاهزة: %1$d مقطع صوتي، %2$d ألبوم، %3$d فنان</item>
-        <item quantity="other">المكتبة محسنة وجاهزة: %1$d مقطع صوتي، %2$d ألبوم، %3$d فنان</item>
-    </plurals>
     <string name="notification_playlist_not_found">تم إحباط التصدير: لم يتم العثور على قائمة التشغيل المستهدفة.</string>
     <string name="notification_no_playlists_to_export">تم إحباط التصدير: لم يتم العثور على قوائم تشغيل للنسخ الاحتياطي.</string>
     <string name="notification_operation_timed_out">انتهت مهلة العملية. يرجى المحاولة مرة أخرى.</string>
@@ -391,11 +375,6 @@
     <string name="library_loading_albums">جارٍ تحميل الألبومات…</string>
     <string name="library_loading_artists">جارٍ تحميل الفنانين…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">فهرسة الملفات الصوتية…</string>
-    <string name="detecting_genres">تحليل أنواع المسارات…</string>
-    <string name="fetching_artwork">حل صورة الألبوم…</string>
-    <string name="extracting_metadata">استخراج تفاصيل المسار…</string>
-    <string name="processing_library">تحسين المكتبة…</string>
     <string name="library_no_songs">لا توجد أغاني بعد</string>
     <string name="library_unknown_year">سنة غير معروفة</string>
     <string name="library_start_collection">ابدأ في بناء مجموعتك الموسيقية</string>
@@ -442,7 +421,6 @@
     <string name="common_library">المكتبة</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">الموسيقى الخاصة بك، ZeroMix</string>
-    <string name="splash_ready">جاهز للانطلاق</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1730,7 +1708,6 @@
     <string name="settings_miniplayer_tablet_layout">تخطيط الجهاز اللوحي على الهاتف</string>
     <string name="settings_miniplayer_tablet_layout_desc">استخدم مشغلًا صغيرًا على غرار الكمبيوتر اللوحي على الهواتف</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">المسح</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">ابحث عن إعدادات ZeroMix…</string>
     <string name="clear_search">مسح البحث</string>
@@ -2249,8 +2226,6 @@
     <string name="library_sort_date_modified">تاريخ التعديل</string>
     <string name="library_sort_ascending">صاعد</string>
     <string name="library_sort_descending">النزول</string>
-    <string name="library_scan_songs">مسح الأغاني…</string>
-    <string name="library_scan_media">مسح الوسائط…</string>
     <string name="library_category_all">الكل</string>
     <string name="library_category_short">قصير (&lt; 3 دقائق)</string>
     <string name="library_category_medium">متوسط (3–5 دقائق)</string>

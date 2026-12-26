@@ -99,9 +99,7 @@ fun PermissionHandler(
     onSetIsInitializingApp: (Boolean) -> Unit, // Callback to update state
     musicViewModel: MusicViewModel = rememberMusicViewModel(),
     updaterViewModel: AppUpdaterViewModel = rememberAppUpdaterViewModel(),
-    streamingViewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel(),
-    showMediaScanLoader: Boolean,
-    onShowMediaScanLoaderChange: (Boolean) -> Unit
+    streamingViewModel: StreamingMusicViewModel = rememberStreamingMusicViewModel()
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -311,8 +309,7 @@ fun PermissionHandler(
         currentOnboardingStep = OnboardingStep.COMPLETE
         appSettings.setOnboardingResumeStep("")
         if (!initialMediaScanCompleted && !musicViewModel.isLibraryRefreshing.value && appSettings.appMode.value != "STREAMING") {
-            onShowMediaScanLoaderChange(true)
-            musicViewModel.refreshLibrary(showMediaScanLoader = false)
+            musicViewModel.refreshLibrary()
         }
     }
     
@@ -510,9 +507,8 @@ fun PermissionHandler(
                             }
                         }
                         OnboardingStep.MEDIA_SCAN -> {
-                            musicViewModel.refreshLibrary(showMediaScanLoader = false)
-                            onShowMediaScanLoaderChange(true)
-                            advanceTour()
+                            musicViewModel.refreshLibrary()
+                                            advanceTour()
                         }
                         OnboardingStep.SETUP_FINISHED -> completeOnboardingNow()
                         else -> advanceTour()

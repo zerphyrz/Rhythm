@@ -115,20 +115,8 @@
     <string name="operation_importing_playlist">प्लेलिस्ट फ़ाइल आयात किया जा रहा है…</string>
     <string name="notification_operations_channel_name">ZeroMix लाइब्रेरी</string>
     <string name="notification_operations_channel_desc">लाइब्रेरी स्कैन और प्लेलिस्ट क्रियाओं की प्रगति और परिणाम</string>
-    <string name="notification_media_scan_title">ZeroMix लाइब्रेरी स्कैन</string>
-    <string name="notification_media_scan_stage_songs">ऑडियो ट्रैक के लिए डिवाइस स्टोरेज को स्कैन किया जा रहा है…</string>
-    <string name="notification_media_scan_stage_saving">ऑडियो ट्रैक डेटाबेस को अनुकूलित और सहेजना…</string>
-    <string name="notification_media_scan_stage_finishing">ऑडियो अनुक्रमण पूरा किया जा रहा है…</string>
-    <string name="notification_media_scan_complete_pending_setup">ऑडियो स्कैनिंग समाप्त हो गई है, पृष्ठभूमि कार्यों को प्रारंभ किया जा रहा है…</string>
-    <string name="notification_media_scan_cancelled">लाइब्रेरी स्कैन रद्द कर दिया गया था।</string>
-    <string name="notification_media_scan_failed">लाइब्रेरी स्कैन विफल रहा। भंडारण अनुमतियाँ जाँचें और पुनः प्रयास करें।</string>
     <string name="notification_playlist_export_title">ZeroMix लाइब्रेरी निर्यात</string>
     <string name="notification_playlist_import_title">ZeroMix लाइब्रेरी आयात</string>
-    <string name="notification_library_setup_title">ZeroMix लाइब्रेरी सेटअप</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">लाइब्रेरी अनुकूलित और तैयार है: %1$d ट्रैक, %2$d एल्बम, %3$d कलाकार</item>
-        <item quantity="other">लाइब्रेरी अनुकूलित और तैयार है: %1$d ट्रैक, %2$d एल्बम, %3$d कलाकार</item>
-    </plurals>
     <string name="notification_playlist_not_found">निर्यात निरस्त: लक्ष्य प्लेलिस्ट नहीं मिली।</string>
     <string name="notification_no_playlists_to_export">निर्यात निरस्त किया गया: बैकअप के लिए कोई प्लेलिस्ट नहीं मिली।</string>
     <string name="notification_operation_timed_out">ऑपरेशन का समय समाप्त हो गया। कृपया पुन: प्रयास करें।</string>
@@ -351,11 +339,6 @@
     <string name="library_loading_albums">एल्बम लोड हो रहा है…</string>
     <string name="library_loading_artists">कलाकार लोड हो रहे हैं…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">ऑडियो फाइलों को अनुक्रमित किया जा रहा है…</string>
-    <string name="detecting_genres">ट्रैक शैलियों का विश्लेषण…</string>
-    <string name="fetching_artwork">एल्बम कला का समाधान…</string>
-    <string name="extracting_metadata">ट्रैक विवरण निकाला जा रहा है…</string>
-    <string name="processing_library">लाइब्रेरी का अनुकूलन…</string>
     <string name="library_no_songs">अभी तक कोई गाना नहीं है</string>
     <string name="library_unknown_year">अज्ञात वर्ष</string>
     <string name="library_start_collection">अपना संगीत संग्रह बनाना शुरू करें</string>
@@ -398,7 +381,6 @@
     <string name="common_library">पुस्तकालय</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">आपका संगीत, आपका ZeroMix</string>
-    <string name="splash_ready">थिरकने के लिए तैयार!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1670,7 +1652,6 @@
     <string name="settings_miniplayer_tablet_layout">फोन पर टैबलेट लेआउट</string>
     <string name="settings_miniplayer_tablet_layout_desc">फोन पर टैबलेट-शैली मिनीप्लेयर का उपयोग करें</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">स्कैनिंग</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">ZeroMix सेटिंग खोजें…</string>
     <string name="clear_search">स्पष्ट खोज</string>
@@ -2173,8 +2154,6 @@
     <string name="library_sort_date_modified">संशोधित तिथि</string>
     <string name="library_sort_ascending">आरोही</string>
     <string name="library_sort_descending">अवरोही</string>
-    <string name="library_scan_songs">गाने स्कैन कर रहा हूं…</string>
-    <string name="library_scan_media">मीडिया को स्कैन करना…</string>
     <string name="library_category_all">सभी</string>
     <string name="library_category_short">लघु (&lt;3 मिनट)</string>
     <string name="library_category_medium">मध्यम (3–5 मिनट)</string>

@@ -114,19 +114,8 @@
     <string name="operation_importing_playlist">Mengimpor file daftar putar…</string>
     <string name="notification_operations_channel_name">Sinkronisasi Perpustakaan ZeroMix</string>
     <string name="notification_operations_channel_desc">Notifikasi progres untuk pemindaian perpustakaan, pengindeksan, dan cadangan playlist</string>
-    <string name="notification_media_scan_title">Pemindaian &amp; Pengindeksan Perpustakaan</string>
-    <string name="notification_media_scan_stage_songs">Memindai penyimpanan untuk file audio…</string>
-    <string name="notification_media_scan_stage_saving">Membangun indeks metadata trek…</string>
-    <string name="notification_media_scan_stage_finishing">Menyelesaikan basis data perpustakaan audio…</string>
-    <string name="notification_media_scan_complete_pending_setup">Pemindaian perpustakaan selesai. Perpustakaan siap digunakan.</string>
-    <string name="notification_media_scan_cancelled">Pemindaian perpustakaan dibatalkan.</string>
-    <string name="notification_media_scan_failed">Pemindaian perpustakaan gagal. Periksa izin penyimpanan.</string>
     <string name="notification_playlist_export_title">Cadangan Playlist</string>
     <string name="notification_playlist_import_title">Impor Playlist</string>
-    <string name="notification_library_setup_title">Optimasi Perpustakaan</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="other">Perpustakaan siap: %1$d trek, %2$d album, %3$d artis</item>
-    </plurals>
     <string name="notification_playlist_not_found">Ekspor dibatalkan: daftar putar target tidak ditemukan.</string>
     <string name="notification_no_playlists_to_export">Ekspor dibatalkan: tidak ada daftar putar yang ditemukan untuk dicadangkan.</string>
     <string name="notification_operation_timed_out">Operasi melebihi batas waktu. Silakan coba lagi.</string>
@@ -341,11 +330,6 @@
     <string name="library_loading_albums">Memuat album…</string>
     <string name="library_loading_artists">Memuat artis…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Mengindeks file audio…</string>
-    <string name="detecting_genres">Menganalisis genre lagu…</string>
-    <string name="fetching_artwork">Menyelesaikan sampul album…</string>
-    <string name="extracting_metadata">Mengekstrak detail trek…</string>
-    <string name="processing_library">Mengoptimalkan perpustakaan…</string>
     <string name="library_no_songs">Belum ada lagu</string>
     <string name="library_unknown_year">Tahun Tidak Diketahui</string>
     <string name="library_start_collection">Mulailah membangun koleksi musik Anda</string>
@@ -387,7 +371,6 @@
     <string name="common_library">Perpustakaan</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Musik Anda, ZeroMix Anda</string>
-    <string name="splash_ready">Siap beraksi!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1655,7 +1638,6 @@
     <string name="settings_miniplayer_tablet_layout">Tata Letak Tablet di Ponsel</string>
     <string name="settings_miniplayer_tablet_layout_desc">Gunakan miniplayer bergaya tablet di ponsel</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Pemindaian</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Pencarian ZeroMix Pengaturan…</string>
     <string name="clear_search">Hapus pencarian</string>
@@ -2154,8 +2136,6 @@
     <string name="library_sort_date_modified">Tanggal Dimodifikasi</string>
     <string name="library_sort_ascending">Naik</string>
     <string name="library_sort_descending">Menurun</string>
-    <string name="library_scan_songs">Memindai lagu…</string>
-    <string name="library_scan_media">Memindai media…</string>
     <string name="library_category_all">Semua</string>
     <string name="library_category_short">Singkat (&lt; 3 menit)</string>
     <string name="library_category_medium">Sedang (3–5 menit)</string>
@@ -2392,7 +2372,6 @@
     <string name="settings_notifications_library_group">Perpustakaan &amp; Sinkronisasi</string>
     <string name="settings_notifications_system_group">Kontrol Sistem</string>
     <string name="settings_library_operations_notifications">Operasi &amp; Cadangan Perpustakaan</string>
-    <string name="settings_library_operations_notifications_desc">Tampilkan notifikasi progres untuk pengindeksan media serta ekspor/impor playlist</string>
     <string name="settings_system_notification_channels">Pengaturan Notifikasi Android</string>
     <string name="settings_system_notification_channels_desc">Konfigurasikan kanal notifikasi OS, suara, getaran, dan perilaku layar kunci</string>
     <string name="settings_notification_permission_title">Izin Notifikasi Diperlukan</string>

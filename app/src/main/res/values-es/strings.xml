@@ -116,21 +116,8 @@
     <string name="operation_importing_playlist">Importando archivo de lista de reproducción…</string>
     <string name="notification_operations_channel_name">ZeroMix Biblioteca</string>
     <string name="notification_operations_channel_desc">Progreso y resultados de escaneos de biblioteca y acciones de listas de reproducción</string>
-    <string name="notification_media_scan_title">ZeroMix Escaneo de biblioteca</string>
-    <string name="notification_media_scan_stage_songs">Escaneando el almacenamiento del dispositivo en busca de pistas de audio…</string>
-    <string name="notification_media_scan_stage_saving">Optimización y guardado de la base de datos de pistas de audio…</string>
-    <string name="notification_media_scan_stage_finishing">Completando la indexación de audio…</string>
-    <string name="notification_media_scan_complete_pending_setup">Escaneo de audio finalizado, inicializando tareas en segundo plano…</string>
-    <string name="notification_media_scan_cancelled">Se canceló el escaneo de la biblioteca.</string>
-    <string name="notification_media_scan_failed">Error en el escaneo de la biblioteca. Verifique los permisos de almacenamiento e inténtelo nuevamente.</string>
     <string name="notification_playlist_export_title">ZeroMix Exportación de biblioteca</string>
     <string name="notification_playlist_import_title">ZeroMix Importación de biblioteca</string>
-    <string name="notification_library_setup_title">ZeroMix Configuración de biblioteca</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">La biblioteca está lista: %1$d pista, %2$d álbumes, %3$d artistas</item>
-        <item quantity="many">La biblioteca está lista: %1$d pistas, %2$d álbumes, %3$d artistas</item>
-        <item quantity="other">La biblioteca está lista: %1$d pistas, %2$d álbumes, %3$d artistas</item>
-    </plurals>
     <string name="notification_playlist_not_found">Exportación cancelada: no se encontró la lista de reproducción de destino.</string>
     <string name="notification_no_playlists_to_export">Exportación cancelada: no se encontraron listas de reproducción para respaldar.</string>
     <string name="notification_operation_timed_out">La operación expiró. Por favor inténtalo de nuevo.</string>
@@ -361,11 +348,6 @@
     <string name="library_loading_albums">Cargando álbumes…</string>
     <string name="library_loading_artists">Cargando artistas…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Indexación de archivos de audio…</string>
-    <string name="detecting_genres">Analizando géneros de pistas…</string>
-    <string name="fetching_artwork">Resolviendo la carátula del álbum…</string>
-    <string name="extracting_metadata">Extrayendo detalles de la pista…</string>
-    <string name="processing_library">Optimización de la biblioteca…</string>
     <string name="library_no_songs">Aún no hay canciones</string>
     <string name="library_unknown_year">Año desconocido</string>
     <string name="library_start_collection">Comienza a construir tu colección de música</string>
@@ -409,7 +391,6 @@
     <string name="common_library">Biblioteca</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Tu música, tu ZeroMix</string>
-    <string name="splash_ready">¡Listo para bailar!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1685,7 +1666,6 @@
     <string name="settings_miniplayer_tablet_layout">Diseño de tableta en el teléfono</string>
     <string name="settings_miniplayer_tablet_layout_desc">Utilice un minirreproductor estilo tableta en teléfonos</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Escaneo</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Buscar configuraciones de ZeroMix…</string>
     <string name="clear_search">Borrar búsqueda</string>
@@ -2192,8 +2172,6 @@
     <string name="library_sort_date_modified">Fecha de modificación</string>
     <string name="library_sort_ascending">Ascendente</string>
     <string name="library_sort_descending">Descendente</string>
-    <string name="library_scan_songs">Escaneando canciones…</string>
-    <string name="library_scan_media">Escaneando medios…</string>
     <string name="library_category_all">Todos</string>
     <string name="library_category_short">Corto (&lt; 3 min)</string>
     <string name="library_category_medium">Medio (3–5 min)</string>

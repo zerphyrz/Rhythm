@@ -115,20 +115,8 @@
     <string name="operation_importing_playlist">பிளேலிஸ்ட் கோப்பை இறக்குமதி செய்கிறது…</string>
     <string name="notification_operations_channel_name">ZeroMix நூலகம்</string>
     <string name="notification_operations_channel_desc">நூலக ஸ்கேன் மற்றும் பிளேலிஸ்ட் செயல்களுக்கான முன்னேற்றம் மற்றும் முடிவுகள்</string>
-    <string name="notification_media_scan_title">ZeroMix லைப்ரரி ஸ்கேன்</string>
-    <string name="notification_media_scan_stage_songs">ஆடியோ டிராக்குகளுக்கான சாதன சேமிப்பிடத்தை ஸ்கேன் செய்கிறது…</string>
-    <string name="notification_media_scan_stage_saving">ஆடியோ டிராக் தரவுத்தளத்தை மேம்படுத்துதல் மற்றும் சேமித்தல்…</string>
-    <string name="notification_media_scan_stage_finishing">ஆடியோ அட்டவணையை நிறைவு செய்கிறது…</string>
-    <string name="notification_media_scan_complete_pending_setup">ஆடியோ ஸ்கேனிங் முடிந்தது, பின்னணி பணிகளை துவக்குகிறது…</string>
-    <string name="notification_media_scan_cancelled">நூலக ஸ்கேன் ரத்து செய்யப்பட்டது.</string>
-    <string name="notification_media_scan_failed">நூலக ஸ்கேன் தோல்வியடைந்தது. சேமிப்பக அனுமதிகளைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
     <string name="notification_playlist_export_title">ZeroMix நூலக ஏற்றுமதி</string>
     <string name="notification_playlist_import_title">ZeroMix நூலக இறக்குமதி</string>
-    <string name="notification_library_setup_title">ZeroMix நூலக அமைப்பு</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">நூலகம் மேம்படுத்தப்பட்டு தயாராக உள்ளது: %1$d டிராக்குகள், %2$d ஆல்பங்கள், %3$d கலைஞர்கள்</item>
-        <item quantity="other">நூலகம் மேம்படுத்தப்பட்டு தயாராக உள்ளது: %1$d டிராக்குகள், %2$d ஆல்பங்கள், %3$d கலைஞர்கள்</item>
-    </plurals>
     <string name="notification_playlist_not_found">ஏற்றுமதி நிறுத்தப்பட்டது: இலக்கு பிளேலிஸ்ட் கிடைக்கவில்லை.</string>
     <string name="notification_no_playlists_to_export">ஏற்றுமதி நிறுத்தப்பட்டது: காப்புப் பிரதி எடுக்க பிளேலிஸ்ட்கள் எதுவும் இல்லை.</string>
     <string name="notification_operation_timed_out">அறுவை சிகிச்சை நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்.</string>
@@ -351,11 +339,6 @@
     <string name="library_loading_albums">ஆல்பங்களை ஏற்றுகிறது…</string>
     <string name="library_loading_artists">கலைஞர்களை ஏற்றுகிறது…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">ஆடியோ கோப்புகளை அட்டவணைப்படுத்துகிறது…</string>
-    <string name="detecting_genres">டிராக் வகைகளை பகுப்பாய்வு செய்கிறது…</string>
-    <string name="fetching_artwork">ஆல்பம் கலையை தீர்க்கிறது…</string>
-    <string name="extracting_metadata">தட விவரங்களைப் பிரித்தெடுக்கிறது…</string>
-    <string name="processing_library">நூலகத்தை மேம்படுத்துகிறது…</string>
     <string name="library_no_songs">இன்னும் பாடல்கள் இல்லை</string>
     <string name="library_unknown_year">அறியப்படாத ஆண்டு</string>
     <string name="library_start_collection">உங்கள் இசைத் தொகுப்பை உருவாக்கத் தொடங்குங்கள்</string>
@@ -398,7 +381,6 @@
     <string name="common_library">நூலகம்</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">உங்கள் இசை, உங்கள் ZeroMix</string>
-    <string name="splash_ready">பள்ளம் தயார்!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1670,7 +1652,6 @@
     <string name="settings_miniplayer_tablet_layout">ஃபோனில் டேப்லெட் லேஅவுட்</string>
     <string name="settings_miniplayer_tablet_layout_desc">ஃபோன்களில் டேப்லெட்-பாணி மினிபிளேயரைப் பயன்படுத்தவும்</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">ஸ்கேனிங்</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">தேடல் ZeroMix அமைப்புகள்…</string>
     <string name="clear_search">தெளிவான தேடல்</string>
@@ -2173,8 +2154,6 @@
     <string name="library_sort_date_modified">தேதி மாற்றப்பட்டது</string>
     <string name="library_sort_ascending">ஏறுதல்</string>
     <string name="library_sort_descending">இறங்குதல்</string>
-    <string name="library_scan_songs">பாடல்களை ஸ்கேன் செய்கிறது…</string>
-    <string name="library_scan_media">மீடியாவை ஸ்கேன் செய்கிறது…</string>
     <string name="library_category_all">அனைத்தும்</string>
     <string name="library_category_short">குறுகிய (&lt; 3 நிமிடம்)</string>
     <string name="library_category_medium">நடுத்தரம் (3–5 நிமிடம்)</string>

@@ -115,20 +115,8 @@
     <string name="operation_importing_playlist">Çalma listesi dosyası içe aktarılıyor…</string>
     <string name="notification_operations_channel_name">ZeroMix Kitaplığı</string>
     <string name="notification_operations_channel_desc">Kitaplık taramaları ve oynatma listesi eylemleri için ilerleme ve sonuçlar</string>
-    <string name="notification_media_scan_title">ZeroMix Kitaplık Taraması</string>
-    <string name="notification_media_scan_stage_songs">Ses parçaları için cihaz depolama alanı taranıyor…</string>
-    <string name="notification_media_scan_stage_saving">Ses parçası veritabanı optimize ediliyor ve kaydediliyor…</string>
-    <string name="notification_media_scan_stage_finishing">Ses indekslemesi tamamlanıyor…</string>
-    <string name="notification_media_scan_complete_pending_setup">Ses taraması tamamlandı, arka plan görevleri başlatılıyor…</string>
-    <string name="notification_media_scan_cancelled">Kitaplık taraması iptal edildi.</string>
-    <string name="notification_media_scan_failed">Kitaplık taraması başarısız oldu. Depolama izinlerini kontrol edip tekrar deneyin.</string>
     <string name="notification_playlist_export_title">ZeroMix Kitaplığı Dışa Aktarma</string>
     <string name="notification_playlist_import_title">ZeroMix Kitaplığı İçe Aktarma</string>
-    <string name="notification_library_setup_title">ZeroMix Kitaplık Kurulumu</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">Kitaplık optimize edildi ve hazır: %1$d parça, %2$d albüm, %3$d sanatçı</item>
-        <item quantity="other">Kitaplık optimize edildi ve hazır: %1$d parça, %2$d albüm, %3$d sanatçı</item>
-    </plurals>
     <string name="notification_playlist_not_found">Dışa aktarma iptal edildi: hedef oynatma listesi bulunamadı.</string>
     <string name="notification_no_playlists_to_export">Dışa aktarma iptal edildi: yedeklenecek oynatma listesi bulunamadı.</string>
     <string name="notification_operation_timed_out">İşlem zaman aşımına uğradı. Lütfen tekrar deneyin.</string>
@@ -351,11 +339,6 @@
     <string name="library_loading_albums">Albümler yükleniyor…</string>
     <string name="library_loading_artists">Sanatçılar yükleniyor…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Ses dosyaları indeksleniyor…</string>
-    <string name="detecting_genres">Parça türleri analiz ediliyor…</string>
-    <string name="fetching_artwork">Albüm resmi çözümleniyor…</string>
-    <string name="extracting_metadata">Parça ayrıntıları çıkarılıyor…</string>
-    <string name="processing_library">Kitaplık optimize ediliyor…</string>
     <string name="library_no_songs">Henüz şarkı yok</string>
     <string name="library_unknown_year">Bilinmeyen Yıl</string>
     <string name="library_start_collection">Müzik koleksiyonunuzu oluşturmaya başlayın</string>
@@ -398,7 +381,6 @@
     <string name="common_library">Kütüphane</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Müziğiniz, ZeroMix\'ınız</string>
-    <string name="splash_ready">Çığır açmaya hazırız!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1670,7 +1652,6 @@
     <string name="settings_miniplayer_tablet_layout">Telefondaki Tablet Düzeni</string>
     <string name="settings_miniplayer_tablet_layout_desc">Telefonlarda tablet tarzı mini oynatıcı kullanma</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Tarama</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">ZeroMix Ayarlarını Ara…</string>
     <string name="clear_search">Aramayı temizle</string>
@@ -2173,8 +2154,6 @@
     <string name="library_sort_date_modified">Değiştirilme Tarihi</string>
     <string name="library_sort_ascending">Artan</string>
     <string name="library_sort_descending">Azalan</string>
-    <string name="library_scan_songs">Şarkılar taranıyor…</string>
-    <string name="library_scan_media">Medya taranıyor…</string>
     <string name="library_category_all">Hepsi</string>
     <string name="library_category_short">Kısa (&lt; 3 dakika)</string>
     <string name="library_category_medium">Orta (3–5 dk)</string>

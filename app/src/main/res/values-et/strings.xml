@@ -44,7 +44,6 @@
     <string name="settings_recommended">Soovitatud</string>
     <string name="settings_carousel_default">Vaikimisi</string>
     <string name="settings_shapes">Kujundid</string>
-    <string name="settings_scanning">Skaneerin</string>
     <string name="settings_backup_settings">Seadistused</string>
     <string name="settings_backup_action_short">Varunda</string>
     <string name="settings_restore_action_short">Taasta</string>
@@ -149,10 +148,6 @@
     <string name="playlist_removed_from_playlist">Eemaldasime „%1$s“ loo esitusloendist</string>
     <string name="settings_notifications_library_group">Muusikakogu ja uuendused</string>
     <string name="settings_notification_permission_grant">Võta teavitused kasutusele</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">Muusikakogu on valmis: %1$d lugu, %2$d album, %3$d esitaja</item>
-        <item quantity="other">Muusikakogu on valmis: %1$d lugu, %2$d albumit, %3$d esitajat</item>
-    </plurals>
     <string name="notification_playlist_not_found">Eksportimine on katkestatud: sihtesitusloendit ei leidu.</string>
     <string name="notification_no_playlists_to_export">Eksportimine on katkestatud: varundatavaid asitusloendeid ei leidu.</string>
     <string name="notification_operation_timed_out">Tegevus aegus. Palun proovi uuesti.</string>

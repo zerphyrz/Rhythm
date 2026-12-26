@@ -107,7 +107,7 @@ fun ZeroMixDrawer(
                 DrawerItem(R.string.zm_playing_queue, "playlist_play") { go { showQueue = true } }
                 DrawerItem(R.string.zm_speed_changer, "speed") { go { showSpeedChanger = true } }
                 DrawerItem(R.string.zm_equalizer, "equalizer") { go(destinations.equalizer) }
-                DrawerItem(R.string.zm_scan_media, "scanner") { go { viewModel.refreshLibrary(showMediaScanLoader = false) } }
+                DrawerItem(R.string.zm_scan_media, "scanner") { go { viewModel.refreshLibrary() } }
                 DrawerItem(R.string.zm_settings, "settings") { go(destinations.settings) }
                 DrawerItem(R.string.zm_about, "info") { go(destinations.about) }
                 Box(Modifier.height(12.dp))

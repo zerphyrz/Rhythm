@@ -116,21 +116,8 @@
     <string name="operation_importing_playlist">Importando arquivo de playlist…</string>
     <string name="notification_operations_channel_name">Sincronização da biblioteca do ZeroMix</string>
     <string name="notification_operations_channel_desc">Notificações de progresso para escaneamento de biblioteca, indexação e backups de playlist</string>
-    <string name="notification_media_scan_title">Escaneamento e indexação da biblioteca</string>
-    <string name="notification_media_scan_stage_songs">Escaneando o armazenamento em busca de arquivos de áudio…</string>
-    <string name="notification_media_scan_stage_saving">Criando índice de metadados das faixas…</string>
-    <string name="notification_media_scan_stage_finishing">Finalizando o banco de dados da biblioteca de áudio…</string>
-    <string name="notification_media_scan_complete_pending_setup">Escaneamento da biblioteca concluído. A biblioteca está pronta.</string>
-    <string name="notification_media_scan_cancelled">O escaneamento da biblioteca foi cancelado.</string>
-    <string name="notification_media_scan_failed">Falha ao escanear a biblioteca. Verifique as permissões de armazenamento.</string>
     <string name="notification_playlist_export_title">Backup de playlist</string>
     <string name="notification_playlist_import_title">Importação de playlist</string>
-    <string name="notification_library_setup_title">Otimização da biblioteca</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">A biblioteca está pronta: %1$d faixa, %2$d álbuns, %3$d artistas</item>
-        <item quantity="many">A biblioteca está pronta: %1$d faixas, %2$d álbuns, %3$d artistas</item>
-        <item quantity="other">A biblioteca está pronta: %1$d faixas, %2$d álbuns, %3$d artistas</item>
-    </plurals>
     <string name="notification_playlist_not_found">Exportação interrompida: a playlist de destino não foi encontrada.</string>
     <string name="notification_no_playlists_to_export">Exportação interrompida: nenhuma playlist encontrada para backup.</string>
     <string name="notification_operation_timed_out">Tempo da operação esgotado. Por favor, tente novamente.</string>
@@ -361,11 +348,6 @@
     <string name="library_loading_albums">Carregando álbuns…</string>
     <string name="library_loading_artists">Carregando artistas…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Indexando arquivos de áudio…</string>
-    <string name="detecting_genres">Analisando gêneros das faixas…</string>
-    <string name="fetching_artwork">Buscando capa do álbum…</string>
-    <string name="extracting_metadata">Extraindo detalhes das faixas…</string>
-    <string name="processing_library">Otimizando biblioteca…</string>
     <string name="library_no_songs">Nenhuma música ainda</string>
     <string name="library_unknown_year">Ano desconhecido</string>
     <string name="library_start_collection">Comece a construir sua coleção de músicas</string>
@@ -409,7 +391,6 @@
     <string name="common_library">Biblioteca</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Sua música, seu ZeroMix</string>
-    <string name="splash_ready">Pronto para curtir!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1685,7 +1666,6 @@
     <string name="settings_miniplayer_tablet_layout">Layout de tablet no celular</string>
     <string name="settings_miniplayer_tablet_layout_desc">Usa o miniplayer no estilo tablet em celulares</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Escaneamento</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Buscar nas configurações do ZeroMix…</string>
     <string name="clear_search">Limpar pesquisa</string>
@@ -2192,8 +2172,6 @@
     <string name="library_sort_date_modified">Data de modificação</string>
     <string name="library_sort_ascending">Ascendente</string>
     <string name="library_sort_descending">Descendente</string>
-    <string name="library_scan_songs">Escaneando músicas…</string>
-    <string name="library_scan_media">Escaneando mídia…</string>
     <string name="library_category_all">Todos</string>
     <string name="library_category_short">Curta (&lt;3 min)</string>
     <string name="library_category_medium">Média (3–5 min)</string>
@@ -2444,7 +2422,6 @@
     <string name="settings_notifications_library_group">Biblioteca e sincronização</string>
     <string name="settings_notifications_system_group">Controles do sistema</string>
     <string name="settings_library_operations_notifications">Operações da biblioteca e backups</string>
-    <string name="settings_library_operations_notifications_desc">Exibe notificações para indexação de mídia e operações de playlist</string>
     <string name="settings_system_notification_channels">Configurações de notificação do Android</string>
     <string name="settings_system_notification_channels_desc">Configure os canais de notificação, alertas e comportamento do sistema</string>
     <string name="settings_notification_permission_title">Permissão de notificação necessária</string>

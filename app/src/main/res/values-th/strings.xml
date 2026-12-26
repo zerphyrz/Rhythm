@@ -114,19 +114,8 @@
     <string name="operation_importing_playlist">กำลังนำเข้าไฟล์เพลย์ลิสต์…</string>
     <string name="notification_operations_channel_name">ZeroMix ห้องสมุด</string>
     <string name="notification_operations_channel_desc">ความคืบหน้าและผลลัพธ์ของการสแกนไลบรารีและการดำเนินการของเพลย์ลิสต์</string>
-    <string name="notification_media_scan_title">ZeroMix สแกนไลบรารี</string>
-    <string name="notification_media_scan_stage_songs">กำลังสแกนที่เก็บข้อมูลของอุปกรณ์เพื่อหาแทร็กเสียง…</string>
-    <string name="notification_media_scan_stage_saving">กำลังเพิ่มประสิทธิภาพและบันทึกฐานข้อมูลแทร็กเสียง…</string>
-    <string name="notification_media_scan_stage_finishing">กำลังจัดทำดัชนีเสียงให้เสร็จสิ้น…</string>
-    <string name="notification_media_scan_complete_pending_setup">การสแกนเสียงเสร็จสิ้น กำลังเริ่มต้นงานเบื้องหลัง…</string>
-    <string name="notification_media_scan_cancelled">การสแกนห้องสมุดถูกยกเลิก</string>
-    <string name="notification_media_scan_failed">การสแกนไลบรารีล้มเหลว ตรวจสอบสิทธิ์ในการจัดเก็บข้อมูลแล้วลองอีกครั้ง</string>
     <string name="notification_playlist_export_title">ZeroMix ส่งออกไลบรารี</string>
     <string name="notification_playlist_import_title">ZeroMix การนำเข้าไลบรารี</string>
-    <string name="notification_library_setup_title">ZeroMix การตั้งค่าไลบรารี</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="other">ห้องสมุดได้รับการปรับปรุงและพร้อมใช้งาน: %1$d แทร็ก, %2$d อัลบั้ม, %3$d ศิลปิน</item>
-    </plurals>
     <string name="notification_playlist_not_found">ยกเลิกการส่งออก: ไม่พบเพลย์ลิสต์เป้าหมาย</string>
     <string name="notification_no_playlists_to_export">การส่งออกถูกยกเลิก: ไม่พบเพลย์ลิสต์ที่จะสำรองข้อมูล</string>
     <string name="notification_operation_timed_out">การดำเนินการหมดเวลา โปรดลองอีกครั้ง</string>
@@ -341,11 +330,6 @@
     <string name="library_loading_albums">กำลังโหลดอัลบั้ม…</string>
     <string name="library_loading_artists">กำลังโหลดศิลปิน…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">กำลังจัดทำดัชนีไฟล์เสียง…</string>
-    <string name="detecting_genres">กำลังวิเคราะห์แนวเพลง…</string>
-    <string name="fetching_artwork">กำลังแก้ไขปกอัลบั้ม…</string>
-    <string name="extracting_metadata">กำลังแยกรายละเอียดแทร็ก…</string>
-    <string name="processing_library">กำลังเพิ่มประสิทธิภาพไลบรารี…</string>
     <string name="library_no_songs">ยังไม่มีเพลง</string>
     <string name="library_unknown_year">ไม่ทราบปีที่</string>
     <string name="library_start_collection">เริ่มสร้างคอลเลกชันเพลงของคุณ</string>
@@ -387,7 +371,6 @@
     <string name="common_library">ห้องสมุด</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">เพลงของคุณ ZeroMix ของคุณ</string>
-    <string name="splash_ready">พร้อมลุย!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1655,7 +1638,6 @@
     <string name="settings_miniplayer_tablet_layout">เค้าโครงแท็บเล็ตบนโทรศัพท์</string>
     <string name="settings_miniplayer_tablet_layout_desc">ใช้มินิเพลเยอร์แบบแท็บเล็ตบนโทรศัพท์</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">กำลังสแกน</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">ค้นหา ZeroMix การตั้งค่า…</string>
     <string name="clear_search">ล้างการค้นหา</string>
@@ -2154,8 +2136,6 @@
     <string name="library_sort_date_modified">วันที่แก้ไข</string>
     <string name="library_sort_ascending">จากน้อยไปมาก</string>
     <string name="library_sort_descending">จากมากไปน้อย</string>
-    <string name="library_scan_songs">กำลังสแกนเพลง…</string>
-    <string name="library_scan_media">กำลังสแกนสื่อ…</string>
     <string name="library_category_all">ทั้งหมด</string>
     <string name="library_category_short">สั้น (&lt; 3 นาที)</string>
     <string name="library_category_medium">ปานกลาง (3–5 นาที)</string>
@@ -2385,5 +2365,4 @@
     <string name="settings_notifications_library_group">คลังและซิงค์</string>
     <string name="settings_notifications_system_group">การควบคุมระบบ</string>
     <string name="settings_library_operations_notifications">การดำเนินงานและการสำรองข้อมูล</string>
-    <string name="settings_library_operations_notifications_desc">แสดงการแจ้งเตือนความคืบหน้าสำหรับการจัดทำดัชนีสื่อและการส่งออก/นำเข้าเพลย์ลิสต์</string>
 </resources>

@@ -114,19 +114,8 @@
     <string name="operation_importing_playlist">プレイリストファイルをインポート中…</string>
     <string name="notification_operations_channel_name">ZeroMix ライブラリ</string>
     <string name="notification_operations_channel_desc">ライブラリスキャンとプレイリストアクションの進行状況と結果</string>
-    <string name="notification_media_scan_title">ZeroMix ライブラリ スキャン</string>
-    <string name="notification_media_scan_stage_songs">オーディオ トラックのデバイス ストレージをスキャン中…</string>
-    <string name="notification_media_scan_stage_saving">オーディオトラックデータベースの最適化と保存…</string>
-    <string name="notification_media_scan_stage_finishing">オーディオのインデックス作成を完了しています…</string>
-    <string name="notification_media_scan_complete_pending_setup">オーディオのスキャンが終了し、バックグラウンド タスクを初期化しています…</string>
-    <string name="notification_media_scan_cancelled">ライブラリのスキャンがキャンセルされました。</string>
-    <string name="notification_media_scan_failed">ライブラリのスキャンに失敗しました。ストレージのアクセス許可を確認して、再試行してください。</string>
     <string name="notification_playlist_export_title">ZeroMix ライブラリのエクスポート</string>
     <string name="notification_playlist_import_title">ZeroMix ライブラリのインポート</string>
-    <string name="notification_library_setup_title">ZeroMix ライブラリのセットアップ</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="other">ライブラリが最適化され準備完了: %1$d トラック、%2$d アルバム、%3$d アーティスト</item>
-    </plurals>
     <string name="notification_playlist_not_found">エクスポートは中止されました: ターゲットのプレイリストが見つかりませんでした。</string>
     <string name="notification_no_playlists_to_export">エクスポートが中止されました: バックアップするプレイリストが見つかりません。</string>
     <string name="notification_operation_timed_out">操作がタイムアウトしました。もう一度試してください。</string>
@@ -341,11 +330,6 @@
     <string name="library_loading_albums">アルバムを読み込んでいます…</string>
     <string name="library_loading_artists">アーティストを読み込んでいます…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">音声ファイルのインデックスを作成しています…</string>
-    <string name="detecting_genres">曲のジャンルを分析しています…</string>
-    <string name="fetching_artwork">ジャケットを解決中…</string>
-    <string name="extracting_metadata">トラックの詳細を抽出中…</string>
-    <string name="processing_library">ライブラリを最適化しています…</string>
     <string name="library_no_songs">まだ曲はありません</string>
     <string name="library_unknown_year">年代不明</string>
     <string name="library_start_collection">音楽コレクションの構築を開始する</string>
@@ -387,7 +371,6 @@
     <string name="common_library">ライブラリ</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">あなたの音楽、あなたの ZeroMix</string>
-    <string name="splash_ready">準備完了!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1655,7 +1638,6 @@
     <string name="settings_miniplayer_tablet_layout">スマホでタブレットのレイアウトを使用する</string>
     <string name="settings_miniplayer_tablet_layout_desc">スマホでタブレット向けのデザインのミニプレーヤーを使用する</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">スキャン</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">設定を検索…</string>
     <string name="clear_search">検索をクリア</string>
@@ -2154,8 +2136,6 @@
     <string name="library_sort_date_modified">変更日</string>
     <string name="library_sort_ascending">昇順</string>
     <string name="library_sort_descending">降順</string>
-    <string name="library_scan_songs">曲をスキャン中…</string>
-    <string name="library_scan_media">メディアをスキャン中…</string>
     <string name="library_category_all">すべて</string>
     <string name="library_category_short">短い (&lt; 3 分)</string>
     <string name="library_category_medium">中 (3～5分)</string>
@@ -2461,7 +2441,6 @@
     <string name="expressiveplayerscreen_keep_library_only">ライブラリのみに保存する</string>
     <string name="onboarding_configure_desc">端末内に保存されているファイル、もしくは、メディアサーバー上のファイルを再生するかを選択できます。</string>
     <string name="widget_tip_stats_widget">ウィジェットに表示する再生時間の期間と下部のバッジを選んで下さい</string>
-    <string name="settings_library_operations_notifications_desc">ライブラリのスキャンとプレイリストのバックアップに関する通知を表示します</string>
     <string name="onboarding_autoeq_desc">数多くのヘッドホンに合わせて音質を補正します</string>
     <string name="onboarding_autoeq_title">AutoEQ ヘッドホンプロファイル一覧</string>
     <string name="onboarding_replaygain_title">ReplayGain 音量ノーマライズ</string>

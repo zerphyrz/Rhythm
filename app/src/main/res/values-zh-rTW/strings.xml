@@ -114,19 +114,8 @@
     <string name="operation_importing_playlist">正在匯入播放清單檔案…</string>
     <string name="notification_operations_channel_name">ZeroMix 音樂庫同步</string>
     <string name="notification_operations_channel_desc">音樂庫掃描、索引歸納、播放清單備份的進度通知</string>
-    <string name="notification_media_scan_title">音樂庫掃描和索引</string>
-    <string name="notification_media_scan_stage_songs">正在掃描儲存空間上的檔案…</string>
-    <string name="notification_media_scan_stage_saving">正在建置曲目詳細資料索引…</string>
-    <string name="notification_media_scan_stage_finishing">正在完成音訊索引…</string>
-    <string name="notification_media_scan_complete_pending_setup">音樂庫掃描完成。音樂庫已準備就緒。</string>
-    <string name="notification_media_scan_cancelled">音樂庫掃描已取消。</string>
-    <string name="notification_media_scan_failed">音樂庫掃描失敗。請檢查儲存空間讀寫權限。</string>
     <string name="notification_playlist_export_title">播放清單備份</string>
     <string name="notification_playlist_import_title">匯入播放清單</string>
-    <string name="notification_library_setup_title">音樂庫調整</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="other">音樂庫已準備就緒：%1$d 首曲目、%2$d 張專輯、%3$d 名藝人</item>
-    </plurals>
     <string name="notification_playlist_not_found">匯出中止：未找到目標播放清單。</string>
     <string name="notification_no_playlists_to_export">匯出中止：找不到要備份的播放清單。</string>
     <string name="notification_operation_timed_out">操作逾時。請再試一次。</string>
@@ -341,11 +330,6 @@
     <string name="library_loading_albums">正在載入相簿…</string>
     <string name="library_loading_artists">正在載入藝人…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">索引音訊檔案…</string>
-    <string name="detecting_genres">分析曲目的曲風類型…</string>
-    <string name="fetching_artwork">解決專輯封面…</string>
-    <string name="extracting_metadata">正在解析曲目詳細資訊…</string>
-    <string name="processing_library">優化庫…</string>
     <string name="library_no_songs">還沒有歌曲</string>
     <string name="library_unknown_year">年份不明</string>
     <string name="library_start_collection">開始建立你的音樂收藏</string>
@@ -387,7 +371,6 @@
     <string name="common_library">音樂庫</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">你的音樂，你的ZeroMix</string>
-    <string name="splash_ready">準備好！</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1655,7 +1638,6 @@
     <string name="settings_miniplayer_tablet_layout">平板排版</string>
     <string name="settings_miniplayer_tablet_layout_desc">在手機上使用平板電腦風格的迷你播放器</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">掃描</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">搜尋ZeroMix設定…</string>
     <string name="clear_search">清除搜尋</string>
@@ -2154,8 +2136,6 @@
     <string name="library_sort_date_modified">修改日期</string>
     <string name="library_sort_ascending">升序</string>
     <string name="library_sort_descending">降序</string>
-    <string name="library_scan_songs">掃描歌曲…</string>
-    <string name="library_scan_media">掃描媒體…</string>
     <string name="library_category_all">全部</string>
     <string name="library_category_short">短（&lt; 3 分鐘）</string>
     <string name="library_category_medium">中（3–5 分鐘）</string>
@@ -2409,7 +2389,6 @@
     <string name="settings_notifications_library_group">音樂庫與同步</string>
     <string name="settings_notifications_system_group">系統控制</string>
     <string name="settings_library_operations_notifications">音樂庫的操作與備份</string>
-    <string name="settings_library_operations_notifications_desc">顯示媒體索引進度通知或播放清單匯入匯出的進度通知</string>
     <string name="settings_system_notification_channels">Android 通知設定</string>
     <string name="settings_system_notification_channels_desc">調整作業系統通知頻道、聲音、振動、鎖定畫面的動作</string>
     <string name="settings_notification_permission_title">請先允許通知權限</string>

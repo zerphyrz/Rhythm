@@ -115,20 +115,8 @@
     <string name="operation_importing_playlist">Wiedergabelistendatei wird importiert…</string>
     <string name="notification_operations_channel_name">ZeroMix-Bibliothekssynchronisierung</string>
     <string name="notification_operations_channel_desc">Fortschrittsbenachrichtigung für Bibliotheksscan, -indizierung und für Wiedergabelistenbackups</string>
-    <string name="notification_media_scan_title">Bibliotheksscan &amp; Indizierung</string>
-    <string name="notification_media_scan_stage_songs">Speicher nach Audiotiteln durchsuchen …</string>
-    <string name="notification_media_scan_stage_saving">Baue Titel-Metadatenindex …</string>
-    <string name="notification_media_scan_stage_finishing">Abschluss der Audiobibliothek …</string>
-    <string name="notification_media_scan_complete_pending_setup">Bibliotheksscan abgeschlossen. Bibliothek ist bereit.</string>
-    <string name="notification_media_scan_cancelled">Bibliotheksscan wurde abgebrochen.</string>
-    <string name="notification_media_scan_failed">Bibliotheksscan fehlgeschlagen. Überprüfen Sie die Speicherberechtigungen.</string>
     <string name="notification_playlist_export_title">Wiedergabelistenbackup</string>
     <string name="notification_playlist_import_title">Wiedergabelistenimport</string>
-    <string name="notification_library_setup_title">Bibliotheksoptimierung</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">Die Bibliothek ist bereit: %1$d Titel, %2$d Alben, %3$d Künstler</item>
-        <item quantity="other">Die Bibliothek ist bereit: %1$d Titel, %2$d Alben, %3$d Künstler</item>
-    </plurals>
     <string name="notification_playlist_not_found">Export abgebrochen: Ziel-Playlist wurde nicht gefunden.</string>
     <string name="notification_no_playlists_to_export">Export abgebrochen: Es wurden keine Playlists zum Sichern gefunden.</string>
     <string name="notification_operation_timed_out">Zeitüberschreitung. Bitte versuchen Sie es erneut.</string>
@@ -351,11 +339,6 @@
     <string name="library_loading_albums">Alben werden geladen…</string>
     <string name="library_loading_artists">Künstler werden geladen…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Indizieren von Audiodateien…</string>
-    <string name="detecting_genres">Analyse der Titelgenres…</string>
-    <string name="fetching_artwork">Albumcover auflösen…</string>
-    <string name="extracting_metadata">Titeldetails extrahieren…</string>
-    <string name="processing_library">Bibliothek optimieren…</string>
     <string name="library_no_songs">Noch keine Lieder</string>
     <string name="library_unknown_year">Unbekanntes Jahr</string>
     <string name="library_start_collection">Beginnen Sie mit dem Aufbau Ihrer Musiksammlung</string>
@@ -398,7 +381,6 @@
     <string name="common_library">Bibliothek</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Deine Musik, dein ZeroMix</string>
-    <string name="splash_ready">Bereit zum Grooven!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1670,7 +1652,6 @@
     <string name="settings_miniplayer_tablet_layout">Tablet-Layout auf dem Telefon</string>
     <string name="settings_miniplayer_tablet_layout_desc">Verwenden Sie auf Telefonen einen Miniplayer im Tablet-Stil</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Scannen</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Suche ZeroMix Einstellungen…</string>
     <string name="clear_search">Suche löschen</string>
@@ -2173,8 +2154,6 @@
     <string name="library_sort_date_modified">Änderungsdatum</string>
     <string name="library_sort_ascending">Aufsteigend</string>
     <string name="library_sort_descending">Absteigend</string>
-    <string name="library_scan_songs">Songs werden gescannt…</string>
-    <string name="library_scan_media">Medien scannen…</string>
     <string name="library_category_all">Alle</string>
     <string name="library_category_short">Kurz (&lt; 3 Min.)</string>
     <string name="library_category_medium">Mittel (3–5 Min.)</string>
@@ -2409,7 +2388,6 @@
     <string name="settings_notifications_library_group">Bibliothek &amp; Synchronisierung</string>
     <string name="settings_notifications_system_group">Systemsteuerung</string>
     <string name="settings_library_operations_notifications">Bibliothek &amp; Backups</string>
-    <string name="settings_library_operations_notifications_desc">Warnungen für Scans und Backups</string>
     <string name="settings_notification_permission_desc">Erlauben Sie Benachrichtigungen, damit ZeroMix Mediensteuerung und Informationen zu Hintergrundaufgaben anzeigen kann.</string>
     <string name="settings_system_notification_channels">Android-Benachrichtigungseinstellungen</string>
     <string name="settings_system_notification_channels_desc">Öffne Systemeinstellumgen für Benachrichtigungen</string>

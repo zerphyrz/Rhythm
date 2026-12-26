@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -366,11 +367,11 @@ private fun QuickAction(labelRes: Int, icon: String, color: Color, onClick: () -
 }
 
 @Composable
-private fun SectionTitle(titleRes: Int, top: Dp = 24.dp, onSeeAll: () -> Unit) {
+internal fun SectionTitle(titleRes: Int, top: Dp = 24.dp, bottom: Dp = 16.dp, showArrow: Boolean = true, onSeeAll: () -> Unit) {
     val margin = contentMargin()
     val title = stringResource(titleRes)
     Row(
-        Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp, top = top, bottom = 16.dp),
+        Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp, top = top, bottom = bottom).heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -382,7 +383,7 @@ private fun SectionTitle(titleRes: Int, top: Dp = 24.dp, onSeeAll: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        IconButton(onClick = onSeeAll) {
+        if (showArrow) IconButton(onClick = onSeeAll) {
             SymbolIcon(
                 imageVector = MaterialSymbolIcon("arrow_forward"),
                 contentDescription = stringResource(R.string.zm_see_all, title),
@@ -449,7 +450,7 @@ internal fun NoSongs(viewModel: MusicViewModel) {
                 size = 72.dp
             )
         }
-        Button(onClick = { viewModel.refreshLibrary(showMediaScanLoader = false) }, enabled = !scanning) {
+        Button(onClick = { viewModel.refreshLibrary() }, enabled = !scanning) {
             Text(stringResource(R.string.zm_scan_media))
         }
     }

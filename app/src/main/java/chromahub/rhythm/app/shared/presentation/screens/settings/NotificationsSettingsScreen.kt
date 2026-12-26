@@ -123,7 +123,7 @@ fun NotificationsSettingsScreen(onBackClick: () -> Unit) {
                     SettingItem(
                         RhythmIcons.Library,
                         stringResource(R.string.settings_library_operations_notifications),
-                        stringResource(R.string.settings_library_operations_notifications_desc),
+                        stringResource(R.string.zm_library_notifications_desc),
                         toggleState = libraryOperationsNotificationsEnabled,
                         onToggleChange = { appSettings.setLibraryOperationsNotificationsEnabled(it) }
                     )

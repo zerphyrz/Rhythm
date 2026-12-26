@@ -117,22 +117,8 @@
     <string name="operation_importing_playlist">Импорт файла списка воспроизведения…</string>
     <string name="notification_operations_channel_name">Библиотека ZeroMix</string>
     <string name="notification_operations_channel_desc">Ход выполнения и результаты сканирования библиотеки и действий со списками воспроизведения</string>
-    <string name="notification_media_scan_title">ZeroMix Сканирование библиотеки</string>
-    <string name="notification_media_scan_stage_songs">Сканирование памяти устройства на наличие аудио файлов…</string>
-    <string name="notification_media_scan_stage_saving">Оптимизация и сохранение базы данных аудиодорожек…</string>
-    <string name="notification_media_scan_stage_finishing">Завершение индексации аудио…</string>
-    <string name="notification_media_scan_complete_pending_setup">Сканирование библиотеки завершено. Библиотека готова.</string>
-    <string name="notification_media_scan_cancelled">Сканирование библиотеки отменено.</string>
-    <string name="notification_media_scan_failed">Сканирование библиотеки не удалось. Проверьте права доступа к хранилищу и повторите попытку.</string>
     <string name="notification_playlist_export_title">Экспорт плейлиста</string>
     <string name="notification_playlist_import_title">Импорт плейлиста</string>
-    <string name="notification_library_setup_title">Настройка библиотеки</string>
-    <plurals name="notification_library_setup_complete_summary">
-        <item quantity="one">Библиотека оптимизирована и готов: %1$d трек, %2$d альбом, %3$d исполнитель</item>
-        <item quantity="few">Библиотека оптимизирована и готова: %1$d трека, %2$d альбома, %3$d исполнителя</item>
-        <item quantity="many">Библиотека оптимизирована и готова: %1$d треков, %2$d альбомов, %3$d исполнителей</item>
-        <item quantity="other">Библиотека оптимизирована и готова: %1$d треков, %2$d альбомов, %3$d исполнителей</item>
-    </plurals>
     <string name="notification_playlist_not_found">Экспорт прерван: целевой плейлист не найден.</string>
     <string name="notification_no_playlists_to_export">Экспорт прерван: плейлисты для резервного копирования не найдены.</string>
     <string name="notification_operation_timed_out">Время ожидания операции истекло. Пожалуйста, попробуйте еще раз.</string>
@@ -371,11 +357,6 @@
     <string name="library_loading_albums">Загрузка альбомов…</string>
     <string name="library_loading_artists">Загрузка исполнителей…</string>
     <!-- Background Processing States -->
-    <string name="scanning_media">Индексирование аудиофайлов…</string>
-    <string name="detecting_genres">Анализ жанров треков…</string>
-    <string name="fetching_artwork">Разрешение обложки альбома…</string>
-    <string name="extracting_metadata">Извлечение сведений о треке…</string>
-    <string name="processing_library">Оптимизация библиотеки…</string>
     <string name="library_no_songs">Пока нет песен</string>
     <string name="library_unknown_year">Неизвестный год</string>
     <string name="library_start_collection">Начните собирать свою музыкальную коллекцию</string>
@@ -420,7 +401,6 @@
     <string name="common_library">Библиотека</string>
     <!-- Splash/Loading -->
     <string name="splash_tagline">Ваша музыка, ваш ZeroMix</string>
-    <string name="splash_ready">Готовы к работе!</string>
     <!-- Audio Quality -->
     
     <!-- Navigation -->
@@ -1700,7 +1680,6 @@
     <string name="settings_miniplayer_tablet_layout">Макет планшета на телефоне</string>
     <string name="settings_miniplayer_tablet_layout_desc">Используйте мини-плеер в стиле планшета на телефонах</string>
     <!-- Library Screen scanning overlay -->
-    <string name="settings_scanning">Сканирование</string>
     <!-- Settings Search -->
     <string name="search_settings_hint">Поиск настроек ZeroMix…</string>
     <string name="clear_search">Очистить поиск</string>
@@ -2211,8 +2190,6 @@
     <string name="library_sort_date_modified">Дата изменения</string>
     <string name="library_sort_ascending">По возрастанию</string>
     <string name="library_sort_descending">По убыванию</string>
-    <string name="library_scan_songs">Сканирование песен…</string>
-    <string name="library_scan_media">Сканирование носителя…</string>
     <string name="library_category_all">Все</string>
     <string name="library_category_short">Короткий (&lt; 3 мин)</string>
     <string name="library_category_medium">Средний (3–5 мин)</string>

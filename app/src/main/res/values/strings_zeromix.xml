@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="zm_search_hint">Search your music</string>
+    <string name="zm_search_all">All</string>
     <string name="zm_open_menu">Open menu</string>
     <string name="zm_back">Back</string>
     <string name="zm_more_options">More options</string>
@@ -170,4 +171,5 @@
     <string name="zm_share">Share</string>
     <string name="zm_widget_black">Black</string>
     <string name="zm_widget_black_desc">White text and buttons on pure black</string>
+    <string name="zm_library_notifications_desc">Alerts for backups and playlist files</string>
 </resources>

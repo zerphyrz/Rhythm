@@ -81,6 +81,7 @@ import chromahub.rhythm.app.features.zeromix.ZeroMixFoldersScreen
 import chromahub.rhythm.app.features.zeromix.ZeroMixHome
 import chromahub.rhythm.app.features.zeromix.ZeroMixLibrary
 import chromahub.rhythm.app.features.zeromix.ZeroMixNavigator
+import chromahub.rhythm.app.features.zeromix.ZeroMixSearchScreen
 import chromahub.rhythm.app.features.zeromix.ZeroMixTab
 import chromahub.rhythm.app.features.zeromix.ZeroMixTagEditorScreen
 import chromahub.rhythm.app.shared.presentation.components.player.ZEROMIX_MINI_PLAYER
@@ -198,7 +199,6 @@ import chromahub.rhythm.app.shared.data.model.Playlist
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.data.model.PlaybackLocation
 import chromahub.rhythm.app.shared.data.model.findAlbumForSong
-import chromahub.rhythm.app.shared.presentation.components.MediaScanLoader // Add MediaScanLoader import
 import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
@@ -547,7 +547,6 @@ fun LocalNavigation(
     val useExperimentalPlayerUi by appSettings.useExperimentalPlayerUi.collectAsState()
     val recentlyPlayed by viewModel.recentlyPlayed.collectAsState()
     val currentDevice by viewModel.currentDevice.collectAsState()
-    val isMediaScanning by viewModel.isMediaScanning.collectAsState() // Add media scanning state
 
     // Theme state
     val useSystemTheme by themeViewModel.useSystemTheme.collectAsState()
@@ -711,7 +710,7 @@ fun LocalNavigation(
         currentSong != null &&
             !isMiniPlayerDismissed &&
             currentRoute != Screen.Player.route &&
-            currentRoute != Screen.Search.route &&
+            (zeroMix || currentRoute != Screen.Search.route) &&
             currentRoute != Screen.ReRhythm.route
     val showNavBar = remember(currentRoute) {
         currentRoute == Screen.Home.route ||
@@ -738,7 +737,7 @@ fun LocalNavigation(
     val effectiveShowMiniPlayer =
         currentSong != null &&
             !isMiniPlayerDismissed &&
-            effectiveAnchorRoute != Screen.Search.route &&
+            (zeroMix || effectiveAnchorRoute != Screen.Search.route) &&
             effectiveAnchorRoute != Screen.ReRhythm.route
     val effectiveShowBottomNav = remember(effectiveAnchorRoute, floatingNavigationBar, zeroMix) {
         if (zeroMix) {
@@ -889,7 +888,6 @@ fun LocalNavigation(
                     isLoadingLyrics = isLoadingLyrics,
                     recentlyPlayed = recentlyPlayed,
                     currentDevice = currentDevice,
-                    isMediaScanning = isMediaScanning,
                     useSystemTheme = useSystemTheme,
                     darkMode = darkMode,
                     useExperimentalPlayerUi = useExperimentalPlayerUi,
@@ -997,7 +995,6 @@ fun LocalNavigation(
                 isLoadingLyrics = isLoadingLyrics,
                 recentlyPlayed = recentlyPlayed,
                 currentDevice = currentDevice,
-                isMediaScanning = isMediaScanning,
                 useSystemTheme = useSystemTheme,
                 darkMode = darkMode,
                 useExperimentalPlayerUi = useExperimentalPlayerUi,
@@ -1085,7 +1082,6 @@ private fun LocalNavigationContent(
     isLoadingLyrics: Boolean,
     recentlyPlayed: List<chromahub.rhythm.app.shared.data.model.Song>,
     currentDevice: PlaybackLocation?,
-    isMediaScanning: Boolean,
     useSystemTheme: Boolean,
     darkMode: Boolean,
     useExperimentalPlayerUi: Boolean,
@@ -2447,6 +2443,18 @@ private fun LocalNavigationContent(
                                 )
                     }
                 ) {
+                    if (zeroMix) {
+                        ZeroMixSearchScreen(
+                            query = universalSearchQuery,
+                            onQueryChange = onUniversalSearchQueryChange,
+                            library = zeroMixLibrary,
+                            viewModel = viewModel,
+                            appSettings = appSettings,
+                            navigator = zeroMixNavigator,
+                            onBack = navigateBackOrToLanding
+                        )
+                        return@composable
+                    }
                     SlideUpCornerWrapper {
                         chromahub.rhythm.app.shared.presentation.screens.UniversalSearchScreen(
                             localViewModel = viewModel,
@@ -4144,10 +4152,10 @@ private fun LocalNavigationContent(
                             if (isStreamingMode) {
                                 streamingMusicViewModel.loadLibrary()
                             } else if (unifiedLibraryEnabled && streamingServiceConnected) {
-                                viewModel.refreshLibrary(showMediaScanLoader = false)
+                                viewModel.refreshLibrary()
                                 streamingMusicViewModel.loadLibrary()
                             } else {
-                                viewModel.refreshLibrary(showMediaScanLoader = false)
+                                viewModel.refreshLibrary()
                             }
                         }, // Added onRefreshClick
                         sortOrder = sortOrder,
@@ -5201,30 +5209,6 @@ private fun LocalNavigationContent(
             },
             onAddToEnd = {
                 viewModel.handleQueueListActionChoice("add_to_end")
-            }
-        )
-    }
-
-    // Media scan loader overlay for refresh operations
-    AnimatedVisibility(
-        visible = isMediaScanning,
-        enter = fadeIn(
-            animationSpec = tween(
-                800,
-                easing = androidx.compose.animation.core.EaseOutCubic
-            )
-        ),
-        exit = fadeOut(
-            animationSpec = tween(
-                800,
-                easing = androidx.compose.animation.core.EaseInCubic
-            )
-        )
-    ) {
-        MediaScanLoader(
-            musicViewModel = viewModel,
-            onScanComplete = {
-                // Media scan loader will hide automatically when isMediaScanning becomes false
             }
         )
     }

@@ -187,7 +187,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         // Avoid rapid controller rebuild storms during cold start/service reconnect windows.
         private const val CONTROLLER_CONNECT_MIN_INTERVAL_MS = 750L
 
-        private const val MEDIA_SCAN_NOTIFICATION_ID = 1501
         private const val PLAYLIST_IMPORT_NOTIFICATION_ID = 1502
         private const val PLAYLIST_EXPORT_NOTIFICATION_ID = 1503
         private const val OPERATION_NOTIFICATION_AUTO_DISMISS_MS = 6000L
@@ -236,7 +235,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     )
-    private var mediaScanNotificationSequence: Long = 0L
     
     // Job for debouncing ContentObserver-triggered refreshes
     private var mediaStoreRefreshJob: kotlinx.coroutines.Job? = null
@@ -1075,8 +1073,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val isLibraryLoaded: StateFlow<Boolean> = _isLibraryLoaded.asStateFlow()
 
     // Media scan loader state for refresh operations
-    private val _isMediaScanning = MutableStateFlow(false)
-    val isMediaScanning: StateFlow<Boolean> = _isMediaScanning.asStateFlow()
 
     // Pull-to-refresh state (always set during refreshLibrary, independent of full-screen loader)
     private val _isLibraryRefreshing = MutableStateFlow(false)
@@ -1103,7 +1099,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     // Combined background processing state - true if ANY background task is running
     val isBackgroundProcessing: StateFlow<Boolean> = combine(
-        isMediaScanning,
+        _isLibraryRefreshing,
         _isGenreDetectionRunning,
         _isFetchingArtwork,
         _isExtractingMetadata
@@ -1253,8 +1249,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         Log.d(TAG, "Initializing MusicViewModel")
-        startLibrarySetupCompletionMonitor()
-        
         // Single coroutine for main initialization to ensure proper ordering
         viewModelScope.launch {
             try {
@@ -1391,7 +1385,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         _artists.value = emptyList()
                     } else {
                         Log.d(TAG, "Blacklist/Whitelist or scan mode changed, refreshing library & playlists")
-                        refreshLibrary(showMediaScanLoader = false)
+                        refreshLibrary()
                         removeBlacklistedSongsFromQueue()
                     }
                 }
@@ -2036,8 +2030,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
      * This is called AFTER _isInitialized is set to true, so UI is already responsive.
      */
     private fun startBackgroundTasksDeferred() {
-        armLibrarySetupCompletionNotification()
-
         // Note: The redundant full MediaStore sync on startup has been removed.
         // It used to call loadSongs(forceRefresh=true) 500ms after app launch,
         // causing severe UI lag and DB writes.
@@ -2267,8 +2259,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     // Keep old method for library refresh which needs immediate execution
     private suspend fun startBackgroundTasks() {
-        armLibrarySetupCompletionNotification()
-
         registerDebouncedMediaStoreObserver()
         
         // Start artwork fetching in background without blocking initialization
@@ -2567,28 +2557,19 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
      * Triggers a refresh of all music data by rescanning the device's MediaStore.
      * This will update the songs, albums, and artists in the ViewModel.
      */
-    fun refreshLibrary(showMediaScanLoader: Boolean = true) {
-        mediaScanNotificationSequence += 1
-        val notificationSequence = mediaScanNotificationSequence
-        armLibrarySetupCompletionNotification()
-
+    fun refreshLibrary() {
         // Cancel any existing scan
         scanJob?.cancel()
         
         scanJob = viewModelScope.launch {
             Log.d(TAG, "Starting library refresh...")
             val previousSongCount = _songs.value.size
-            var refreshCompletedSuccessfully = false
-            var refreshCancelled = false
 
-            _isMediaScanning.value = showMediaScanLoader // Only show full-screen loader when requested
             _isLibraryRefreshing.value = true // Always set for pull-to-refresh tracking
             _isGenreDetectionComplete.value = false // Reset genre detection state
             appSettings.setEmbeddedArtworkExtractionCompleted(false)
             // Don't reset _isGenreDetectionRunning to allow proper concurrency check
 
-            startMediaScanProgressNotifications(notificationSequence)
-            
             val startTime = System.currentTimeMillis()
 
             try {
@@ -2703,10 +2684,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 appSettings.setLastScanDuration(duration)
                 
                 Log.d(TAG, "Library refresh complete. Loaded ${_songs.value.size} songs, ${_albums.value.size} albums, ${_artists.value.size} artists in ${duration}ms")
-                refreshCompletedSuccessfully = true
+                appSettings.setInitialMediaScanCompleted(true)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 Log.d(TAG, "Library refresh cancelled by user")
-                refreshCancelled = true
                 throw e // Re-throw to allow proper cancellation
             } catch (e: Exception) {
                 Log.e(TAG, "Error during library refresh", e)
@@ -2726,9 +2706,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
             } finally {
-                stopMediaScanProgressNotifications()
                 _isInitialized.value = true // Mark as initialized again
-                _isMediaScanning.value = false // Hide media scan loader
                 _isLibraryRefreshing.value = false // Reset pull-to-refresh state
                 
                 // Process pending restore if queued
@@ -2747,52 +2725,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     queued.onResult(success)
                 }
                 
-                // Ensure MediaScanLoader doesn't get stuck by dispatching a completion event
-                // This is a safety measure for cases where the StateFlow updates might not trigger UI properly
-                try {
-                    delay(1000) // Give UI time to process the state changes
-                } catch (_: kotlinx.coroutines.CancellationException) {
-                    // Keep cleanup deterministic even when the refresh coroutine is cancelled.
-                }
-                Log.d(TAG, "Media scanning state cleared - final state: ${_songs.value.size} songs, ${_albums.value.size} albums, ${_artists.value.size} artists")
-
-                if (!refreshCompletedSuccessfully) {
-                    disarmLibrarySetupCompletionNotification()
-                }
-
-                if (notificationSequence == mediaScanNotificationSequence) {
-                    val context = getApplication<Application>()
-                    when {
-                        refreshCompletedSuccessfully -> {
-                            showOperationResultNotification(
-                                notificationId = MEDIA_SCAN_NOTIFICATION_ID,
-                                title = context.getString(R.string.notification_media_scan_title),
-                                content = context.getString(R.string.notification_media_scan_complete_pending_setup),
-                                isError = false
-                            )
-                        }
-
-                        refreshCancelled -> {
-                            showOperationResultNotification(
-                                notificationId = MEDIA_SCAN_NOTIFICATION_ID,
-                                title = context.getString(R.string.notification_media_scan_title),
-                                content = context.getString(R.string.notification_media_scan_cancelled),
-                                isError = false,
-                                autoDismissMs = 3000L
-                            )
-                        }
-
-                        else -> {
-                            showOperationResultNotification(
-                                notificationId = MEDIA_SCAN_NOTIFICATION_ID,
-                                title = context.getString(R.string.notification_media_scan_title),
-                                content = context.getString(R.string.notification_media_scan_failed),
-                                isError = true,
-                                autoDismissMs = 8000L
-                            )
-                        }
-                    }
-                }
             }
         }
     }
@@ -2803,33 +2735,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun cancelScan() {
         Log.d(TAG, "Cancelling scan...")
         scanJob?.cancel()
-        disarmLibrarySetupCompletionNotification()
-        stopMediaScanProgressNotifications()
-        _isMediaScanning.value = false
         _isLibraryRefreshing.value = false
         _isInitialized.value = true
-    }
-
-    private fun armLibrarySetupCompletionNotification() {
-        notificationManagerHelper.armLibrarySetupCompletionNotification()
-    }
-
-    private fun disarmLibrarySetupCompletionNotification() {
-        notificationManagerHelper.disarmLibrarySetupCompletionNotification()
-    }
-
-    private fun startLibrarySetupCompletionMonitor() {
-        notificationManagerHelper.startLibrarySetupCompletionMonitor(
-            scope = viewModelScope,
-            isBackgroundProcessing = isBackgroundProcessing,
-            isMediaScanning = isMediaScanning,
-            isGenreDetectionRunning = isGenreDetectionRunning,
-            isFetchingArtwork = isFetchingArtwork,
-            isExtractingMetadata = isExtractingMetadata,
-            filteredSongsSize = { filteredSongs.value.size },
-            filteredAlbumsSize = { filteredAlbums.value.size },
-            filteredArtistsSize = { filteredArtists.value.size }
-        )
     }
 
     fun showOperationProgressNotification(
@@ -2869,18 +2776,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             autoDismissMs = autoDismissMs,
             requestCode = requestCode
         )
-    }
-
-    private fun startMediaScanProgressNotifications(sequence: Long) {
-        notificationManagerHelper.startMediaScanProgressNotifications(
-            scope = viewModelScope,
-            repository = repository,
-            sequence = sequence
-        )
-    }
-
-    private fun stopMediaScanProgressNotifications() {
-        notificationManagerHelper.stopMediaScanProgressNotifications()
     }
 
     private fun clearOperationNotifications() {
@@ -3264,7 +3159,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 
                 if (deletedStatus == 1) {
                     repository.deleteSong(song)
-                    refreshLibrary(showMediaScanLoader = false)
+                    refreshLibrary()
                     withContext(Dispatchers.Main) {
                         android.widget.Toast.makeText(context, context.getString(R.string.song_deleted_successfully), android.widget.Toast.LENGTH_SHORT).show()
                     }
@@ -3293,7 +3188,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
                 repository.deleteSong(song)
-                refreshLibrary(showMediaScanLoader = false)
+                refreshLibrary()
                 _pendingDeleteRequest.value = null
                 withContext(Dispatchers.Main) {
                     android.widget.Toast.makeText(getApplication(), getApplication<Application>().getString(R.string.song_deleted_successfully), android.widget.Toast.LENGTH_SHORT).show()
@@ -3393,7 +3288,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         sections: AppSettings.BackupRestoreSections = AppSettings.BackupRestoreSections(),
         passphrase: String? = null
     ) {
-        if (_isLibraryRefreshing.value || _isMediaScanning.value) {
+        if (_isLibraryRefreshing.value) {
             Log.d(TAG, "Media scan is active. Queueing backup restore.")
             pendingRestore = QueuedRestore(backupJson, sections, passphrase) { success ->
                 if (success) {
@@ -7810,7 +7705,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         viewModelScope.launch {
             val context = getApplication<Application>()
-            if (_isLibraryRefreshing.value || _isMediaScanning.value) {
+            if (_isLibraryRefreshing.value) {
                 val err = Exception("Cannot export playlists while a media scan is in progress. Please wait for the scan to finish.")
                 onResult(Result.failure(err))
                 showOperationResultNotification(
@@ -7901,7 +7796,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         viewModelScope.launch {
             val context = getApplication<Application>()
-            if (_isLibraryRefreshing.value || _isMediaScanning.value) {
+            if (_isLibraryRefreshing.value) {
                 val err = Exception("Cannot export playlists while a media scan is in progress. Please wait for the scan to finish.")
                 onResult(Result.failure(err))
                 showOperationResultNotification(
@@ -8033,7 +7928,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     ) {
         viewModelScope.launch {
             val context = getApplication<Application>()
-            if (_isLibraryRefreshing.value || _isMediaScanning.value) {
+            if (_isLibraryRefreshing.value) {
                 val err = Exception("Cannot import playlists while a media scan is in progress. Please wait for the scan to finish.")
                 onResult(Result.failure(err))
                 showOperationResultNotification(
