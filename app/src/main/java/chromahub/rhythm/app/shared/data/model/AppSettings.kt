@@ -346,8 +346,10 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_RECENTLY_PLAYED_SONG_CACHE = "recently_played_song_cache"
         private const val KEY_LAST_PLAYED_TIMESTAMP = "last_played_timestamp"
         
-        private const val DEFAULT_INTEGRATIONS_ENABLED = false
-        private const val DEFAULT_AUTO_FETCH_ARTWORK = DEFAULT_INTEGRATIONS_ENABLED
+        // Artist photos come from Deezer without setup; every other online service stays off until turned on.
+        private const val DEFAULT_INTEGRATIONS_ENABLED = true
+        private const val DEFAULT_DEEZER_ENABLED = true
+        private const val DEFAULT_AUTO_FETCH_ARTWORK = false
         private const val KEY_INTEGRATIONS_ENABLED = "integrations_enabled"
         private const val KEY_DEEZER_API_ENABLED = "deezer_api_enabled"
         private const val KEY_LRCLIB_API_ENABLED = "lrclib_api_enabled"
@@ -1840,7 +1842,7 @@ class AppSettings private constructor(context: Context) {
     val integrationsEnabled: StateFlow<Boolean> = _integrationsEnabled.asStateFlow()
 
     // API Enable/Disable States
-    private val _deezerApiEnabled = MutableStateFlow(prefs.getBoolean(KEY_DEEZER_API_ENABLED, false))
+    private val _deezerApiEnabled = MutableStateFlow(prefs.getBoolean(KEY_DEEZER_API_ENABLED, DEFAULT_DEEZER_ENABLED))
     val deezerApiEnabled: StateFlow<Boolean> = _deezerApiEnabled.asStateFlow()
     
     private val _lrclibApiEnabled = MutableStateFlow(prefs.getBoolean(KEY_LRCLIB_API_ENABLED, false))
@@ -5925,7 +5927,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         
         // API Enable/Disable States
         _integrationsEnabled.value = prefs.getBoolean(KEY_INTEGRATIONS_ENABLED, DEFAULT_INTEGRATIONS_ENABLED)
-        _deezerApiEnabled.value = prefs.getBoolean(KEY_DEEZER_API_ENABLED, false)
+        _deezerApiEnabled.value = prefs.getBoolean(KEY_DEEZER_API_ENABLED, DEFAULT_DEEZER_ENABLED)
         _lrclibApiEnabled.value = prefs.getBoolean(KEY_LRCLIB_API_ENABLED, false)
         _betterLyricsApiEnabled.value = prefs.getBoolean(KEY_BETTERLYRICS_API_ENABLED, false)
         _ytMusicApiEnabled.value = prefs.getBoolean(KEY_YTMUSIC_API_ENABLED, false)

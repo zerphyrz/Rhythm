@@ -2796,7 +2796,6 @@
     <string name="onboarding_step_counter">Langkah %1$d dari %2$d</string>
     <string name="onboarding_configure_desc">Konfigurasikan ZeroMix sebagai pemutar musik lokal offline untuk file audio yang tersimpan di perangkat Anda, atau hubungkan ke layanan streaming yang Anda host sendiri.</string>
     <string name="onboarding_connected_to_format">Terhubung ke %1$s sebagai %2$s</string>
-    <string name="mainactivity_preparing">Menyiapkan…</string>
     <string name="playlistsongoptions_local_song">Lagu Lokal</string>
     <string name="playlistsongoptions_streaming_song">Lagu Streaming</string>
     <string name="dialog_close">Tutup</string>

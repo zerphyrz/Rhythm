@@ -246,7 +246,7 @@ fun PlayerScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (playerThemeId != "MATERIAL") {
+        if (playerThemeId == "EXPRESSIVE") {
         val haptic = LocalHapticFeedback.current
         val useHoursFormat by appSettings.useHoursInTimeFormat.collectAsState()
         val showRemainingTime by appSettings.showRemainingTime.collectAsState()

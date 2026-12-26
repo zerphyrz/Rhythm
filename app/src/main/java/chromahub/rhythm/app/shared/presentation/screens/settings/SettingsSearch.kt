@@ -101,10 +101,13 @@ data class SearchableSettingItem(
     val settingKey: String? = null // for highlighting specific setting
 )
 
+/** Screens about the home page and mini player of streaming mode; they change nothing in ZeroMix's own. */
+private val StreamingOnlySettings = setOf(SettingsRoutes.HOME_SCREEN, SettingsRoutes.MINIPLAYER_CUSTOMIZATION)
+
 /**
  * Builds the complete search index for all settings in the app
  */
-fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
+fun buildSettingsSearchIndex(context: Context, streaming: Boolean = false): List<SearchableSettingItem> {
     return buildList {
         // ======================== MAIN SETTINGS SCREEN ========================
         
@@ -261,36 +264,6 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             route = SettingsRoutes.LABS,
             parentScreen = context.getString(R.string.settings_labs),
             settingKey = "status_bar_ticker_enabled"
-        ))
-        add(SearchableSettingItem(
-            id = "rhythm_themes",
-            title = context.getString(R.string.search_index_rhythm_themes_title),
-            description = context.getString(R.string.search_index_rhythm_themes_desc),
-            keywords = listOf("rhythm themes", "doom", "winter", "christmas", "new year", "seasonal", "festive", "dynamic theme"),
-            icon = MaterialSymbolIcon("auto_awesome"),
-            route = SettingsRoutes.RHYTHM_THEMES,
-            parentScreen = context.getString(R.string.settings_theme_customization),
-            settingKey = "rhythm_themes"
-        ))
-        add(SearchableSettingItem(
-            id = "rhythm_themes_blend_mode",
-            title = context.getString(R.string.search_index_rhythm_themes_blend_title),
-            description = context.getString(R.string.search_index_rhythm_themes_blend_desc),
-            keywords = listOf("rhythm themes", "blend", "tint", "full palette"),
-            icon = MaterialSymbolIcon("palette"),
-            route = SettingsRoutes.RHYTHM_THEMES,
-            parentScreen = context.getString(R.string.exp_section_rhythm_themes),
-            settingKey = "rhythm_themes_blend_mode"
-        ))
-        add(SearchableSettingItem(
-            id = "rhythm_themes_effects_enabled",
-            title = context.getString(R.string.search_index_rhythm_themes_effects_title),
-            description = context.getString(R.string.search_index_rhythm_themes_effects_desc),
-            keywords = listOf("rhythm themes", "visual effects", "animations", "particles"),
-            icon = MaterialSymbolIcon("blur_on"),
-            route = SettingsRoutes.RHYTHM_THEMES,
-            parentScreen = context.getString(R.string.exp_section_rhythm_themes),
-            settingKey = "rhythm_themes_effects_enabled"
         ))
         add(SearchableSettingItem(
             id = "agsl_fluid_backdrop_enabled",
@@ -2804,7 +2777,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             title = context.getString(R.string.settings_home_carousel_auto_scroll),
             description = context.getString(R.string.settings_home_carousel_auto_scroll_desc),
             keywords = listOf("auto scroll", "carousel", "automatic", "slide"),
-            icon = MaterialSymbolIcon("play_circle_filled"),
+            icon = MaterialSymbolIcon("play_circle"),
             route = SettingsRoutes.HOME_SCREEN,
             parentScreen = context.getString(R.string.settings_home_customization)
         ))
@@ -2872,7 +2845,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             title = context.getString(R.string.settings_discover_play_button),
             description = context.getString(R.string.settings_discover_play_button_desc),
             keywords = listOf("discover", "play button", "carousel", "quick play"),
-            icon = MaterialSymbolIcon("play_circle_filled"),
+            icon = MaterialSymbolIcon("play_circle"),
             route = SettingsRoutes.HOME_SCREEN,
             parentScreen = context.getString(R.string.settings_home_customization),
             settingKey = "homeDiscoverShowPlayButton"
@@ -3013,7 +2986,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             title = context.getString(R.string.settings_shape_player_art),
             description = context.getString(R.string.settings_shape_player_art_desc),
             keywords = listOf("player", "artwork", "shape", "screen", "display", "now playing"),
-            icon = MaterialSymbolIcon("play_circle_filled"),
+            icon = MaterialSymbolIcon("play_circle"),
             route = SettingsRoutes.EXPRESSIVE_SHAPES,
             parentScreen = context.getString(R.string.settings_shapes),
             settingKey = "expressiveShapePlayerArt"
@@ -3053,7 +3026,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             title = context.getString(R.string.settings_shape_player_controls),
             description = context.getString(R.string.settings_shape_player_controls_desc),
             keywords = listOf("player", "controls", "shape", "buttons", "play", "pause", "skip"),
-            icon = MaterialSymbolIcon("play_circle_filled"),
+            icon = MaterialSymbolIcon("play_circle"),
             route = SettingsRoutes.EXPRESSIVE_SHAPES,
             parentScreen = context.getString(R.string.settings_shapes),
             settingKey = "expressiveShapePlayerControls"
@@ -3068,7 +3041,7 @@ fun buildSettingsSearchIndex(context: Context): List<SearchableSettingItem> {
             parentScreen = context.getString(R.string.settings_shapes),
             settingKey = "expressiveShapeMiniPlayer"
         ))
-    }
+    }.filter { streaming || it.route !in StreamingOnlySettings }
 }
 
 /**

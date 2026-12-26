@@ -122,7 +122,7 @@ private data class ViperSection(
 
 private val viperPresets = listOf(
     ViperPreset("audiophile", R.string.viper_preset_audiophile, MaterialSymbolIcon("diamond", filled = true)),
-    ViperPreset("basshead", R.string.viper_preset_basshead, MaterialSymbolIcon("bass_boost", filled = true)),
+    ViperPreset("basshead", R.string.viper_preset_basshead, MaterialSymbolIcon("equalizer", filled = true)),
     ViperPreset("tube", R.string.viper_preset_tube, MaterialSymbolIcon("thermostat", filled = true)),
     ViperPreset("stadium", R.string.viper_preset_stadium, MaterialSymbolIcon("theater_comedy", filled = true))
 )

@@ -35,7 +35,7 @@ object RhythmIcons {
     // ═══════════════════════════════════════════════════
     object Player {
         val Play = MaterialSymbolIcon("play_arrow", defaultWeight = 500)
-        val PlayCircle = MaterialSymbolIcon("play_circle_filled", defaultWeight = 500)
+        val PlayCircle = MaterialSymbolIcon("play_circle", filled = true, defaultWeight = 500)
         val Pause = MaterialSymbolIcon("pause", defaultWeight = 500)
         val SkipNext = MaterialSymbolIcon("skip_next", defaultWeight = 500)
         val SkipPrevious = MaterialSymbolIcon("skip_previous", defaultWeight = 500)

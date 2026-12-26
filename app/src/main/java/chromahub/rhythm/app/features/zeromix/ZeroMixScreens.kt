@@ -4,12 +4,8 @@
 
 package chromahub.rhythm.app.features.zeromix
 
-import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -221,7 +217,7 @@ fun ZeroMixFoldersScreen(
     songMenu?.let { SongMenu(it, library, viewModel, appSettings, navigator) { songMenu = null } }
 }
 
-private enum class SongMenuPage { ACTIONS, PLAYLISTS, NEW_PLAYLIST, INFO, EDIT }
+private enum class SongMenuPage { ACTIONS, PLAYLISTS, NEW_PLAYLIST, INFO }
 
 /** The 3-dot menu of a song, with the sheets it leads to. */
 @Composable
@@ -248,7 +244,7 @@ internal fun SongMenu(
                 val index = library.songs.indexOfFirst { it.id == song.id }
                 if (index >= 0) viewModel.playQueue(library.songs, enableShuffle = false, startIndex = index) else viewModel.playSong(song)
             },
-            onEditSong = { page = SongMenuPage.EDIT },
+            onEditSong = { navigator.openTagEditor(song) },
             onPlayNext = { viewModel.playNext(song) },
             onAddToQueue = { viewModel.addSongToQueue(song) },
             isFavorite = song.id in favorites,
@@ -285,62 +281,21 @@ internal fun SongMenu(
             }
         )
 
-        SongMenuPage.INFO, SongMenuPage.EDIT -> SongDetails(song, page == SongMenuPage.EDIT, viewModel, appSettings, onDone)
+        SongMenuPage.INFO -> SongDetails(song, viewModel, appSettings, onDone)
     }
 }
 
 @Composable
 private fun SongDetails(
     song: Song,
-    startInEditMode: Boolean,
     viewModel: MusicViewModel,
     appSettings: AppSettings,
     onDone: () -> Unit
 ) {
-    val context = LocalContext.current
-    var onEditFinished by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
-    val finish = { saved: Boolean, message: String ->
-        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-        onEditFinished?.invoke(saved)
-        onEditFinished = null
-    }
-    val writePermission = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            viewModel.completeMetadataWriteAfterPermission(
-                onSuccess = { finish(true, context.getString(R.string.localnavigation_metadata_saved_successfully)) },
-                onError = { finish(false, it) }
-            )
-        } else {
-            viewModel.cancelPendingMetadataWrite()
-            finish(false, context.getString(R.string.localnavigation_permission_denied_changes_saved))
-        }
-    }
     SongInfoBottomSheet(
         song = song,
         onDismiss = onDone,
         appSettings = appSettings,
-        startInEditMode = startInEditMode,
-        onEditSong = { title, artist, album, genre, year, trackNumber, artworkUri, removeArtwork, albumArtist, composer, discNumber, onComplete ->
-            onEditFinished = onComplete
-            viewModel.saveMetadataChanges(
-                song = song,
-                title = title,
-                artist = artist,
-                album = album,
-                genre = genre,
-                year = year,
-                trackNumber = trackNumber,
-                artworkUri = artworkUri,
-                removeArtwork = removeArtwork,
-                albumArtist = albumArtist,
-                composer = composer,
-                discNumber = discNumber,
-                onSuccess = { finish(true, context.getString(R.string.localnavigation_metadata_saved_successfully)) },
-                onError = { finish(false, it) },
-                onPermissionRequired = { request ->
-                    writePermission.launch(IntentSenderRequest.Builder(request.intentSender).build())
-                }
-            )
-        }
+        onEditSong = rememberTagSaver(song, viewModel)
     )
 }

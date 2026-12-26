@@ -5,6 +5,7 @@
 package chromahub.rhythm.app.features.zeromix
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.util.LruCache
@@ -22,12 +23,14 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.ColorUtils
 import androidx.palette.graphics.Palette
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import coil.imageLoader
 import coil.request.ImageRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 object ZeroMixDimens {
     val MiniPlayerHeight = 64.dp
@@ -65,7 +68,7 @@ fun zeroMixColorScheme(accent: Color, dark: Boolean, extraDark: Boolean): ColorS
             secondary = accent,
             onSecondary = onAccent,
             secondaryContainer = tint,
-            onSecondaryContainer = accent.lighten(0.35f),
+            onSecondaryContainer = accent,
             tertiary = accent.lighten(0.25f),
             onTertiary = Color.Black,
             tertiaryContainer = tint,
@@ -100,7 +103,7 @@ fun zeroMixColorScheme(accent: Color, dark: Boolean, extraDark: Boolean): ColorS
             secondary = accent,
             onSecondary = onAccent,
             secondaryContainer = tint,
-            onSecondaryContainer = accent.darken(0.35f),
+            onSecondaryContainer = accent,
             tertiary = accent.darken(0.25f),
             onTertiary = Color.White,
             tertiaryContainer = tint,
@@ -163,12 +166,55 @@ fun rememberArtworkColors(artwork: Uri?): ArtworkColors {
 private suspend fun loadArtworkColors(context: Context, artwork: Uri): ArtworkColors? = withContext(Dispatchers.Default) {
     val request = ImageRequest.Builder(context).data(artwork).size(96).allowHardware(false).build()
     val bitmap = (context.imageLoader.execute(request).drawable as? BitmapDrawable)?.bitmap ?: return@withContext null
-    val swatch = Palette.from(bitmap).generate().dominantSwatch ?: return@withContext null
-    ArtworkColors(
-        background = Color(swatch.rgb),
-        title = Color(swatch.titleTextColor).copy(alpha = 1f).compositeOver(Color(swatch.rgb)),
-        body = Color(swatch.bodyTextColor)
-    ).also { artworkColorCache.put(artwork.toString(), it) }
+    artworkColors(bitmap)?.also { artworkColorCache.put(artwork.toString(), it) }
+}
+
+/**
+ * The card continues the left edge of the artwork, and its text takes a contrasting color from the
+ * rest of it, the way Android colors media notifications.
+ */
+internal fun artworkColors(bitmap: Bitmap): ArtworkColors? {
+    val left = Palette.from(bitmap).clearFilters().setRegion(0, 0, maxOf(1, bitmap.width / 2), bitmap.height).generate()
+    val dominant = left.dominantSwatch ?: return null
+    val colorful = left.swatches.filterNot { it.isNearlyBlackOrWhite() }.maxByOrNull { it.population }
+    // Mostly black or white artwork stays that way unless another color covers a good part of it.
+    val background = if (dominant.isNearlyBlackOrWhite() && colorful != null && dominant.population < colorful.population * 2.5f) {
+        colorful
+    } else {
+        dominant
+    }
+    val light = ColorUtils.calculateContrast(android.graphics.Color.BLACK, background.rgb) >
+        ColorUtils.calculateContrast(android.graphics.Color.WHITE, background.rgb)
+    val rest = Palette.from(bitmap)
+        .setRegion((bitmap.width * 0.4f).toInt(), 0, bitmap.width, bitmap.height)
+        .addFilter { _, hsl -> abs(hsl[0] - background.hsl[0]).let { it > 10 && it < 350 } }
+        .generate()
+    val foreground = (
+        if (light) {
+            listOf(rest.darkVibrantSwatch, rest.vibrantSwatch, rest.darkMutedSwatch, rest.mutedSwatch)
+        } else {
+            listOf(rest.lightVibrantSwatch, rest.vibrantSwatch, rest.lightMutedSwatch, rest.mutedSwatch)
+        }
+        ).firstOrNull { it != null }?.rgb ?: if (light) 0xFF333333.toInt() else android.graphics.Color.WHITE
+    val body = readable(foreground, background.rgb, light, 4.5)
+    return ArtworkColors(
+        background = Color(background.rgb),
+        title = Color(readable(body, background.rgb, light, 7.0)),
+        body = Color(body)
+    )
+}
+
+private fun Palette.Swatch.isNearlyBlackOrWhite() = hsl[2] <= 0.08f || hsl[2] >= 0.90f
+
+/** Moves [color] away from [background] until it reaches [contrast], or as close as it can get. */
+private fun readable(color: Int, background: Int, darker: Boolean, contrast: Double): Int {
+    val hsl = FloatArray(3).also { ColorUtils.colorToHSL(color, it) }
+    var result = color
+    while (ColorUtils.calculateContrast(result, background) < contrast && hsl[2] in 0.001f..0.999f) {
+        hsl[2] = (hsl[2] + if (darker) -0.02f else 0.02f).coerceIn(0f, 1f)
+        result = ColorUtils.HSLToColor(hsl)
+    }
+    return result
 }
 
 fun formatTrackTime(milliseconds: Long): String {

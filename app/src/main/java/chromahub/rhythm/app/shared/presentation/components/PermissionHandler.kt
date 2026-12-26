@@ -57,7 +57,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import chromahub.rhythm.app.shared.data.model.AppSettings
-import chromahub.rhythm.app.shared.presentation.components.common.InitializationLoader
 import chromahub.rhythm.app.features.local.presentation.screens.onboarding.ArtistTagEvidence
 import chromahub.rhythm.app.features.local.presentation.screens.onboarding.ListeningOutput
 import chromahub.rhythm.app.features.local.presentation.screens.onboarding.OnboardingStep
@@ -334,7 +333,8 @@ fun PermissionHandler(
                 currentOnboardingStep = OnboardingStep.COMPLETE
                 onSetIsInitializingApp(true) // Start app initialization
                 try {
-                    musicViewModel.connectToMediaService()
+                    // At launch the view model connects by itself, once the library is there to restore.
+                    if (musicViewModel.isInitialized.value) musicViewModel.connectToMediaService()
                 } catch (e: Exception) {
                     android.util.Log.w("PermissionHandler", "Failed to connect to media service", e)
                 }
@@ -465,31 +465,11 @@ fun PermissionHandler(
         // Show the main app as soon as onboarding is complete, not initializing
         AnimatedVisibility(
             visible = currentOnboardingStep == OnboardingStep.COMPLETE, // Show app as soon as onboarding is complete (service starts in the background)
-            enter = fadeIn(animationSpec = tween(1000, easing = androidx.compose.animation.core.EaseOutCubic)) +
-                   slideInVertically(
-                       initialOffsetY = { it / 3 },
-                       animationSpec = tween(1000, easing = androidx.compose.animation.core.EaseOutCubic)
-                   )
+            enter = fadeIn(animationSpec = tween(200))
         ) {
             onPermissionsGranted()
         }
 
-
-        AnimatedVisibility(
-            // Only the host startup loader covers library + service initialization now; here we
-            // just cover general startup/onboarding loading (never on the permission screen).
-            visible = isLoading && currentOnboardingStep != OnboardingStep.COMPLETE && currentOnboardingStep != OnboardingStep.PERMISSIONS,
-            exit = fadeOut(animationSpec = tween(800, easing = androidx.compose.animation.core.EaseInCubic))
-        ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                InitializationLoader(
-                    modifier = Modifier.size(64.dp)
-                )
-            }
-        }
 
         AnimatedVisibility(
             // Show onboarding when:
@@ -498,8 +478,7 @@ fun PermissionHandler(
             //    even if isLoading hasn't fully settled yet).
             visible = (!isLoading && !isInitializingApp && currentOnboardingStep != OnboardingStep.COMPLETE)
                     || (tourWasReset && currentOnboardingStep == OnboardingStep.WELCOME && !isInitializingApp),
-            enter = fadeIn(animationSpec = tween(800, easing = androidx.compose.animation.core.EaseOutCubic)) +
-                   scaleIn(initialScale = 0.95f, animationSpec = tween(800, easing = androidx.compose.animation.core.EaseOutCubic))
+            enter = fadeIn(animationSpec = tween(200))
         ) {
             OnboardingScreen(
                 currentStep = currentOnboardingStep,

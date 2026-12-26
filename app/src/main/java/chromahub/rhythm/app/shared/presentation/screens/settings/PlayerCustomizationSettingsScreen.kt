@@ -7,6 +7,7 @@
 
 package chromahub.rhythm.app.shared.presentation.screens.settings
 
+import chromahub.rhythm.app.features.zeromix.PLAYER_THEMES
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.AdaptiveSheetScrollContainer
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.RhythmAdaptiveModalSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAdaptiveType
@@ -182,7 +183,9 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
 
     // State variables
     val playerThemeId by appSettings.playerThemeId.collectAsState()
-    val isExpressiveActive = playerThemeId != "MATERIAL"
+    val isExpressiveActive = playerThemeId == "EXPRESSIVE"
+    val isClassicActive = playerThemeId == "CLASSIC"
+    val isZeroMixActive = !isExpressiveActive && !isClassicActive
     val playerShowSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
     val playerSeekIntervalSeconds by appSettings.playerSeekIntervalSeconds.collectAsState()
     val playerTextAlignment by appSettings.playerTextAlignment.collectAsState()
@@ -246,17 +249,14 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                                     Spacer(modifier = Modifier.height(12.dp))
                                     ExpressiveButtonGroup(
                                         items = listOf(
-                                            "ZeroMix",
-                                            "Expressive"
+                                            stringResource(R.string.app_name),
+                                            stringResource(R.string.theme_rhythm),
+                                            stringResource(R.string.theme_expressive)
                                         ),
-                                        selectedIndex = if (playerThemeId == "MATERIAL") 0 else 1,
+                                        selectedIndex = PLAYER_THEMES.indexOf(playerThemeId).coerceAtLeast(0),
                                         onItemClick = { index ->
                                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            if (index == 1) {
-                                                appSettings.setPlayerThemeId("EXPRESSIVE")
-                                            } else {
-                                                appSettings.setPlayerThemeId("MATERIAL")
-                                            }
+                                            appSettings.setPlayerThemeId(PLAYER_THEMES[index])
                                         },
                                         modifier = Modifier.fillMaxWidth()
                                     )
@@ -269,7 +269,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
             }
 
             // Player Controls Section
-            if (!isExpressiveActive) item {
+            if (isClassicActive) item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     text = context.getString(R.string.settings_player_controls),
@@ -339,7 +339,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
             }
 
 
-            item {
+            if (!isZeroMixActive) item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     text = stringResource(R.string.settings_display_options),
@@ -505,7 +505,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                 )
             }
 
-            item {
+            if (!isZeroMixActive) item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     text = context.getString(R.string.settings_layout_options),
@@ -588,7 +588,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
             }
 
             // Progress Bar Style Section
-            item {
+            if (!isZeroMixActive) item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     text = stringResource(R.string.settings_progress_display),
@@ -657,7 +657,7 @@ fun PlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
             }
 
             // Artwork Customization Section
-            item {
+            if (!isZeroMixActive) item {
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     text = stringResource(R.string.settings_artwork),

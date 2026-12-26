@@ -65,7 +65,6 @@
     <string name="zm_equalizer">Equalizer</string>
     <string name="zm_settings">Settings</string>
     <string name="zm_about">About</string>
-    <string name="zm_donate">Donate</string>
     <string name="zm_nothing_playing">Nothing playing</string>
 
     <string name="zm_set_now_playing">Now playing</string>
@@ -128,4 +127,32 @@
     <string name="zm_play_pause">Play or pause</string>
     <string name="zm_about_based_on">Based on %1$s</string>
     <string name="zm_licenses_signalsmith">Pitch and tempo changes that keep the sound clean</string>
+
+    <string name="zm_singles">Singles</string>
+    <string name="zm_change_photo">Change photo</string>
+    <string name="zm_reset_photo">Use automatic photo</string>
+    <string name="zm_lyrics">Lyrics</string>
+    <string name="zm_favorite">Favorite</string>
+    <string name="zm_sleep_timer">Sleep timer</string>
+    <string name="zm_repeat">Repeat</string>
+    <string name="zm_volume">Volume</string>
+    <string name="zm_volume_down">Volume down</string>
+    <string name="zm_volume_up">Volume up</string>
+    <string name="zm_position">Position in song</string>
+
+    <string name="zm_tag_editor">Tag editor</string>
+    <string name="zm_tag_title">Title</string>
+    <string name="zm_tag_album">Album</string>
+    <string name="zm_tag_artist">Artist</string>
+    <string name="zm_tag_album_artist">Album artist</string>
+    <string name="zm_tag_composer">Composer</string>
+    <string name="zm_tag_genres">Genres</string>
+    <string name="zm_tag_year">Year</string>
+    <string name="zm_tag_track">Track number</string>
+    <string name="zm_tag_disc">Disc number</string>
+    <string name="zm_tag_save">Save tags</string>
+    <string name="zm_tag_change_cover">Change cover</string>
+    <string name="zm_tag_remove_cover">Remove cover</string>
+    <string name="zm_tag_find_cover">Find cover online</string>
+    <string name="zm_tag_edit_lyrics">Edit lyrics</string>
 </resources>

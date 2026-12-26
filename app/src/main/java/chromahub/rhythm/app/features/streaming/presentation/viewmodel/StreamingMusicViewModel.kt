@@ -33,13 +33,12 @@ import chromahub.rhythm.app.features.streaming.domain.repository.StreamingMusicR
 import chromahub.rhythm.app.features.streaming.infrastructure.notification.StreamingNotificationManager
 import chromahub.rhythm.app.features.streaming.infrastructure.notification.SyncProgressThrottle
 import chromahub.rhythm.app.shared.data.model.AppSettings
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.util.safeGetQuantityString
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -322,6 +321,17 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
     val searchResults: StateFlow<StreamingSearchResults> = _searchResults.asStateFlow()
     
     init {
+        // Everything below opens databases and watches the network, so a library of local files does
+        // not start it. It starts the moment streaming, or its songs in the local library, is on.
+        viewModelScope.launch {
+            combine(appSettings.appMode, appSettings.unifiedLibraryEnabled) { mode, unified ->
+                mode == "STREAMING" || unified
+            }.first { it }
+            startObserving()
+        }
+    }
+
+    private fun startObserving() {
         observeSelectedService()
         registerNetworkCallback()
         // Keep an updated view of the provider catalog exposed by the repository
@@ -1518,7 +1528,6 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
      */
     fun togglePlayPause() {
         _isPlaying.value = !_isPlaying.value
-        RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_PAUSE)
         // TODO: Connect to MediaPlaybackService
     }
 
@@ -1535,7 +1544,6 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
 
         val currentIndex = _queue.value.indexOf(_currentSong.value)
         if (currentIndex >= 0 && currentIndex < _queue.value.size - 1) {
-            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_NEXT)
             playSong(_queue.value[currentIndex + 1])
         }
     }
@@ -1550,7 +1558,6 @@ class StreamingMusicViewModel(application: Application) : AndroidViewModel(appli
 
         val currentIndex = _queue.value.indexOf(_currentSong.value)
         if (currentIndex > 0) {
-            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_PREVIOUS)
             playSong(_queue.value[currentIndex - 1])
         }
     }

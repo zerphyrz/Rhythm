@@ -10,6 +10,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -73,7 +74,6 @@ import androidx.lifecycle.lifecycleScope
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.navigation.RhythmNavigation
-import chromahub.rhythm.app.shared.presentation.components.theme.RhythmThemeEffectOverlay
 import chromahub.rhythm.app.ui.theme.RhythmTheme
 import chromahub.rhythm.app.shared.presentation.viewmodel.ThemeViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
@@ -136,7 +136,6 @@ import chromahub.rhythm.app.shared.presentation.components.common.M3FourColorCir
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType // Import HapticFeedbackType
 import androidx.compose.material3.ButtonDefaults
-import chromahub.rhythm.app.shared.presentation.components.common.InitializationLoader
 import chromahub.rhythm.app.shared.presentation.components.PermissionHandler
 import chromahub.rhythm.app.shared.presentation.components.dialogs.BetaProgramPopup
 import chromahub.rhythm.app.shared.presentation.components.dialogs.TrackCorruptionDialog
@@ -184,6 +183,7 @@ class MainActivity : AppCompatActivity() {
     }
     
     companion object {
+        private const val SPLASH_LIMIT_MS = 600L
         const val DISPLAY_AUDIO_EFFECT_CONTROL_PANEL_REQUEST = 1002
         const val EXTRA_OPEN_PLAYER = "OPEN_PLAYER"
         const val EXTRA_OPEN_QUEUE = "OPEN_QUEUE"
@@ -194,7 +194,12 @@ class MainActivity : AppCompatActivity() {
     private val lifecycleScopeJobs = mutableListOf<kotlinx.coroutines.Job>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        // The system splash stays for the moment it takes to read the library from the database, so
+        // the first thing on screen is the library itself. It never waits longer than SPLASH_LIMIT_MS.
+        val splashDeadline = SystemClock.uptimeMillis() + SPLASH_LIMIT_MS
+        installSplashScreen().setKeepOnScreenCondition {
+            !musicViewModel.isLibraryLoaded.value && SystemClock.uptimeMillis() < splashDeadline
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
@@ -217,11 +222,6 @@ class MainActivity : AppCompatActivity() {
             val expressiveColors by appSettings.expressiveColors.collectAsState()
             val themeIntensity by appSettings.themeIntensity.collectAsState()
             val appMode by appSettings.appMode.collectAsState()
-            val rhythmThemesMode by appSettings.uiPrefs.rhythmThemesMode.collectAsState()
-            val rhythmThemesSelectedId by appSettings.uiPrefs.rhythmThemesSelectedId.collectAsState()
-            val rhythmThemesBlendMode by appSettings.uiPrefs.rhythmThemesBlendMode.collectAsState()
-            val rhythmThemesEffectsEnabled by appSettings.uiPrefs.rhythmThemesEffectsEnabled.collectAsState()
-            val batterySaverEnabled by appSettings.batterySaverEnabled.collectAsState()
             
             // Determine the theme based on settings
             val isDarkTheme = if (useSystemTheme) {
@@ -244,19 +244,12 @@ class MainActivity : AppCompatActivity() {
                 colorSource = colorSource,
                 extractedAlbumColorsJson = extractedAlbumColors,
                 expressiveColors = expressiveColors,
-                themeIntensity = themeIntensity,
-                enableDynamicEventTheme = true,
-                enableThemeEffects = true,
-                dynamicThemeMode = rhythmThemesMode,
-                dynamicThemeSelectedId = rhythmThemesSelectedId,
-                dynamicThemeBlendMode = rhythmThemesBlendMode,
-                dynamicThemeEffectsEnabled = rhythmThemesEffectsEnabled && !batterySaverEnabled
+                themeIntensity = themeIntensity
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    // Show the initialization loader first, then transition to the app
                     val hasShownBetaPopup by appSettings.hasShownBetaPopup.collectAsState()
                     var showBetaPopup by remember { mutableStateOf(false) }
                     val currentAppVersion by appUpdaterViewModel.currentVersion.collectAsState() // Observe current version
@@ -338,7 +331,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
 
-                    // Show the initialization loader until the music library is ready.
+                    // Startup intents wait for the player; the screen does not.
                     val isInitialized by musicViewModel.isInitialized.collectAsState()
                     LaunchedEffect(isInitialized) {
                         if (isInitialized) {
@@ -354,125 +347,26 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     Box(modifier = Modifier.fillMaxSize()) {
-                        AnimatedVisibility(
-                            visible = isInitialized,
-                            enter = fadeIn(animationSpec = tween(1000, easing = androidx.compose.animation.core.EaseOutCubic)) + 
-                                   scaleIn(initialScale = 0.92f, animationSpec = tween(1000, easing = androidx.compose.animation.core.EaseOutCubic)),
-                        ) {
-                            PermissionHandler(
-                                onPermissionsGranted = {
-                                    // RhythmNavigation handles mode switching between Local and Streaming
-                                    RhythmNavigation(
-                                        musicViewModel = musicViewModel,
-                                        themeViewModel = themeViewModel,
-                                        streamingMusicViewModel = streamingMusicViewModel
-                                    )
-                                },
-                                themeViewModel = themeViewModel,
-                                appSettings = appSettings,
-                                isLoading = isLoading,
-                                isInitializingApp = isInitializingApp,
-                                onSetIsLoading = { isLoading = it },
-                                onSetIsInitializingApp = { isInitializingApp = it },
-                                musicViewModel = musicViewModel,
-                                streamingViewModel = streamingMusicViewModel,
-                                showMediaScanLoader = showMediaScanLoader,
-                                onShowMediaScanLoaderChange = { showMediaScanLoader = it }
-                            )
-                        }
-                        
-                        AnimatedVisibility(
-                            visible = !isInitialized,
-                            exit = fadeOut(animationSpec = tween(600, easing = androidx.compose.animation.core.EaseInCubic))
-                        ) {
-                            Box(modifier = Modifier.fillMaxSize()) {
-
-                                Row(
-                                    modifier = Modifier.align(Alignment.Center),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    InitializationLoader(modifier = Modifier.size(64.dp))
-
-                                    Text(
-                                        text = stringResource(R.string.mainactivity_preparing),
-                                        style = MaterialTheme.typography.headlineMedium.copy(
-                                            fontWeight = FontWeight.Medium
-                                        ),
-                                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
-                                    )
-                                }
-
-                                // App logo, name and tagline at the bottom (matches splash branding)
-                                Column(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .padding(bottom = 96.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Image(
-                                            painter = painterResource(id = R.drawable.rhythm_splash_logo),
-                                            contentDescription = stringResource(R.string.cd_rhythm_logo),
-                                            modifier = Modifier.size(56.dp)
-                                        )
-                                        Text(
-                                            text = stringResource(
-                                                if (appMode == "STREAMING") R.string.streaming_integration_title else R.string.common_rhythm
-                                            ),
-                                            style = MaterialTheme.typography.headlineSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-
-                                    Text(
-                                        text = stringResource(R.string.splash_tagline),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                    )
-
-                                    val preparingScanText = remember(isStreamingMode, scanProgress, streamingSyncProgress, streamingServiceName) {
-                                         if (isStreamingMode) {
-                                             when (streamingSyncProgress.stage) {
-                                                 StreamingSyncStage.Syncing -> {
-                                                     if (streamingSyncProgress.total > 0) {
-                                                         "Syncing $streamingServiceName: ${streamingSyncProgress.current} / ${streamingSyncProgress.total}"
-                                                     } else if (streamingSyncProgress.songsCount > 0) {
-                                                         "Syncing $streamingServiceName: ${streamingSyncProgress.songsCount} tracks"
-                                                     } else {
-                                                         "Connecting to $streamingServiceName…"
-                                                     }
-                                                 }
-                                                 StreamingSyncStage.Error -> "Sync error"
-                                                 StreamingSyncStage.Complete, StreamingSyncStage.Idle -> null
-                                             }
-                                         } else {
-                                             when (scanProgress.stage) {
-                                                 is ScanPhase.Songs -> if (scanProgress.total > 0) "Scanning media: ${scanProgress.current} / ${scanProgress.total}" else "Scanning media…"
-                                                 is ScanPhase.Incremental -> if (scanProgress.total > 0) "Checking new files: ${scanProgress.current} / ${scanProgress.total}" else "Checking for new music…"
-                                                 is ScanPhase.SavingDb -> "Saving database…"
-                                                 is ScanPhase.Error -> "Scan error"
-                                                 is ScanPhase.PermissionDenied -> "Permission required"
-                                                 is ScanPhase.Complete, is ScanPhase.Idle -> null
-                                             }
-                                         }
-                                     }
-
-                                    if (!preparingScanText.isNullOrBlank()) {
-                                        Text(
-                                            text = preparingScanText,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        PermissionHandler(
+                            onPermissionsGranted = {
+                                // RhythmNavigation handles mode switching between Local and Streaming
+                                RhythmNavigation(
+                                    musicViewModel = musicViewModel,
+                                    themeViewModel = themeViewModel,
+                                    streamingMusicViewModel = streamingMusicViewModel
+                                )
+                            },
+                            themeViewModel = themeViewModel,
+                            appSettings = appSettings,
+                            isLoading = isLoading,
+                            isInitializingApp = isInitializingApp,
+                            onSetIsLoading = { isLoading = it },
+                            onSetIsInitializingApp = { isInitializingApp = it },
+                            musicViewModel = musicViewModel,
+                            streamingViewModel = streamingMusicViewModel,
+                            showMediaScanLoader = showMediaScanLoader,
+                            onShowMediaScanLoaderChange = { showMediaScanLoader = it }
+                        )
 
                         // Beta Program Popup
                         BetaProgramPopup(
@@ -782,10 +676,6 @@ class MainActivity : AppCompatActivity() {
                             }
                         }
 
-                        RhythmThemeEffectOverlay(
-                            batterySaverEnabled = batterySaverEnabled,
-                            modifier = Modifier.fillMaxSize()
-                        )
                     }
                 }
             }

@@ -2457,7 +2457,6 @@
     <string name="theme_intensity_medium_desc">更亮眼的颜色，容器纵深感增强</string>
     <string name="theme_intensity_vivid">鲜艳</string>
     <string name="theme_intensity_vivid_desc">最为明艳，具有丰富的动态饱和度</string>
-    <string name="mainactivity_preparing">准备中……</string>
     <string name="settings_crossfade_configuration">配置</string>
     <string name="settings_crossfade_duration_help">调整两首歌曲的过渡时间。</string>
     <string name="settings_show_liked_in_playlists">在播放列表中选择喜欢的歌曲</string>

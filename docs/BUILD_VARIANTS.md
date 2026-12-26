@@ -40,7 +40,7 @@ ENABLE_WIKIPEDIA = true
 FLAVOR = "fdroid"
 ```
 
-**Default Settings:** All features enabled. APIs and auto-updates disabled by default (opt-in for F-Droid compliance).
+**Default Settings:** All features enabled. Artist photos from Deezer are on by default; all other APIs and auto-updates are opt-in.
 
 **Philosophy:** FOSS users expect maximum functionality. F-Droid isn't bound by corporate app store policies, but opt-in defaults ensure compliance.
 

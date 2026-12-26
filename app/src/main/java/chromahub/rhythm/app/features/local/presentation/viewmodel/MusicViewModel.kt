@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.media.audiofx.AudioEffect
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
@@ -46,8 +47,6 @@ import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.activities.RhythmGuardTimeoutActivity
 import chromahub.rhythm.app.shared.data.model.Album
 import chromahub.rhythm.app.shared.data.model.AppSettings
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 import chromahub.rhythm.app.shared.data.model.Artist
 import chromahub.rhythm.app.shared.data.model.LyricsSourcePreference
 import chromahub.rhythm.app.shared.data.model.MediaScanMode
@@ -94,6 +93,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collectLatest
@@ -1069,6 +1069,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private val _isInitialized = MutableStateFlow(false)
     val isInitialized: StateFlow<Boolean> = _isInitialized.asStateFlow()
 
+    /** True once the songs known from the last run are in memory; [isInitialized] also waits for the player. */
+    private val _isLibraryLoaded = MutableStateFlow(false)
+    val isLibraryLoaded: StateFlow<Boolean> = _isLibraryLoaded.asStateFlow()
+
     // Media scan loader state for refresh operations
     private val _isMediaScanning = MutableStateFlow(false)
     val isMediaScanning: StateFlow<Boolean> = _isMediaScanning.asStateFlow()
@@ -1655,6 +1659,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             _songs.value = songs
             _albums.value = albums
             _artists.value = artists
+            _isLibraryLoaded.value = true
             
             InitializationResult(true)
         } catch (e: Exception) {
@@ -2078,6 +2083,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
         registerDebouncedMediaStoreObserver()
 
+        watchForArtistPhotoChances()
+
         // Start artwork fetching in background after a delay
         viewModelScope.launch {
             delay(1500) // Wait 1.5 seconds for UI to fully settle
@@ -2094,7 +2101,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 val shouldFetchArtists = hasMissingArtists && isArtistRemoteAllowed1
                 val shouldFetchAlbumsAndSongs = (hasMissingAlbums || hasMissingSongs) && appSettings.isAutoFetchArtworkActive.value && (appSettings.ytMusicApiEnabled.value || appSettings.deezerApiEnabled.value)
 
-                val isMeteredOrRestricted = chromahub.rhythm.app.core.utils.NetworkUtils.isBackgroundDataRestricted(context)
+                val isMeteredOrRestricted = chromahub.rhythm.app.core.utils.NetworkUtils.isDataSaverOn(context)
                 if (!isMeteredOrRestricted && (shouldFetchArtists || shouldFetchAlbumsAndSongs)) {
                     _isFetchingArtwork.value = true
                     fetchArtworkFromInternet(
@@ -2278,7 +2285,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 val shouldFetchArtists = hasMissingArtists && isArtistRemoteAllowed2
                 val shouldFetchAlbumsAndSongs = (hasMissingAlbums || hasMissingSongs) && appSettings.isAutoFetchArtworkActive.value && (appSettings.ytMusicApiEnabled.value || appSettings.deezerApiEnabled.value)
 
-                val isMeteredOrRestricted = chromahub.rhythm.app.core.utils.NetworkUtils.isBackgroundDataRestricted(context)
+                val isMeteredOrRestricted = chromahub.rhythm.app.core.utils.NetworkUtils.isDataSaverOn(context)
                 if (!isMeteredOrRestricted && (shouldFetchArtists || shouldFetchAlbumsAndSongs)) {
                     _isFetchingArtwork.value = true
                     fetchArtworkFromInternet(
@@ -2549,6 +2556,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         _albums.value = emptyList()
         _artists.value = emptyList()
         _currentQueue.value = Queue(emptyList(), -1)
+        _isLibraryLoaded.value = true
         _isInitialized.value = true // Mark as initialized even with empty data
         
         // Could potentially show error message to user here
@@ -2574,11 +2582,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
             _isMediaScanning.value = showMediaScanLoader // Only show full-screen loader when requested
             _isLibraryRefreshing.value = true // Always set for pull-to-refresh tracking
-            if (showMediaScanLoader) {
-                // Only a full-screen scan should hide the app behind the initialization
-                // loader; pull-to-refresh and background rescans keep the app visible.
-                _isInitialized.value = false
-            }
             _isGenreDetectionComplete.value = false // Reset genre detection state
             appSettings.setEmbeddedArtworkExtractionCompleted(false)
             // Don't reset _isGenreDetectionRunning to allow proper concurrency check
@@ -2630,7 +2633,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                         val shouldFetchArtists = hasMissingArtists && isArtistRemoteAllowed3
                         val shouldFetchAlbumsAndSongs = (hasMissingAlbums || hasMissingSongs) && appSettings.isAutoFetchArtworkActive.value && (appSettings.ytMusicApiEnabled.value || appSettings.deezerApiEnabled.value)
 
-                        val isMeteredOrRestricted = chromahub.rhythm.app.core.utils.NetworkUtils.isBackgroundDataRestricted(context)
+                        val isMeteredOrRestricted = chromahub.rhythm.app.core.utils.NetworkUtils.isDataSaverOn(context)
                         if (!isMeteredOrRestricted && (shouldFetchArtists || shouldFetchAlbumsAndSongs)) {
                             _isFetchingArtwork.value = true
                             fetchArtworkFromInternet(
@@ -3959,6 +3962,58 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val artistPhotoLock = Mutex()
+    private var artistPhotoNetworkCallback: ConnectivityManager.NetworkCallback? = null
+
+    private suspend fun fetchMissingArtistPhotos() {
+        val missingArtists = _artists.value.filter { artist ->
+            artist.artworkUri == null && artist.name.lowercase().trim() !in failedArtistArtworkLookups
+        }
+        Log.d(TAG, "Found ${missingArtists.size} artists without images out of ${_artists.value.size} total artists")
+        // In batches, so photos show up while the rest is still loading.
+        for (batch in missingArtists.chunked(10)) {
+            val photos = repository.fetchArtistImages(batch).associate { it.id to it.artworkUri }
+            _artists.update { current ->
+                current.map { artist ->
+                    val photo = photos[artist.id]
+                    if (artist.artworkUri == null && photo != null) artist.copy(artworkUri = photo) else artist
+                }
+            }
+            batch.map { it.name.lowercase().trim() }
+                .filterTo(failedArtistArtworkLookups) { it in repository.negativeArtistImageCache }
+        }
+    }
+
+    /** Looks for artist photos again when the phone comes online or online photos are turned on. */
+    private fun watchForArtistPhotoChances() {
+        if (artistPhotoNetworkCallback != null) return
+        val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java) ?: return
+        val callback = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                viewModelScope.launch {
+                    delay(3000) // Let the connection and the library settle first.
+                    fetchArtworkFromInternet(fetchAlbumsAndSongs = false)
+                }
+            }
+        }
+        try {
+            connectivity.registerDefaultNetworkCallback(callback)
+            artistPhotoNetworkCallback = callback
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Could not watch the network for artist photos", e)
+        }
+        viewModelScope.launch {
+            combine(
+                appSettings.integrationsEnabled, appSettings.deezerApiEnabled, appSettings.artistArtworkSource
+            ) { integrations, deezer, source -> Triple(integrations, deezer, source) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { (integrations, deezer, _) ->
+                    if (integrations && deezer) launch { fetchArtworkFromInternet(fetchAlbumsAndSongs = false) }
+                }
+        }
+    }
+
     /**
      * Fetches artist images and album artwork from the internet for items that don't have them
      */
@@ -3967,8 +4022,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         fetchAlbumsAndSongs: Boolean = true
     ) = withContext(Dispatchers.IO) {
         val context = getApplication<Application>()
-        if (chromahub.rhythm.app.core.utils.NetworkUtils.isBackgroundDataRestricted(context)) {
-            Log.d(TAG, "Network is metered or background data restricted, aborting internet artwork fetch")
+        if (chromahub.rhythm.app.core.utils.NetworkUtils.isDataSaverOn(context)) {
+            Log.d(TAG, "Data Saver is on, aborting internet artwork fetch")
             return@withContext
         }
         val artistSource = appSettings.artistArtworkSource.value
@@ -3976,7 +4031,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val canFetchArtistsRemotely = fetchArtists &&
             (artistSource == chromahub.rhythm.app.shared.data.model.ArtistArtworkSource.PREFER_LOCAL_THEN_API ||
              artistSource == chromahub.rhythm.app.shared.data.model.ArtistArtworkSource.API_ONLY)
+        // Artist photos are one small download each; covers for the whole library wait for Wi-Fi.
         val canFetchAlbumsAndSongsRemotely = fetchAlbumsAndSongs && isAutoFetchActive &&
+            !chromahub.rhythm.app.core.utils.NetworkUtils.isBackgroundDataRestricted(context) &&
             (appSettings.ytMusicApiEnabled.value || appSettings.deezerApiEnabled.value)
 
         if (!canFetchArtistsRemotely && !canFetchAlbumsAndSongsRemotely) {
@@ -3985,30 +4042,9 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         }
         try {
             if (canFetchArtistsRemotely) {
-                Log.d(TAG, "Fetching artist images")
-                val missingArtists = _artists.value.filter { 
-                    it.artworkUri == null && !failedArtistArtworkLookups.contains(it.name.lowercase().trim()) 
-                }
-                Log.d(TAG, "Found ${missingArtists.size} artists without images out of ${_artists.value.size} total artists")
-                val chunkSize = 10
-                for (batch in missingArtists.chunked(chunkSize)) {
-                    val updatedArtists = repository.fetchArtistImages(batch)
-                    val artistMap: Map<String, Artist> = updatedArtists.associateBy { a: Artist -> a.id }
-                    for (artist in batch) {
-                        val result = artistMap[artist.id]
-                        if (result?.artworkUri == null) {
-                            failedArtistArtworkLookups.add(artist.name.lowercase().trim())
-                        }
-                    }
-                    if (updatedArtists.isNotEmpty()) {
-                        _artists.update { current -> current.map { artist: Artist -> artistMap[artist.id] ?: artist } }
-                        Log.d(TAG, "Updated ${updatedArtists.size} artists with images from internet (batch)")
-                    }
-                    // Throttle between batches to avoid hitting API rate limits
-                    delay(1000)
-                }
+                artistPhotoLock.withLock { fetchMissingArtistPhotos() }
             }
-            
+
             if (canFetchAlbumsAndSongsRemotely) {
                 Log.d(TAG, "Fetching album artwork from internet")
                 
@@ -5409,7 +5445,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         if (!canStartPlayback("playSong")) {
             return
         }
-        RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_TRACK)
 
         // Clear current lyrics to prevent showing stale lyrics from previous song
         _currentLyrics.value = null
@@ -6260,7 +6295,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         if (!canStartPlayback("playQueue")) {
             return
         }
-        RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_TRACK)
         
         // Clear current lyrics to prevent showing stale lyrics from previous song
         _currentLyrics.value = null
@@ -6476,7 +6510,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 controller.pause()
                 _isPlaying.value = false
                 progressUpdateJob?.cancel()
-                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_PAUSE)
             } else {
                 pausedByZeroVolume = false
                 _showZeroVolumePauseDialog.value = false
@@ -6485,7 +6518,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 controller.play()
                 _isPlaying.value = true
                 startProgressUpdates()
-                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.PLAY_PAUSE)
             }
         }
     }
@@ -6559,7 +6591,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         mediaController?.let { controller ->
             // Check if there are more songs in the queue
             if (controller.hasNextMediaItem()) {
-                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_NEXT)
                 val nextIndex = controller.nextMediaItemIndex
                 if (nextIndex != androidx.media3.common.C.INDEX_UNSET && nextIndex in 0 until controller.mediaItemCount) {
                     val nextMediaItem = controller.getMediaItemAt(nextIndex)
@@ -6605,7 +6636,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
         Log.d(TAG, "Skip to previous")
         mediaController?.let { controller ->
-            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SKIP_PREVIOUS)
             // If current position is past the threshold, restart current song
             if (controller.currentPosition > REWIND_THRESHOLD_MS) {
                 Log.d(TAG, "Current position (${controller.currentPosition}ms) > threshold (${REWIND_THRESHOLD_MS}ms), restarting current song.")
@@ -6729,7 +6759,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 Log.w(TAG, "Cannot toggle shuffle - queue is empty")
                 return@executeCommand
             }
-            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.SHUFFLE)
 
             val currentSongs = _currentQueue.value.songs
             val currentSong = _currentSong.value
@@ -7000,7 +7029,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 else -> Player.REPEAT_MODE_OFF
             }
             Log.d(TAG, "Toggle repeat mode from $currentMode to $newMode")
-            RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.REPEAT)
             
             // Update the player's repeat mode
             controller.repeatMode = newMode
@@ -11200,6 +11228,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         // Ensure pending playlist changes and favorites are flushed to Room before scope cancellation
         ensurePlaylistsSaved()
         
+        artistPhotoNetworkCallback?.let { callback ->
+            runCatching {
+                getApplication<Application>().getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback)
+            }
+        }
+
         // Unregister broadcast receiver
         try {
             getApplication<Application>().unregisterReceiver(favoriteChangeReceiver)

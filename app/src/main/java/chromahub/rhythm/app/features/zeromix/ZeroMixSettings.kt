@@ -128,7 +128,6 @@ private val mainEntries = listOf(
 private fun entriesOf(group: SettingsGroup): List<SettingsEntry> = when (group) {
     SettingsGroup.NOW_PLAYING -> listOf(
         SettingsEntry(R.string.settings_player_customization, R.string.settings_player_customization_desc, "play_circle", SettingsRoutes.PLAYER_CUSTOMIZATION),
-        SettingsEntry(R.string.settings_miniplayer_customization, R.string.settings_miniplayer_customization_desc, "music_note", SettingsRoutes.MINIPLAYER_CUSTOMIZATION),
         SettingsEntry(R.string.settings_external_player_customization, R.string.settings_external_player_customization_desc, "headphones", SettingsRoutes.EXTERNAL_PLAYER_CUSTOMIZATION),
         SettingsEntry(R.string.settings_queue, R.string.settings_queue_desc, "queue_music", SettingsRoutes.QUEUE)
     )

@@ -121,10 +121,7 @@ class RhythmGuardTimeoutActivity : AppCompatActivity() {
             timeoutUntilMs > launchNow || appSettings.rhythmGuardTimeoutUntilMs.value > launchNow
 
         setContent {
-            RhythmTheme(
-                enableDynamicEventTheme = false,
-                enableThemeEffects = false
-            ) {
+            RhythmTheme {
                 RhythmGuardTimeoutScreen(
                     reason = reason,
                     fallbackTimeoutUntilMs = timeoutUntilMs,

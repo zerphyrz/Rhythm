@@ -2872,7 +2872,6 @@
     <string name="onboarding_step_counter">Passo %1$d de %2$d</string>
     <string name="onboarding_configure_desc">Configure o ZeroMix como um player de música local e offline para arquivos de áudio armazenados no seu dispositivo ou conecte-o aos seus serviços de streaming auto-hospedados.</string>
     <string name="onboarding_connected_to_format">Conectado a %1$s como %2$s</string>
-    <string name="mainactivity_preparing">Preparando…</string>
     <string name="playlistsongoptions_local_song">Música local</string>
     <string name="playlistsongoptions_streaming_song">Música em streaming</string>
     <string name="dialog_close">Fechar</string>

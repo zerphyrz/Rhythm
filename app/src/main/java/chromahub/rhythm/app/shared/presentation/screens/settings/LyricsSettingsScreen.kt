@@ -221,7 +221,7 @@ fun LyricsSettingsScreen(onBackClick: () -> Unit) {
     val playerLyricsTextSize by appSettings.playerLyricsTextSize.collectAsState()
     val playerLyricsAlignment by appSettings.playerLyricsAlignment.collectAsState()
     val playerThemeId by appSettings.playerThemeId.collectAsState()
-    val isExpressiveActive = playerThemeId != "MATERIAL"
+    val isExpressiveActive = playerThemeId == "EXPRESSIVE"
 
     val lyricBold by appSettings.lyricBold.collectAsState()
     val trimLyrics by appSettings.trimLyrics.collectAsState()

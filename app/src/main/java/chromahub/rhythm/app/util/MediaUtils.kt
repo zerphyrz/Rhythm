@@ -1464,8 +1464,8 @@ object MediaUtils {
     }
 
     /**
-     * Returns true if jaudiotagger can read and write the given file extension.
-     * OGG Opus, WebM, MKA, and other non-Vorbis OGG variants are not supported.
+     * Returns true if the tags of files with this extension can be written, Opus included.
+     * WebM and MKA are not supported.
      */
     fun isSupportedByJaudiotagger(extension: String): Boolean {
         return when (extension.lowercase()) {

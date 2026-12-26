@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import chromahub.rhythm.app.features.zeromix.ZeroMixDefaults
 import chromahub.rhythm.app.features.zeromix.zeroMixColorScheme
 import chromahub.rhythm.app.shared.data.model.AppSettings
@@ -39,12 +40,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import chromahub.rhythm.app.R
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeBlendMode
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeColorMutator
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeRegistry
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeSelectionMode
 import chromahub.rhythm.app.utils.FontLoader
 import chromahub.rhythm.app.util.ColorExtractor
 import chromahub.rhythm.app.util.ExtractedColors
@@ -263,19 +258,11 @@ fun RhythmTheme(
     extractedAlbumColorsJson: String? = null,
     expressiveColors: Boolean = true,
     themeIntensity: String = "STANDARD",
-    enableDynamicEventTheme: Boolean = false,
-    enableThemeEffects: Boolean = true,
-    dynamicThemeMode: String = "AUTO",
-    dynamicThemeSelectedId: String = RhythmThemeRegistry.ID_DOOM,
-    dynamicThemeBlendMode: String = RhythmThemeBlendMode.FULL_PALETTE.name,
-    dynamicThemeEffectsEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
     val view = LocalView.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val isDoomTakeoverActive by RhythmThemeEffectTrigger.isDoomTakeoverActive.collectAsState()
-    val activeDoomVariantIndex by RhythmThemeEffectTrigger.activeDoomVariantIndex.collectAsState()
 
     val accentColor = if (view.isInEditMode) {
         ZeroMixDefaults.ACCENT
@@ -283,58 +270,13 @@ fun RhythmTheme(
         remember(context) { AppSettings.getInstance(context).uiPrefs.accentColor }.collectAsState().value
     }
 
-    var currentDate by remember {
-        mutableStateOf(
-            if (view.isInEditMode) LocalDate.of(2026, 12, 1) else LocalDate.now()
-        )
-    }
-
-    if (!view.isInEditMode && enableDynamicEventTheme) {
-        DisposableEffect(lifecycleOwner) {
-            val observer = LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) {
-                    val now = LocalDate.now()
-                    if (now != currentDate) {
-                        currentDate = now
-                    }
-                }
-            }
-            lifecycleOwner.lifecycle.addObserver(observer)
-            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-        }
-    }
-
-    val activeDynamicTheme = remember(
-        enableDynamicEventTheme,
-        enableThemeEffects,
-        currentDate,
-        dynamicThemeMode,
-        dynamicThemeSelectedId,
-        dynamicThemeBlendMode,
-        dynamicThemeEffectsEnabled,
-        isDoomTakeoverActive
-    ) {
-        if (!enableDynamicEventTheme) {
-            null
-        } else {
-            RhythmThemeRegistry.resolveActiveState(
-                today = currentDate,
-                mode = RhythmThemeSelectionMode.fromStorage(dynamicThemeMode),
-                manualPackId = dynamicThemeSelectedId,
-                blendMode = RhythmThemeBlendMode.fromStorage(dynamicThemeBlendMode),
-                effectsEnabled = dynamicThemeEffectsEnabled && enableThemeEffects,
-                isReactiveTakeoverActive = isDoomTakeoverActive && dynamicThemeEffectsEnabled && enableThemeEffects
-            )
-        }
-    }
-    
     val colorScheme = remember(
         darkTheme, amoledTheme, dynamicColor, customColorScheme,
         colorSource, extractedAlbumColorsJson, expressiveColors, themeIntensity,
-        activeDynamicTheme, activeDoomVariantIndex, accentColor
+        accentColor
     ) {
         val accentOnly = colorSource == ZeroMixDefaults.COLOR_SOURCE && !dynamicColor
-        val rawBaseScheme = when {
+        val baseScheme = when {
             accentOnly -> zeroMixColorScheme(Color(accentColor), darkTheme, amoledTheme)
             // Album art colors take highest priority when available
             colorSource == "ALBUM_ART" && extractedAlbumColorsJson != null -> {
@@ -346,28 +288,6 @@ fun RhythmTheme(
             }
             // Custom preset color schemes & default scheme
             else -> getCustomColorScheme(customColorScheme, darkTheme, themeIntensity)
-        }
-
-        val baseScheme = if (activeDynamicTheme != null && activeDynamicTheme.isTakeoverActive) {
-            val resolvedPack = if (activeDynamicTheme.pack.id == RhythmThemeRegistry.ID_DOOM) {
-                val variant = RhythmThemeEffectTrigger.currentDoomVariant()
-                activeDynamicTheme.pack.copy(
-                    seedColor = variant.seedColor,
-                    paletteStyle = variant.paletteStyle,
-                    tintStrength = variant.tintStrength
-                )
-            } else {
-                activeDynamicTheme.pack
-            }
-            RhythmThemeColorMutator.applyThemePack(
-                baseScheme = rawBaseScheme,
-                pack = resolvedPack,
-                blendMode = activeDynamicTheme.blendMode,
-                darkTheme = darkTheme,
-                themeIntensity = themeIntensity
-            )
-        } else {
-            rawBaseScheme
         }
 
         // Apply Expressive Color Set
@@ -405,11 +325,11 @@ fun RhythmTheme(
                 background = Color.Black,
                 surface = Color.Black,
                 surfaceVariant = Color(0xFF121212),
-                surfaceContainer = Color(0xFF121212),
-                surfaceContainerLow = Color(0xFF0A0A0A),
+                surfaceContainer = if (dynamicColor) lerp(baseScheme.surfaceContainer, Color.Black, 0.5f) else Color(0xFF121212),
+                surfaceContainerLow = if (dynamicColor) lerp(baseScheme.surfaceContainerLow, Color.Black, 0.65f) else Color(0xFF0A0A0A),
                 surfaceContainerLowest = Color.Black,
-                surfaceContainerHigh = Color(0xFF1E1E1E),
-                surfaceContainerHighest = Color(0xFF2A2A2A),
+                surfaceContainerHigh = if (dynamicColor) lerp(baseScheme.surfaceContainerHigh, Color.Black, 0.3f) else Color(0xFF1E1E1E),
+                surfaceContainerHighest = if (dynamicColor) lerp(baseScheme.surfaceContainerHighest, Color.Black, 0.2f) else Color(0xFF2A2A2A),
                 surfaceDim = Color.Black,
                 surfaceBright = Color(0xFF2A2A2A)
             )
@@ -448,13 +368,11 @@ fun RhythmTheme(
     }
 
     @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    CompositionLocalProvider(LocalRhythmDynamicTheme provides activeDynamicTheme) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            motionScheme = MotionScheme.expressive(),
-            typography = typography,
-            shapes = Shapes,
-            content = content
-        )
-    }
+    MaterialTheme(
+        colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
+        typography = typography,
+        shapes = Shapes,
+        content = content
+    )
 }

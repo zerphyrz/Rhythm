@@ -6,6 +6,9 @@ package chromahub.rhythm.app.features.zeromix
 
 import android.media.AudioFormat
 import chromahub.rhythm.app.shared.data.model.FolderNode
+import chromahub.rhythm.app.shared.data.model.Song
+import chromahub.rhythm.app.shared.presentation.components.bottomsheets.ExtendedSongInfo
+import android.net.TestUri
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.junit.Assert.assertEquals
@@ -96,5 +99,33 @@ class ZeroMixLogicTest {
         assertEquals("03:05", formatTrackTime(185_900))
         assertEquals("1:01:01", formatTrackTime(3_661_000))
         assertEquals("03:05.9", formatPreciseTime(185_900))
+    }
+
+    @Test
+    fun `audio quality lists only what is known`() {
+        assertEquals(listOf("OPUS", "106 kb/s", "48.0 kHz"), audioQuality(codecName("audio/opus"), 106_400, 48_000))
+        assertEquals(listOf("MP3", "44.1 kHz"), audioQuality(codecName("audio/mpeg"), 0, 44_100))
+        assertEquals(emptyList<String>(), audioQuality("Unknown", 0, 0))
+    }
+
+    @Test
+    fun `an artist owns songs they share and nothing with a similar name`() {
+        fun song(artist: String, albumArtist: String? = null) =
+            Song("1", "t", artist, "a", duration = 1, uri = TestUri("file", "/1.opus"), albumArtist = albumArtist)
+        assertEquals(true, song("mac demarco").isBy("Mac DeMarco", "/;,&", true, false))
+        assertEquals(true, song("Mac DeMarco & MarsMusic").isBy("MarsMusic", "/;,&", true, false))
+        assertEquals(false, song("Mac DeMarco & MarsMusic").isBy("Mars", "/;,&", true, false))
+        assertEquals(true, song("Guest", "Host").isBy("Host", "/;,&", true, true))
+        assertEquals(false, song("Guest", "Host").isBy("Guest", "/;,&", true, true))
+    }
+
+    @Test
+    fun `tag fields split Android's combined disc and track number`() {
+        val song = Song("1", "t", "x", "a", duration = 1, uri = TestUri("file", "/1.opus"), trackNumber = 2005)
+        val fields = TagFields.of(song, ExtendedSongInfo(composer = "c", year = 1999))
+        assertEquals("5", fields.track)
+        assertEquals("2", fields.disc)
+        assertEquals("1999", fields.year)
+        assertEquals("c", fields.composer)
     }
 }

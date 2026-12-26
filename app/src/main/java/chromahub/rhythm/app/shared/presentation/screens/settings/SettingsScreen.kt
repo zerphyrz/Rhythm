@@ -16,8 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -204,7 +202,6 @@ object SettingsRoutes {
     const val REPLAY_GAIN = "replay_gain_settings"
     const val CROSSFADE = "crossfade_settings"
     const val RHYTHM_HAPTICS = "rhythm_haptics_settings"
-    const val RHYTHM_THEMES = "rhythm_themes_settings"
     const val NATIVE_CAPABILITIES = "tuner_native_capabilities_settings"
     const val EXTERNAL_CAPABILITIES = "tuner_external_capabilities_settings"
     const val DECODER_EXTENSIONS = "tuner_decoder_extensions_settings"
@@ -261,7 +258,7 @@ fun SettingsScreen(
     
     // Search state
     var searchQuery by remember { mutableStateOf("") }
-    val searchIndex = remember(context) { buildSettingsSearchIndex(context) }
+    val searchIndex = remember(context, appMode) { buildSettingsSearchIndex(context, streaming = appMode == "STREAMING") }
     val searchResults = remember(searchQuery, searchIndex) { 
         searchSettings(searchQuery, searchIndex) 
     }
@@ -298,7 +295,7 @@ fun SettingsScreen(
                     add(SettingItem(RhythmIcons.Palette, context.getString(R.string.settings_theme_customization), context.getString(R.string.settings_theme_customization_desc), palette = SettingsPalettes.Purple, onClick = { onNavigateTo(SettingsRoutes.THEME_CUSTOMIZATION) }))
                     add(SettingItem(MaterialSymbolIcon("interests"), context.getString(R.string.settings_shapes), context.getString(R.string.settings_shapes_desc), palette = SettingsPalettes.Purple, onClick = { onNavigateTo(SettingsRoutes.EXPRESSIVE_SHAPES) }))
                     add(SettingItem(RhythmIcons.MusicNote, context.getString(R.string.settings_player_customization), context.getString(R.string.settings_player_customization_desc), palette = SettingsPalettes.SkyBlue, onClick = { onNavigateTo(SettingsRoutes.PLAYER_CUSTOMIZATION) }))
-                    add(SettingItem(MaterialSymbolIcon("dock_to_bottom"), context.getString(R.string.settings_miniplayer_customization), context.getString(R.string.settings_miniplayer_customization_desc), palette = SettingsPalettes.Rose, onClick = { onNavigateTo(SettingsRoutes.MINIPLAYER_CUSTOMIZATION) }))
+                    if (appMode != "LOCAL") add(SettingItem(MaterialSymbolIcon("dock_to_bottom"), context.getString(R.string.settings_miniplayer_customization), context.getString(R.string.settings_miniplayer_customization_desc), palette = SettingsPalettes.Rose, onClick = { onNavigateTo(SettingsRoutes.MINIPLAYER_CUSTOMIZATION) }))
                     add(SettingItem(MaterialSymbolIcon("open_in_new"), context.getString(R.string.settings_external_player_customization), context.getString(R.string.settings_external_player_customization_desc), palette = SettingsPalettes.Amber, onClick = { onNavigateTo(SettingsRoutes.EXTERNAL_PLAYER_CUSTOMIZATION) }))
                 }
             ),
@@ -306,7 +303,6 @@ fun SettingsScreen(
             if (appMode == "LOCAL") SettingGroup(
                 title = context.getString(R.string.settings_section_home_widgets),
                 items = listOf(
-                    SettingItem(RhythmIcons.Home, context.getString(R.string.settings_home_customization), context.getString(R.string.settings_home_customization_desc), palette = SettingsPalettes.Orange, onClick = { onNavigateTo(SettingsRoutes.HOME_SCREEN) }),
                     SettingItem(MaterialSymbolIcon("widgets"), context.getString(R.string.settings_widget), context.getString(R.string.settings_widget_desc), palette = SettingsPalettes.Cyan, onClick = { onNavigateTo(SettingsRoutes.WIDGET) })
                 )
             ) else null,
@@ -903,7 +899,6 @@ fun SettingsScreenWrapper(
         } else {
             if (routeStack.lastOrNull() != route) {
                 routeStack = routeStack + route
-                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.UI_NAVIGATION)
             }
         }
     }
@@ -1032,8 +1027,7 @@ fun SettingsScreenWrapper(
             SettingsRoutes.CACHE_MANAGEMENT -> CacheManagementSettingsScreen(onBackClick = handleBack)
             SettingsRoutes.BACKUP_RESTORE -> BackupRestoreSettingsScreen(onBackClick = handleBack)
             SettingsRoutes.THEME_CUSTOMIZATION -> ThemeCustomizationSettingsScreen(
-                onBackClick = handleBack,
-                onNavigateToRhythmThemes = { routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES }
+                onBackClick = handleBack
             )
             SettingsRoutes.PLAYER_CUSTOMIZATION -> PlayerCustomizationSettingsScreen(onBackClick = handleBack)
             SettingsRoutes.MINIPLAYER_CUSTOMIZATION -> MiniPlayerCustomizationSettingsScreen(onBackClick = handleBack)
@@ -1053,10 +1047,6 @@ fun SettingsScreenWrapper(
                 onNavigateTo = onNavigateToSubsetting
             )
             SettingsRoutes.RHYTHM_HAPTICS -> RhythmHapticsSettingsScreen(
-                onBackClick = handleBack,
-                onNavigateTo = onNavigateToSubsetting
-            )
-            SettingsRoutes.RHYTHM_THEMES -> RhythmThemesSettingsScreen(
                 onBackClick = handleBack,
                 onNavigateTo = onNavigateToSubsetting
             )
@@ -1295,7 +1285,7 @@ fun SettingsTipsRow(
                 )
             }
 
-            val playerSummary = if (playerThemeId != "MATERIAL") {
+            val playerSummary = if (playerThemeId == "EXPRESSIVE") {
                 val styleLabel = if (playerAmbientBackdropEnabled) {
                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && agslFluidBackdropEnabled) {
                         "Reactive ambient"
@@ -1308,7 +1298,7 @@ fun SettingsTipsRow(
                 "Expressive player active with $styleLabel backdrop"
             } else {
                 val posLabel = if (materialMoveControlsUp) "top" else "bottom"
-                "ZeroMix player active with bar controls at $posLabel"
+                if (playerThemeId == "CLASSIC") "Classic player active with bar controls at $posLabel" else "ZeroMix player active"
             }
             add(
                 SettingsTipData(

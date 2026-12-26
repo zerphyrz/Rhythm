@@ -66,7 +66,12 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import chromahub.rhythm.app.features.zeromix.artistCovers
 import chromahub.rhythm.app.features.zeromix.SongCollection
+import chromahub.rhythm.app.features.zeromix.ZeroMixArtistScreen
 import chromahub.rhythm.app.features.zeromix.ZeroMixBottomBar
 import chromahub.rhythm.app.features.zeromix.ZeroMixCollectionScreen
 import chromahub.rhythm.app.features.zeromix.ZeroMixDimens
@@ -77,6 +82,7 @@ import chromahub.rhythm.app.features.zeromix.ZeroMixHome
 import chromahub.rhythm.app.features.zeromix.ZeroMixLibrary
 import chromahub.rhythm.app.features.zeromix.ZeroMixNavigator
 import chromahub.rhythm.app.features.zeromix.ZeroMixTab
+import chromahub.rhythm.app.features.zeromix.ZeroMixTagEditorScreen
 import chromahub.rhythm.app.shared.presentation.components.player.ZEROMIX_MINI_PLAYER
 import chromahub.rhythm.app.shared.presentation.components.player.miniPlayerGapFor
 import chromahub.rhythm.app.shared.presentation.components.player.miniPlayerHeightFor
@@ -199,8 +205,6 @@ import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel.SortOrder
 import chromahub.rhythm.app.shared.presentation.viewmodel.ThemeViewModel
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeEffectTrigger
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.RhythmThemeGlitchAction
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberAppUpdaterViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberMusicViewModel
@@ -274,6 +278,7 @@ private fun libraryTabFromId(tabId: String?): LibraryTab {
 
 private const val ZEROMIX_FOLDERS_ROUTE = "zeromix_folders"
 private const val ZEROMIX_COLLECTION_ROUTE = "zeromix_songs"
+private const val ZEROMIX_TAGS_ROUTE = "zeromix_tags"
 
 private fun LibraryTab.toZeroMixTab(): ZeroMixTab? = when (this) {
     LibraryTab.SONGS -> ZeroMixTab.SONGS
@@ -339,7 +344,6 @@ sealed class Screen(val route: String) {
     object TunerReplayGain : Screen("tuner_replay_gain_settings")
     object TunerCrossfade : Screen("tuner_crossfade_settings")
     object TunerRhythmHaptics : Screen("tuner_rhythm_haptics_settings")
-    object TunerRhythmThemes : Screen(SettingsRoutes.RHYTHM_THEMES)
     object TunerDefaultPlaylists : Screen("tuner_default_playlists_settings")
     object TunerNativeCapabilities : Screen(SettingsRoutes.NATIVE_CAPABILITIES)
     val TunerDeviceCapabilities = TunerNativeCapabilities
@@ -635,13 +639,8 @@ fun LocalNavigation(
 
     // Update current route when destination changes
     LaunchedEffect(navController) {
-        var hasObservedInitialRoute = false
         navController.currentBackStackEntryFlow.collect { backStackEntry ->
             val route = backStackEntry.destination.route ?: Screen.Home.route
-            if (hasObservedInitialRoute && route != currentRoute) {
-                RhythmThemeEffectTrigger.onPlaybackAction(RhythmThemeGlitchAction.UI_NAVIGATION)
-            }
-            hasObservedInitialRoute = true
             currentRoute = route
             if (route != Screen.Player.route) {
                 lastNonPlayerRoute = route
@@ -1405,6 +1404,11 @@ private fun LocalNavigationContent(
     val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
     val respectAlbumOnPlay by appSettings.respectAlbumOnPlay.collectAsState()
 
+    val artistDelimiters by appSettings.artistSeparatorDelimiters.collectAsState()
+    val splitArtists by appSettings.artistSeparatorEnabled.collectAsState()
+    val songCovers by produceState(emptyMap<String, Uri>(), displaySongs, artistDelimiters, splitArtists) {
+        value = withContext(Dispatchers.Default) { artistCovers(displaySongs, artistDelimiters, splitArtists) }
+    }
     val zeroMixLibrary = ZeroMixLibrary(
         songs = displaySongs,
         albums = displayAlbums,
@@ -1412,7 +1416,8 @@ private fun LocalNavigationContent(
         playlists = displayPlaylists,
         recentlyPlayed = recentlyPlayed,
         currentSong = currentSong,
-        isPlaying = isPlaying
+        isPlaying = isPlaying,
+        artistCovers = songCovers
     )
     val zeroMixNavigator = ZeroMixNavigator(
         openMenu = onOpenMenu,
@@ -1432,6 +1437,7 @@ private fun LocalNavigationContent(
             }
         },
         openPlaylist = { playlist -> navController.navigate(Screen.PlaylistDetail.createRoute(playlist.id)) },
+        openTagEditor = { song -> navController.navigate("$ZEROMIX_TAGS_ROUTE/${Uri.encode(song.id)}") { launchSingleTop = true } },
         openCollection = { collection -> navController.navigate("$ZEROMIX_COLLECTION_ROUTE/${collection.name}") }
     )
 
@@ -2087,22 +2093,22 @@ private fun LocalNavigationContent(
                         }
                         targetState.destination.route?.startsWith("home") == true &&
                             initialState.destination.route?.startsWith("library") == true -> {
-                            fadeIn(animationSpec = tween(300)) +
+                            fadeIn(animationSpec = tween(180)) +
                                 slideInHorizontally(
                                     initialOffsetX = { -it },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                         }
                         targetState.destination.route?.startsWith("library") == true &&
                             initialState.destination.route?.startsWith("home") == true -> {
-                            fadeIn(animationSpec = tween(300)) +
+                            fadeIn(animationSpec = tween(180)) +
                                 slideInHorizontally(
                                     initialOffsetX = { it },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                         }
                         else -> {
-                            fadeIn(animationSpec = tween(250))
+                            fadeIn(animationSpec = tween(180))
                         }
                     }
                 },
@@ -2113,25 +2119,25 @@ private fun LocalNavigationContent(
                         }
                         initialState.destination.route?.startsWith("library") == true &&
                             targetState.destination.route?.startsWith("home") == true -> {
-                            fadeOut(animationSpec = tween(300)) +
+                            fadeOut(animationSpec = tween(180)) +
                                 slideOutHorizontally(
                                     targetOffsetX = { if (swipeEdge == 0) it else -it },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                         }
                         initialState.destination.route?.startsWith("home") == true &&
                             targetState.destination.route?.startsWith("library") == true -> {
-                            fadeOut(animationSpec = tween(300)) +
+                            fadeOut(animationSpec = tween(180)) +
                                 slideOutHorizontally(
                                     targetOffsetX = { if (swipeEdge == 0) it else -it },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                         }
                         else -> {
-                            fadeOut(animationSpec = tween(300)) +
+                            fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                         }
                     }
@@ -2143,16 +2149,16 @@ private fun LocalNavigationContent(
                         when {
                             initialState.destination.route?.startsWith("library") == true -> {
                                 // Horizontal slide animation when coming from Library
-                                fadeIn(animationSpec = tween(300)) +
+                                fadeIn(animationSpec = tween(180)) +
                                         slideInHorizontally(
                                             initialOffsetX = { -it },
-                                            animationSpec = tween(350, easing = EaseInOutQuart)
+                                            animationSpec = tween(220, easing = EaseOutQuint)
                                         )
                             }
 
                             else -> {
                                 // Default animation for other sources
-                                fadeIn(animationSpec = tween(300))
+                                fadeIn(animationSpec = tween(180))
                             }
                         }
                     },
@@ -2163,16 +2169,16 @@ private fun LocalNavigationContent(
                             }
                             targetState.destination.route?.startsWith("library") == true -> {
                                 // Horizontal slide animation when going to Library
-                                fadeOut(animationSpec = tween(300)) +
+                                fadeOut(animationSpec = tween(180)) +
                                         slideOutHorizontally(
                                             targetOffsetX = { -it },
-                                            animationSpec = tween(350, easing = EaseInOutQuart)
+                                            animationSpec = tween(220, easing = EaseOutQuint)
                                         )
                             }
 
                             else -> {
                                 // Default animation for other destinations
-                                fadeOut(animationSpec = tween(300))
+                                fadeOut(animationSpec = tween(180))
                             }
                         }
                     },
@@ -2183,22 +2189,22 @@ private fun LocalNavigationContent(
                             }
                             initialState.destination.route?.startsWith("library") == true -> {
                                 // Restore horizontal slide animation when popping back from Library
-                                fadeIn(animationSpec = tween(300)) +
+                                fadeIn(animationSpec = tween(180)) +
                                         slideInHorizontally(
                                             initialOffsetX = { -it },
-                                            animationSpec = tween(350, easing = EaseInOutQuart)
+                                            animationSpec = tween(220, easing = EaseOutQuint)
                                         )
                             }
 
                             else -> {
                                 // Simple faster fade animation when popping back from other screens
-                                fadeIn(animationSpec = tween(200))
+                                fadeIn(animationSpec = tween(150))
                             }
                         }
                     },
                     popExitTransition = {
                         // Simple faster fade animation when being popped from
-                        fadeOut(animationSpec = tween(200))
+                        fadeOut(animationSpec = tween(150))
                     }
                 ) {
                     if (zeroMix) {
@@ -2393,33 +2399,45 @@ private fun LocalNavigationContent(
                 }
 
                 composable(
+                    route = "$ZEROMIX_TAGS_ROUTE/{songId}",
+                    arguments = listOf(navArgument("songId") { type = NavType.StringType })
+                ) { entry ->
+                    // The first song found stays, also while the library reloads after saving.
+                    val songId = entry.arguments?.getString("songId")
+                    val song = remember(songId, displaySongs.isEmpty()) { displaySongs.firstOrNull { it.id == songId } }
+                    if (song != null) {
+                        ZeroMixTagEditorScreen(song, viewModel, navigateBackOrToLanding)
+                    }
+                }
+
+                composable(
                     Screen.Search.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2466,31 +2484,31 @@ private fun LocalNavigationContent(
                 composable(
                     Screen.Settings.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2519,7 +2537,6 @@ private fun LocalNavigationContent(
                                 SettingsRoutes.VIPER -> navController.navigate(Screen.TunerViper.route)
                                 SettingsRoutes.NATIVE_CAPABILITIES -> navController.navigate(Screen.TunerNativeCapabilities.route)
                                 SettingsRoutes.RHYTHM_HAPTICS -> navController.navigate(Screen.TunerRhythmHaptics.route)
-                                SettingsRoutes.RHYTHM_THEMES -> navController.navigate(Screen.TunerRhythmThemes.route)
                             }
                         }
                     )
@@ -2602,39 +2619,38 @@ private fun LocalNavigationContent(
 
                 composable(Screen.TunerThemeCustomization.route) {
                     ThemeCustomizationSettingsScreen(
-                        onBackClick = navigateBackOrToSettings,
-                        onNavigateToRhythmThemes = { navController.navigate(Screen.TunerRhythmThemes.route) }
+                        onBackClick = navigateBackOrToSettings
                     )
                 }
 
                 composable(
                     route = Screen.Equalizer.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2646,31 +2662,31 @@ private fun LocalNavigationContent(
                 composable(
                     route = Screen.TunerViper.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2739,12 +2755,6 @@ private fun LocalNavigationContent(
                     RhythmHapticsSettingsScreen(onBackClick = navigateBackOrToSettings)
                 }
 
-                composable(Screen.TunerRhythmThemes.route) {
-                    chromahub.rhythm.app.shared.presentation.screens.settings.RhythmThemesSettingsScreen(
-                        onBackClick = navigateBackOrToSettings
-                    )
-                }
-
                 composable(Screen.TunerHomeScreen.route) {
                     HomeScreenCustomizationSettingsScreen(onBackClick = navigateBackOrToSettings)
                 }
@@ -2810,31 +2820,31 @@ private fun LocalNavigationContent(
                 composable(
                     route = Screen.RhythmStats.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2846,31 +2856,31 @@ private fun LocalNavigationContent(
                 composable(
                     route = Screen.ReRhythm.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2885,31 +2895,31 @@ private fun LocalNavigationContent(
                 composable(
                     route = Screen.Equalizer.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2921,31 +2931,31 @@ private fun LocalNavigationContent(
                 composable(
                     route = Screen.TunerViper.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {
@@ -2961,31 +2971,31 @@ private fun LocalNavigationContent(
                         navArgument("albumName") { type = NavType.StringType }
                     ),
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                             slideInVertically(
                                 initialOffsetY = { it / 4 },
-                                animationSpec = tween(350, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                             slideOutVertically(
                                 targetOffsetY = { it / 4 },
-                                animationSpec = tween(350, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     }
                 ) { backStackEntry ->
@@ -3243,31 +3253,31 @@ private fun LocalNavigationContent(
                         }
                     ),
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                             slideInVertically(
                                 initialOffsetY = { it / 4 },
-                                animationSpec = tween(350, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                             slideOutVertically(
                                 targetOffsetY = { it / 4 },
-                                animationSpec = tween(350, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     }
                 ) { backStackEntry ->
@@ -3534,31 +3544,31 @@ private fun LocalNavigationContent(
                     route = StreamingRoutes.PlaylistDetail,
                     arguments = listOf(navArgument("playlistId") { type = NavType.StringType }),
                     enterTransition = {
-                        fadeIn(animationSpec = tween(350)) +
+                        fadeIn(animationSpec = tween(180)) +
                             scaleIn(
                                 initialScale = 0.85f,
-                                animationSpec = tween(400, easing = EaseOutQuint)
+                                animationSpec = tween(260, easing = EaseOutQuint)
                             )
                     },
                     exitTransition = {
-                        fadeOut(animationSpec = tween(350)) +
+                        fadeOut(animationSpec = tween(180)) +
                             scaleOut(
                                 targetScale = 0.85f,
-                                animationSpec = tween(300, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     },
                     popEnterTransition = {
-                        fadeIn(animationSpec = tween(350)) +
+                        fadeIn(animationSpec = tween(180)) +
                             scaleIn(
                                 initialScale = 0.85f,
-                                animationSpec = tween(400, easing = EaseOutQuint)
+                                animationSpec = tween(260, easing = EaseOutQuint)
                             )
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(350)) +
+                        fadeOut(animationSpec = tween(180)) +
                             scaleOut(
                                 targetScale = 0.85f,
-                                animationSpec = tween(300, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     }
                 ) { backStackEntry ->
@@ -3814,28 +3824,28 @@ private fun LocalNavigationContent(
                     route = StreamingRoutes.ServiceSetup,
                     arguments = listOf(navArgument("serviceId") { type = NavType.StringType }),
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                             slideInVertically(
                                 initialOffsetY = { it / 4 },
-                                animationSpec = tween(350, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300))
+                        fadeOut(animationSpec = tween(180))
                     }
                 ) { backStackEntry ->
                     val serviceId = backStackEntry.arguments?.getString("serviceId").orEmpty()
@@ -3854,28 +3864,28 @@ private fun LocalNavigationContent(
                 composable(
                     route = StreamingRoutes.GoSettings,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                             slideInVertically(
                                 initialOffsetY = { it / 4 },
-                                animationSpec = tween(350, easing = EaseInOutQuart)
+                                animationSpec = tween(220, easing = EaseOutQuint)
                             )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300))
+                        fadeOut(animationSpec = tween(180))
                     }
                 ) {
                     GoSettingsScreen(
@@ -3906,16 +3916,16 @@ private fun LocalNavigationContent(
                         when (initialState.destination.route) {
                             Screen.Home.route -> {
                                 // Horizontal slide animation when coming from Home
-                                fadeIn(animationSpec = tween(300)) +
+                                fadeIn(animationSpec = tween(180)) +
                                         slideInHorizontally(
                                             initialOffsetX = { it },
-                                            animationSpec = tween(350, easing = EaseInOutQuart)
+                                            animationSpec = tween(220, easing = EaseOutQuint)
                                         )
                             }
 
                             else -> {
                                 // Default animation for other sources
-                                fadeIn(animationSpec = tween(300))
+                                fadeIn(animationSpec = tween(180))
                             }
                         }
                     },
@@ -3926,16 +3936,16 @@ private fun LocalNavigationContent(
                             }
                             Screen.Home.route -> {
                                 // Horizontal slide animation when going to Home
-                                fadeOut(animationSpec = tween(300)) +
+                                fadeOut(animationSpec = tween(180)) +
                                         slideOutHorizontally(
                                             targetOffsetX = { it },
-                                            animationSpec = tween(350, easing = EaseInOutQuart)
+                                            animationSpec = tween(220, easing = EaseOutQuint)
                                         )
                             }
 
                             else -> {
                                 // Default animation for other destinations
-                                fadeOut(animationSpec = tween(300))
+                                fadeOut(animationSpec = tween(180))
                             }
                         }
                     },
@@ -3946,16 +3956,16 @@ private fun LocalNavigationContent(
                             }
                             Screen.Home.route -> {
                                 // Restore horizontal slide animation when popping back from Home
-                                fadeIn(animationSpec = tween(300)) +
+                                fadeIn(animationSpec = tween(180)) +
                                         slideInHorizontally(
                                             initialOffsetX = { it },
-                                            animationSpec = tween(350, easing = EaseInOutQuart)
+                                            animationSpec = tween(220, easing = EaseOutQuint)
                                         )
                             }
 
                             else -> {
                                 // Simple faster fade animation when popping back from other screens
-                                fadeIn(animationSpec = tween(200))
+                                fadeIn(animationSpec = tween(150))
                             }
                         }
                     },
@@ -3963,16 +3973,16 @@ private fun LocalNavigationContent(
                         when (targetState.destination.route) {
                             Screen.Home.route -> {
                                 // Restore horizontal slide animation when popping back to Home
-                                fadeOut(animationSpec = tween(300)) +
+                                fadeOut(animationSpec = tween(180)) +
                                         slideOutHorizontally(
                                             targetOffsetX = { it },
-                                            animationSpec = tween(350, easing = EaseInOutQuart)
+                                            animationSpec = tween(220, easing = EaseOutQuint)
                                         )
                             }
 
                             else -> {
                                 // Simple faster fade animation when being popped from for other destinations
-                                fadeOut(animationSpec = tween(200))
+                                fadeOut(animationSpec = tween(150))
                             }
                         }
                     }
@@ -4267,31 +4277,31 @@ private fun LocalNavigationContent(
                     ),
                     // Enhanced transitions to match AboutScreen pattern
                     enterTransition = {
-                        fadeIn(animationSpec = tween(350)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 scaleIn(
                                     initialScale = 0.85f,
-                                    animationSpec = tween(400, easing = EaseOutQuint)
+                                    animationSpec = tween(260, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
-                        fadeOut(animationSpec = tween(350)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 scaleOut(
                                     targetScale = 0.85f,
-                                    animationSpec = tween(300, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     popEnterTransition = {
-                        fadeIn(animationSpec = tween(350)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 scaleIn(
                                     initialScale = 0.85f,
-                                    animationSpec = tween(400, easing = EaseOutQuint)
+                                    animationSpec = tween(260, easing = EaseOutQuint)
                                 )
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(350)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 scaleOut(
                                     targetScale = 0.85f,
-                                    animationSpec = tween(300, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) { backStackEntry ->
@@ -4437,35 +4447,41 @@ private fun LocalNavigationContent(
                         }
                     ),
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) { backStackEntry ->
                     val artistName = backStackEntry.arguments?.getString("artistName") ?: ""
+                    if (zeroMix) {
+                        ZeroMixArtistScreen(
+                            artistName, zeroMixLibrary, viewModel, appSettings, zeroMixNavigator, navigateBackOrToLanding
+                        )
+                        return@composable
+                    }
                     val favoriteSongs by viewModel.favoriteSongs.collectAsState()
                     var pendingMetadataEditCompleteCallback by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
                     
@@ -4685,31 +4701,31 @@ private fun LocalNavigationContent(
                         navArgument("albumName") { type = NavType.StringType }
                     ),
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) { backStackEntry ->
@@ -4961,31 +4977,31 @@ private fun LocalNavigationContent(
                 composable(
                     Screen.AddToPlaylist.route,
                     enterTransition = {
-                        fadeIn(animationSpec = tween(300)) +
+                        fadeIn(animationSpec = tween(180)) +
                                 slideInVertically(
                                     initialOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     },
                     exitTransition = {
                         if (targetState.destination.route == Screen.Player.route) {
                             ExitTransition.None
                         } else {
-                            fadeOut(animationSpec = tween(300))
+                            fadeOut(animationSpec = tween(180))
                         }
                     },
                     popEnterTransition = {
                         if (initialState.destination.route == Screen.Player.route) {
                             EnterTransition.None
                         } else {
-                            fadeIn(animationSpec = tween(200))
+                            fadeIn(animationSpec = tween(150))
                         }
                     },
                     popExitTransition = {
-                        fadeOut(animationSpec = tween(300)) +
+                        fadeOut(animationSpec = tween(180)) +
                                 slideOutVertically(
                                     targetOffsetY = { it / 4 },
-                                    animationSpec = tween(350, easing = EaseInOutQuart)
+                                    animationSpec = tween(220, easing = EaseOutQuint)
                                 )
                     }
                 ) {

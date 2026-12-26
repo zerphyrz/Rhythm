@@ -147,9 +147,6 @@ class ExternalPlaybackActivity : ComponentActivity() {
             val extractedAlbumColors by appSettings.extractedAlbumColors.collectAsState()
             val expressiveColors by appSettings.expressiveColors.collectAsState()
             val themeIntensity by appSettings.themeIntensity.collectAsState()
-            val rhythmThemesMode by appSettings.uiPrefs.rhythmThemesMode.collectAsState()
-            val rhythmThemesSelectedId by appSettings.uiPrefs.rhythmThemesSelectedId.collectAsState()
-            val rhythmThemesBlendMode by appSettings.uiPrefs.rhythmThemesBlendMode.collectAsState()
             val isDarkTheme = if (useSystemTheme) isSystemInDarkTheme() else darkMode
 
             RhythmTheme(
@@ -163,12 +160,7 @@ class ExternalPlaybackActivity : ComponentActivity() {
                 colorSource = colorSource,
                 extractedAlbumColorsJson = extractedAlbumColors,
                 expressiveColors = expressiveColors,
-                themeIntensity = themeIntensity,
-                enableDynamicEventTheme = true,
-                enableThemeEffects = false,
-                dynamicThemeMode = rhythmThemesMode,
-                dynamicThemeSelectedId = rhythmThemesSelectedId,
-                dynamicThemeBlendMode = rhythmThemesBlendMode
+                themeIntensity = themeIntensity
             ) {
                 ExternalPlaybackBottomSheet(
                     musicViewModel = musicViewModel,

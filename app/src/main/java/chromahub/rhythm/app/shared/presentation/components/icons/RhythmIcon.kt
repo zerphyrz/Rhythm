@@ -49,26 +49,19 @@ private const val MaterialSymbolGlyphScale = 0.875f
  */
 private object RhythmIconFontCache {
     private val cache = ConcurrentHashMap<String, FontFamily>()
-    private var fallbackFontFamily: FontFamily? = null
-    private val lock = Any()
+    private val fixedFamilies = ConcurrentHashMap<Int, FontFamily>()
 
-    fun getFallbackFontFamily(context: Context): FontFamily {
-        fallbackFontFamily?.let { return it }
-        synchronized(lock) {
-            fallbackFontFamily?.let { return it }
-            val tf = try {
-                ResourcesCompat.getFont(context, R.font.material_symbols_outlined)
-            } catch (e: Throwable) {
-                null
-            }
-            val ff = if (tf != null) {
-                FontFamily(tf)
-            } else {
-                FontFamily(Font(R.font.material_symbols_outlined))
-            }
-            fallbackFontFamily = ff
-            return ff
+    /** A font that needs no variation support, so filled icons come from a file of their own. */
+    fun getFallbackFontFamily(context: Context, filled: Boolean): FontFamily {
+        val resource = if (filled) R.font.material_symbols_filled else R.font.material_symbols_outlined
+        return fixedFamilies.getOrPut(resource) {
+            val typeface = runCatching { ResourcesCompat.getFont(context, resource) }.getOrNull()
+            if (typeface != null) FontFamily(typeface) else FontFamily(Font(resource))
         }
+    }
+
+    private val lacksFontVariation = Build.MANUFACTURER.lowercase(java.util.Locale.US).let { maker ->
+        listOf("xiaomi", "redmi", "poco").any { it in maker }
     }
 
     fun getOrCreate(
@@ -78,14 +71,7 @@ private object RhythmIconFontCache {
         grade: Float,
         opticalSize: Float
     ): FontFamily {
-        val manufacturer = Build.MANUFACTURER.lowercase(java.util.Locale.US)
-        val isXiaomiDevice = manufacturer.contains("xiaomi") ||
-                manufacturer.contains("redmi") ||
-                manufacturer.contains("poco")
-
-        if (isXiaomiDevice) {
-            return getFallbackFontFamily(context)
-        }
+        if (lacksFontVariation) return getFallbackFontFamily(context, filled)
 
         val key = "$filled-$weight-$grade-$opticalSize"
         return cache.getOrPut(key) {
@@ -102,7 +88,7 @@ private object RhythmIconFontCache {
                     )
                 )
             } catch (e: Throwable) {
-                getFallbackFontFamily(context)
+                getFallbackFontFamily(context, filled)
             }
         }
     }

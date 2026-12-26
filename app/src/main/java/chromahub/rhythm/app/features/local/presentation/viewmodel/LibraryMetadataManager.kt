@@ -952,7 +952,7 @@ class LibraryMetadataManager(
             try {
                 val appContext = context
 
-                // Early format check — OGG Opus and other unsupported codecs cannot be tag-edited
+                // Early format check — some containers cannot be tag-edited
                 val fileExtension = run {
                     val projection = arrayOf(android.provider.MediaStore.Audio.Media.DATA)
                     appContext.contentResolver.query(song.uri, projection, null, null, null)

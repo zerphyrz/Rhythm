@@ -158,8 +158,6 @@ import chromahub.rhythm.app.util.LrcUtils
 import chromahub.rhythm.app.network.CanvasArtwork
 import chromahub.rhythm.app.shared.presentation.components.player.AmbientBackdrop
 import chromahub.rhythm.app.shared.presentation.components.player.CanvasArtworkPlayer
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
 import chromahub.rhythm.app.util.SemanticLyrics
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
@@ -540,17 +538,12 @@ fun ExpressivePlayerScreen(
     val showDarkBg = isBackdropEnabled
     val showBg = true
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val isDoomTakeover = LocalRhythmDynamicTheme.current.isReactiveTakeoverActive()
-    val monoBg = if (isDoomTakeover) {
-        MaterialTheme.colorScheme.surfaceContainer
-    } else if (isDarkTheme) {
+    val monoBg = if (isDarkTheme) {
         Color(0xFF000000)
     } else {
         Color(0xFFFFFFFF)
     }
-    val monoFg = if (isDoomTakeover) {
-        MaterialTheme.colorScheme.onSurface
-    } else if (isDarkTheme) {
+    val monoFg = if (isDarkTheme) {
         Color(0xFFFFFFFF)
     } else {
         Color(0xFF000000)
@@ -577,7 +570,7 @@ fun ExpressivePlayerScreen(
             themeIntensity = themeIntensity
         )
     }
-    val effectiveAccentArtTokens = if (isDoomTakeover) null else accentArtTokens
+    val effectiveAccentArtTokens = accentArtTokens
     val accentBg = effectiveAccentArtTokens?.accentBg ?: MaterialTheme.colorScheme.primary
     val accentFg = effectiveAccentArtTokens?.accentFg ?: MaterialTheme.colorScheme.onPrimary
     val accentGlass = accentFg.copy(alpha = 0.22f)
@@ -685,12 +678,7 @@ fun ExpressivePlayerScreen(
         }
     }
 
-    val doomBackdropSurface = lerp(
-        MaterialTheme.colorScheme.surfaceContainerLow,
-        MaterialTheme.colorScheme.primaryContainer,
-        if (isDarkTheme) 0.20f else 0.14f
-    )
-    val playerThemeAnimMs = if (isDoomTakeover) 160 else 400
+    val playerThemeAnimMs = 400
     val ambientAccentScheme = effectiveAccentArtTokens?.colorScheme ?: MaterialTheme.colorScheme
     val ambientPlayContainer = if (isLightArtwork) ambientAccentScheme.primary else ambientAccentScheme.primaryContainer
     val ambientGlassBase = if (isLightArtwork) Color.White else Color.Black
@@ -717,7 +705,6 @@ fun ExpressivePlayerScreen(
     val outerBoxBgColor by animateColorAsState(
         targetValue = when {
             useAccentBackground -> accentBg
-            isDoomTakeover -> doomBackdropSurface
             showDarkBg && hasValidArtwork -> if (isLightArtwork) Color.White else Color.Black
             showDarkBg && !hasValidArtwork -> Color.Transparent
             else -> MaterialTheme.colorScheme.surface
@@ -1047,20 +1034,15 @@ fun ExpressivePlayerScreen(
         val currentArtworkUri = debouncedSong.value?.artworkUri
         val gc = if (isLightArtwork) Color.White else Color.Black
         val useHorizontalBackdrop = isLandscapeTablet || isTabletImmersiveLyrics
-        val ambientBaseColor = if (isDoomTakeover) {
-            doomBackdropSurface
-        } else {
-            effectiveAccentArtTokens?.colorScheme?.surfaceContainerLow
-                ?: MaterialTheme.colorScheme.surfaceContainerLow
-        }
-        val ambientAccentColor = if (!isDoomTakeover && playerArtworkColorIgnoreTheme) {
+        val ambientBaseColor = effectiveAccentArtTokens?.colorScheme?.surfaceContainerLow
+            ?: MaterialTheme.colorScheme.surfaceContainerLow
+        val ambientAccentColor = if (playerArtworkColorIgnoreTheme) {
             artworkColor.value ?: MaterialTheme.colorScheme.primary
         } else {
             MaterialTheme.colorScheme.primary
         }
         val useAgslFluid = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
-            agslFluidBackdropEnabled &&
-            !isDoomTakeover
+            agslFluidBackdropEnabled
         val agslCoverBitmap = if (useAgslFluid && isBackdropEnabled && currentArtworkUri != null) {
             produceState<android.graphics.Bitmap?>(null, currentArtworkUri) {
                 value = withContext(Dispatchers.IO) {
@@ -1075,17 +1057,7 @@ fun ExpressivePlayerScreen(
             transitionSpec = { fadeIn(tween(800)).togetherWith(fadeOut(tween(600))) },
             label = "artworkValidTransition"
         ) { validArtwork ->
-            if (isDoomTakeover && !useAccentBackground) {
-                AmbientBackdrop(
-                    artworkUri = null,
-                    accentColor = MaterialTheme.colorScheme.primary,
-                    intensity = 0.85f,
-                    baseColor = doomBackdropSurface,
-                    blurAlpha = 1f,
-                    animateMotion = runDynamicBackdrop,
-                    modifier = modifier.fillMaxSize()
-                )
-            } else if (!isBackdropEnabled) {
+            if (!isBackdropEnabled) {
                 // Normal (non-ambient) mode: themed surface or accent background
                 Box(modifier = modifier.fillMaxSize().background(outerBoxBgColor))
             } else {
@@ -1421,7 +1393,7 @@ fun ExpressivePlayerScreen(
                         textAlignment = lyricsTextAlign,
                         textColor = onSurfaceColor,
                         subtitleColor = onSurfaceVariantColor,
-                        activeColor = if (isDoomTakeover) MaterialTheme.colorScheme.primary else if (isBackdropEnabled) ambientTextColor else primaryColor,
+                        activeColor = if (isBackdropEnabled) ambientTextColor else primaryColor,
                         oppositeVoiceColor = if (useAccentBackground) ambientAccentScheme.secondaryContainer else null,
                         chorusVoiceColor = if (useAccentBackground) ambientAccentScheme.tertiaryContainer else null,
                         buttonContainerColor = when {
@@ -2207,7 +2179,6 @@ fun ExpressivePlayerScreen(
                                                     text = deviceName,
                                                     textStyle = deviceTextStyle,
                                                     gradientEdgeColor = when {
-                                                        isDoomTakeover -> controlsContainerColor
                                                         needsDarkSurfaces -> if (isLightArtwork) Color.White else Color.Black
                                                         useAccentBackground -> accentFg
                                                         else -> monoBg

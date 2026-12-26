@@ -48,6 +48,7 @@ import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.Collections
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -2511,7 +2512,6 @@ class MusicRepository(context: Context) {
     suspend fun fetchArtistImages(artists: List<Artist>): List<Artist> =
         withContext(Dispatchers.IO) {
             val updatedArtists = mutableListOf<Artist>()
-            val placeholderArtists = mutableSetOf<String>()
 
             val allSongsForLocalLookup = runCatching { loadSongs() }.getOrDefault(emptyList())
             val appSettings = AppSettings.getInstance(context)
@@ -2599,18 +2599,12 @@ class MusicRepository(context: Context) {
                             ignoreCase = true
                         )
                     ) {
-                        Log.d(TAG, "Skipping unknown/blank artist name")
-                        val placeholderUri =
-                            chromahub.rhythm.app.util.ImageUtils.generatePlaceholderImage(
-                                name = "Unknown Artist",
-                                size = 500,
-                                cacheDir = context.cacheDir
-                            )
-                        artistImageCache[artist.name] = placeholderUri
-                        placeholderArtists.add(artist.id)
-                        updatedArtists.add(artist.copy(artworkUri = placeholderUri))
+                        updatedArtists.add(artist)
                         continue
                     }
+
+                    // Only an answered search counts as "no photo"; a failed one is tried again later.
+                    var searchedOnline = false
 
                     // Only try online fetch if network is available and Deezer API is enabled
                     if (isNetworkAvailable() && NetworkClient.isDeezerApiEnabled() && deezerApiService != null) {
@@ -2624,62 +2618,21 @@ class MusicRepository(context: Context) {
                         updateLastApiCall("deezer", System.currentTimeMillis())
                         
                         try {
-                            var deezerArtist: DeezerArtist? = null
-                            
-                            // First attempt: exact artist name with fuzzy matching
-                            var searchResponse = deezerApiService.searchArtists(artist.name)
-                            deezerArtist = findBestMatch(searchResponse.data, artist.name)
-                            
-                            // Second attempt: try with cleaned artist name if first failed
-                            if (deezerArtist == null && artist.name.isNotBlank()) {
-                                val cleanedName = artist.name
-                                    .replace(Regex("\\s*\\([^)]*\\)\\s*"), "") // Remove text in parentheses
-                                    .replace(Regex("\\s*&\\s*.*"), "") // Remove everything after &
-                                    .replace(Regex("\\s*,\\s*.*"), "") // Remove everything after comma
-                                    .replace(Regex("\\s*feat\\.?\\s*.*", RegexOption.IGNORE_CASE), "") // Remove feat.
-                                    .replace(Regex("\\s*ft\\.?\\s*.*", RegexOption.IGNORE_CASE), "") // Remove ft.
-                                    .trim()
-                                
-                                if (cleanedName.isNotEmpty() && cleanedName != artist.name) {
-                                    Log.d(TAG, "Retrying Deezer search with cleaned name: $cleanedName")
-                                    searchResponse = deezerApiService.searchArtists(cleanedName)
-                                    deezerArtist = findBestMatch(searchResponse.data, artist.name)
-                                }
+                            var imageUrl: String? = null
+                            for (name in ArtistPhotoMatcher.searchNames(artist.name)) {
+                                imageUrl = ArtistPhotoMatcher.match(deezerApiService.searchArtists(name).data, name)
+                                if (imageUrl != null) break
                             }
-                            
-                            // Third attempt: try with first word only for multi-word artists
-                            if (deezerArtist == null && artist.name.contains(" ")) {
-                                val firstWord = artist.name.split(" ").first().trim()
-                                if (firstWord.isNotEmpty() && firstWord.length > 2) {
-                                    Log.d(TAG, "Retrying Deezer search with first word: $firstWord")
-                                    searchResponse = deezerApiService.searchArtists(firstWord)
-                                    deezerArtist = findBestMatch(searchResponse.data, artist.name)
-                                }
+                            if (imageUrl != null) {
+                                val imageUri = saveLocalArtistImage(artist.name, imageUrl) ?: imageUrl.toUri()
+                                artistImageCache[artist.name] = imageUri
+                                updatedArtists.add(artist.copy(artworkUri = imageUri))
+                                continue
                             }
-
-                            if (deezerArtist != null) {
-                                Log.d(TAG, "Found Deezer artist: ${deezerArtist.name} for ${artist.name}")
-                                
-                                // Choose the highest quality image available
-                                val imageUrl = when {
-                                    !deezerArtist.pictureXl.isNullOrEmpty() -> deezerArtist.pictureXl
-                                    !deezerArtist.pictureBig.isNullOrEmpty() -> deezerArtist.pictureBig
-                                    !deezerArtist.pictureMedium.isNullOrEmpty() -> deezerArtist.pictureMedium
-                                    !deezerArtist.picture.isNullOrEmpty() -> deezerArtist.picture
-                                    else -> null
-                                }
-                                
-                                if (!imageUrl.isNullOrEmpty()) {
-                                    val imageUri = imageUrl.toUri()
-                                    Log.d(TAG, "Found image URL for ${artist.name}: $imageUrl")
-                                    artistImageCache[artist.name] = imageUri
-                                    saveLocalArtistImage(artist.name, imageUrl)
-                                    updatedArtists.add(artist.copy(artworkUri = imageUri))
-                                    continue
-                                }
-                            } else {
-                                Log.d(TAG, "No Deezer artist found for: ${artist.name}")
-                            }
+                            searchedOnline = true
+                            Log.d(TAG, "No Deezer artist found for: ${artist.name}")
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
                             Log.w(TAG, "Deezer lookup failed for ${artist.name}: ${e.message}")
                         }
@@ -2740,35 +2693,14 @@ class MusicRepository(context: Context) {
                         }
                     }
 
-                    // If we get here, generate a placeholder image
-                    Log.d(TAG, "Generating placeholder for artist: ${artist.name}")
-                    val placeholderUri =
-                        chromahub.rhythm.app.util.ImageUtils.generatePlaceholderImage(
-                            name = artist.name,
-                            size = 500,
-                            cacheDir = context.cacheDir
-                        )
-                    artistImageCache[artist.name] = placeholderUri
-                    negativeArtistImageCache.add(artist.name.lowercase().trim())
-                    placeholderArtists.add(artist.id)
-                    updatedArtists.add(artist.copy(artworkUri = placeholderUri))
-
+                    // Without a photo the screens show the artist's cover art or initial.
+                    if (searchedOnline) negativeArtistImageCache.add(artistKey)
+                    updatedArtists.add(artist)
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Error fetching artist image for ${artist.name}", e)
-                    negativeArtistImageCache.add(artist.name.lowercase().trim())
-                    try {
-                        val placeholderUri =
-                            chromahub.rhythm.app.util.ImageUtils.generatePlaceholderImage(
-                                name = artist.name,
-                                size = 500,
-                                cacheDir = context.cacheDir
-                            )
-                        placeholderArtists.add(artist.id)
-                        updatedArtists.add(artist.copy(artworkUri = placeholderUri))
-                    } catch (e2: Exception) {
-                        Log.e(TAG, "Error generating placeholder for ${artist.name}", e2)
-                        updatedArtists.add(artist)
-                    }
+                    updatedArtists.add(artist)
                 }
             }
 
@@ -2778,7 +2710,7 @@ class MusicRepository(context: Context) {
                     ArtistEntity(
                         id = artist.id,
                         name = artist.name,
-                        artworkUri = if (artist.id in placeholderArtists) null else artist.artworkUri?.toString(),
+                        artworkUri = artist.artworkUri?.toString(),
                         numberOfAlbums = artist.numberOfAlbums,
                         numberOfTracks = artist.numberOfTracks,
                         groupByAlbumArtist = groupByAlbumArtist
@@ -5965,21 +5897,23 @@ class MusicRepository(context: Context) {
     /**
      * Saves artist image to local storage
      */
-    private fun saveLocalArtistImage(artistName: String, imageUrl: String) {
-        try {
-            val fileName = getArtistImageFileName(artistName)
-            val imageDir = File(context.filesDir, "artist_images")
-            imageDir.mkdirs()
-
-            val file = File(imageDir, fileName)
-            URL(imageUrl).openStream().use { input ->
-                file.outputStream().use { output ->
-                    input.copyTo(output)
-                }
-            }
-            Log.d(TAG, "Saved artist image to local file: ${file.absolutePath}")
+    private fun saveLocalArtistImage(artistName: String, imageUrl: String): Uri? {
+        val imageDir = File(context.filesDir, "artist_images").apply { mkdirs() }
+        val file = File(imageDir, getArtistImageFileName(artistName))
+        // Written aside first, so a dropped connection never leaves half a photo behind.
+        val partial = File(imageDir, "${file.name}.part")
+        return try {
+            URL(imageUrl).openConnection().apply {
+                connectTimeout = 15_000
+                readTimeout = 15_000
+            }.getInputStream().use { input -> partial.outputStream().use { output -> input.copyTo(output) } }
+            if (!partial.renameTo(file)) return null
+            Uri.fromFile(file).buildUpon().appendQueryParameter("t", file.lastModified().toString()).build()
         } catch (e: Exception) {
             Log.e(TAG, "Error saving artist image to local file: ${e.message}", e)
+            null
+        } finally {
+            partial.delete()
         }
     }
 
@@ -6340,45 +6274,6 @@ class MusicRepository(context: Context) {
             "albumImageCache" to albumImageCache.size,
             "lyricsCache" to lyricsDelegate.size
         )
-    }
-    
-    /**
-     * Finds the best matching Deezer artist from search results using fuzzy matching
-     */
-    private fun findBestMatch(artists: List<DeezerArtist>, originalName: String): DeezerArtist? {
-        if (artists.isEmpty()) return null
-        
-        val lowerOriginal = originalName.lowercase().trim()
-        
-        // First, try exact match (case insensitive)
-        artists.find { it.name.lowercase().trim() == lowerOriginal }?.let { return it }
-        
-        // Second, try starts with match
-        artists.find { it.name.lowercase().trim().startsWith(lowerOriginal) }?.let { return it }
-        
-        // Third, try contains match
-        artists.find { it.name.lowercase().contains(lowerOriginal) }?.let { return it }
-        
-        // Fourth, try reversed contains (original contains artist name)
-        artists.find { lowerOriginal.contains(it.name.lowercase().trim()) }?.let { return it }
-        
-        // Fifth, try word-by-word matching
-        val originalWords = lowerOriginal.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (originalWords.isNotEmpty()) {
-            artists.find { artist ->
-                val artistWords = artist.name.lowercase().split(Regex("\\s+"))
-                originalWords.any { originalWord ->
-                    artistWords.any { artistWord ->
-                        originalWord == artistWord || 
-                        originalWord.startsWith(artistWord) || 
-                        artistWord.startsWith(originalWord)
-                    }
-                }
-            }?.let { return it }
-        }
-        
-        // Finally, return the first result with the most fans (most popular)
-        return artists.maxByOrNull { it.nbFan }
     }
     
     /**

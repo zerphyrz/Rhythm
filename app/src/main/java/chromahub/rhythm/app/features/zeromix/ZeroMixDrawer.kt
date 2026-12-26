@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -60,9 +59,6 @@ import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolI
 import chromahub.rhythm.app.util.M3ImageUtils
 import chromahub.rhythm.app.util.windowScreenWidthDp
 import kotlinx.coroutines.launch
-
-/** The project this app is built on accepts donations here. */
-private const val DONATE_URL = "https://ko-fi.com/anjishnunandi"
 
 /** Screens the drawer opens through navigation. */
 class ZeroMixDrawerDestinations(
@@ -86,7 +82,6 @@ fun ZeroMixDrawer(
     val song by viewModel.currentSong.collectAsState()
     var showQueue by remember { mutableStateOf(false) }
     var showSpeedChanger by remember { mutableStateOf(false) }
-    val uriHandler = LocalUriHandler.current
     val go = { action: () -> Unit ->
         scope.launch { state.close() }
         action()
@@ -112,10 +107,9 @@ fun ZeroMixDrawer(
                 DrawerItem(R.string.zm_playing_queue, "playlist_play") { go { showQueue = true } }
                 DrawerItem(R.string.zm_speed_changer, "speed") { go { showSpeedChanger = true } }
                 DrawerItem(R.string.zm_equalizer, "equalizer") { go(destinations.equalizer) }
-                DrawerItem(R.string.zm_scan_media, "scanner") { go { viewModel.refreshLibrary() } }
+                DrawerItem(R.string.zm_scan_media, "scanner") { go { viewModel.refreshLibrary(showMediaScanLoader = false) } }
                 DrawerItem(R.string.zm_settings, "settings") { go(destinations.settings) }
                 DrawerItem(R.string.zm_about, "info") { go(destinations.about) }
-                DrawerItem(R.string.zm_donate, "redeem") { go { runCatching { uriHandler.openUri(DONATE_URL) } } }
                 Box(Modifier.height(12.dp))
             }
         },
@@ -229,7 +223,7 @@ private fun DrawerHeader(song: Song?) {
 @Composable
 private fun DrawerItem(titleRes: Int, icon: String, selected: Boolean = false, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val color = if (selected) colors.primary else colors.onSurface
+    val color = if (selected) colors.onSecondaryContainer else colors.onSurface
     val symbol = MaterialSymbolIcon(icon)
     Row(
         Modifier
@@ -237,7 +231,7 @@ private fun DrawerItem(titleRes: Int, icon: String, selected: Boolean = false, o
             .padding(end = 8.dp)
             .height(48.dp)
             .clip(RoundedCornerShape(topEnd = 24.dp, bottomEnd = 24.dp))
-            .background(if (selected) colors.primary.copy(alpha = 0.24f) else Color.Transparent)
+            .background(if (selected) colors.secondaryContainer else Color.Transparent)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected }
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))

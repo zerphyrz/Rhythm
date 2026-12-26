@@ -49,8 +49,6 @@ import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.network.CanvasArtwork
 import chromahub.rhythm.app.shared.presentation.components.player.CanvasArtworkPlayer
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
 import chromahub.rhythm.app.shared.presentation.components.common.M3CircularLoader
 import androidx.compose.material3.ContainedLoadingIndicator
 import chromahub.rhythm.app.shared.presentation.components.common.M3PlaceholderType
@@ -145,13 +143,7 @@ fun FullScreenLyricsView(
 
     // Detect light or dark theme based on the app's theme background luminance
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val isDoomTakeover = LocalRhythmDynamicTheme.current.isReactiveTakeoverActive()
-    val rawBaseBg = if (isDark) Color.Black else Color.White
-    val baseBgColor = if (isDoomTakeover) {
-        lerp(rawBaseBg, MaterialTheme.colorScheme.primaryContainer, 0.28f)
-    } else {
-        rawBaseBg
-    }
+    val baseBgColor = if (isDark) Color.Black else Color.White
     val textPrimaryColor = if (isDark) Color.White else Color.Black
     val textSecondaryColor = if (isDark) Color.White.copy(alpha = 0.65f) else Color.Black.copy(alpha = 0.65f)
     val glassBgColor = (if (isDark) Color.White else Color.Black).copy(alpha = 0.08f)

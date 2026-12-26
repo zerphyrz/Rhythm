@@ -63,10 +63,15 @@ object NetworkUtils {
         if (connectivityManager.isActiveNetworkMetered) {
             return true
         }
-        if (connectivityManager.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED) {
-            return true
-        }
-        return false
+        return isDataSaverOn(context)
+    }
+
+    /**
+     * Check if the user has Data Saver on for this app.
+     */
+    fun isDataSaverOn(context: Context): Boolean {
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        return connectivityManager.restrictBackgroundStatus == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
     }
     
     /**

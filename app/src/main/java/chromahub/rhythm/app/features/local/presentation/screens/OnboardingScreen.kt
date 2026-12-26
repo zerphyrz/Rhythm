@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.features.local.presentation.screens
 
+import chromahub.rhythm.app.features.zeromix.PLAYER_THEMES
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
@@ -4491,6 +4492,7 @@ private fun PlayerStyleQuickPickCard(appSettings: AppSettings) {
     val miniPlayerThemeId by appSettings.miniPlayerThemeId.collectAsState()
 
     val themeOptions = listOf(
+        context.getString(R.string.app_name),
         context.getString(R.string.theme_rhythm),
         context.getString(R.string.theme_expressive)
     )
@@ -4510,12 +4512,10 @@ private fun PlayerStyleQuickPickCard(appSettings: AppSettings) {
                         Spacer(modifier = Modifier.height(10.dp))
                         ExpressiveButtonGroup(
                             items = themeOptions,
-                            selectedIndex = if (playerThemeId == "MATERIAL") 0 else 1,
+                            selectedIndex = PLAYER_THEMES.indexOf(playerThemeId).coerceAtLeast(0),
                             onItemClick = { index ->
                                 HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                                appSettings.setPlayerThemeId(
-                                    if (index == 0) "MATERIAL" else "EXPRESSIVE"
-                                )
+                                appSettings.setPlayerThemeId(PLAYER_THEMES[index])
                             },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -8608,7 +8608,8 @@ private fun PlayerThemeSettingsSection(
 
     // Full player settings
     val playerThemeId by appSettings.playerThemeId.collectAsState()
-    val playerIsExpressive = playerThemeId != "MATERIAL"
+    val playerIsExpressive = playerThemeId == "EXPRESSIVE"
+    val playerIsClassic = playerThemeId == "CLASSIC"
     val showQualityBadges by appSettings.playerShowAudioQualityBadges.collectAsState()
     val showSeekButtons by appSettings.playerShowSeekButtons.collectAsState()
     val playerTextAlignment by appSettings.playerTextAlignment.collectAsState()
@@ -8642,17 +8643,14 @@ private fun PlayerThemeSettingsSection(
                             Spacer(modifier = Modifier.height(12.dp))
                             ExpressiveButtonGroup(
                                 items = listOf(
+                                    context.getString(R.string.app_name),
                                     context.getString(R.string.theme_rhythm),
                                     context.getString(R.string.theme_expressive)
                                 ),
-                                selectedIndex = if (playerIsExpressive) 1 else 0,
+                                selectedIndex = PLAYER_THEMES.indexOf(playerThemeId).coerceAtLeast(0),
                                 onItemClick = { index ->
                                     HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                                    if (index == 1) {
-                                        appSettings.setPlayerThemeId("EXPRESSIVE")
-                                    } else {
-                                        appSettings.setPlayerThemeId("MATERIAL")
-                                    }
+                                    appSettings.setPlayerThemeId(PLAYER_THEMES[index])
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -8738,7 +8736,7 @@ private fun PlayerThemeSettingsSection(
                     title = context.getString(R.string.settings_text_alignment),
                     description = playerAlignmentLabel(playerTextAlignment, context),
                     context = context,
-                    enabled = !playerIsExpressive,
+                    enabled = playerIsClassic,
                     onClick = { showTextAlignmentSheet = true }
                 )
             ),

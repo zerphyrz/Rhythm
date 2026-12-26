@@ -111,12 +111,4 @@ class SettingsSearchHelpersTest {
         assertTrue("main_thread_stall_watchdog" in keys)
         assertNull(SettingsInlineToggleRegistry.resolveStoreToggle("unknown", playbackPrefs, uiPrefs, presetsPrefs))
     }
-
-    @Test
-    fun `UiPreferencesStore keeps artwork themes off by default so the chosen accent applies`() {
-        val uiPrefs = UiPreferencesStore(InMemorySharedPreferences())
-        assertEquals("OFF", uiPrefs.rhythmThemesMode.value)
-        assertEquals("FULL_PALETTE", uiPrefs.rhythmThemesBlendMode.value)
-        assertTrue(uiPrefs.rhythmThemesEffectsEnabled.value)
-    }
 }

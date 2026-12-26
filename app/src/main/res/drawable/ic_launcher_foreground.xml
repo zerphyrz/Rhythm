@@ -1,40 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ZeroMix mark: a disc with a Z drawn as three sound waves. -->
+<!-- ZeroMix mark: two beamed notes. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="400"
-    android:viewportHeight="400">
+    android:viewportWidth="554"
+    android:viewportHeight="554">
 
     <group
-        android:pivotX="200"
-        android:pivotY="200"
-        android:scaleX="0.72"
-        android:scaleY="0.72">
-
+        android:pivotX="277"
+        android:pivotY="277"
+        android:scaleX="0.667"
+        android:scaleY="0.667"
+        android:translateX="0"
+        android:translateY="0">
         <path
-            android:pathData="M 72,200 A 128,128 0 1 0 328,200 A 128,128 0 1 0 72,200 Z"
+            android:pathData="M 196,138 C 196,128 201,123 212,120.5 L 387,85 C 399,82.5 406,88 406,100 L 406,362 C 406,402 381,423.5 343,423.5 C 317,423.5 298,404 298,380 C 298,356 315,338 343,333.5 L 370,328 C 380,326 384,321 384,311 L 384,188 C 384,179 379,176 371,177.5 L 231,205 C 222,207 218,211 218,220 L 218,400 C 218,440 193,461.5 154,461.5 C 128,461.5 110,442 110,418 C 110,394 127,377 154,372 L 181,366.5 C 192,364.5 196,358 196,347 Z"
             android:fillColor="#FFFFFF" />
-
-        <path
-            android:pathData="M 136,152 C 172,134 226,134 262,150"
-            android:fillColor="#00000000"
-            android:strokeColor="#0B0B0D"
-            android:strokeWidth="24"
-            android:strokeLineCap="round" />
-
-        <path
-            android:pathData="M 252,176 C 222,186 178,208 148,226"
-            android:fillColor="#00000000"
-            android:strokeColor="#0B0B0D"
-            android:strokeWidth="22"
-            android:strokeLineCap="round" />
-
-        <path
-            android:pathData="M 140,250 C 176,266 226,266 260,248"
-            android:fillColor="#00000000"
-            android:strokeColor="#0B0B0D"
-            android:strokeWidth="20"
-            android:strokeLineCap="round" />
     </group>
 </vector>

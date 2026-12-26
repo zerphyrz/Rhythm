@@ -4,6 +4,7 @@
 
 package chromahub.rhythm.app.features.zeromix
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -69,6 +70,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
@@ -76,6 +78,7 @@ import chromahub.rhythm.app.shared.presentation.components.dialogs.CreatePlaylis
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel.SortOrder
 import chromahub.rhythm.app.shared.data.model.Album
+import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.shared.data.model.AlbumViewType
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.Artist
@@ -105,8 +108,21 @@ data class ZeroMixLibrary(
     val playlists: List<Playlist>,
     val recentlyPlayed: List<Song>,
     val currentSong: Song?,
-    val isPlaying: Boolean
-)
+    val isPlaying: Boolean,
+    /** Cover art by lowercase artist name, for artists without a photo. */
+    val artistCovers: Map<String, Uri> = emptyMap()
+) {
+    fun artistImage(artist: Artist): Uri? = artist.artworkUri ?: artistCovers[artist.name.lowercase()]
+}
+
+/** The cover of the newest song of every artist, also for the single names in "A & B". */
+fun artistCovers(songs: List<Song>, delimiters: String, splitNames: Boolean): Map<String, Uri> = buildMap {
+    for (song in songs.sortedByDescending { it.dateAdded }) {
+        val cover = song.artworkUri ?: continue
+        val names = ArtistSeparator.splitArtistNames(song.artist, delimiters, splitNames) + song.artist + song.albumArtist.orEmpty()
+        for (name in names) putIfAbsent(name.lowercase(), cover)
+    }
+}
 
 /** Where the library screens can lead. */
 class ZeroMixNavigator(
@@ -115,6 +131,7 @@ class ZeroMixNavigator(
     val openAlbum: (Album) -> Unit,
     val openArtist: (Artist) -> Unit,
     val openPlaylist: (Playlist) -> Unit,
+    val openTagEditor: (Song) -> Unit,
     val openCollection: (SongCollection) -> Unit
 )
 
@@ -141,7 +158,7 @@ fun ZeroMixHome(
         Crossfade(targetState = tab, animationSpec = tween(180), label = "tab") { shown ->
             savedTabs.SaveableStateProvider(shown.name) {
                 when (shown) {
-                    ZeroMixTab.HOME -> HomeTab(library, viewModel, navigator, onTabChange)
+                    ZeroMixTab.HOME -> HomeTab(library, viewModel, navigator, onTabChange) { songMenu = it }
                     ZeroMixTab.ALBUMS -> AlbumsTab(library, viewModel, appSettings, navigator)
                     ZeroMixTab.SONGS -> SongsTab(library, viewModel, appSettings, navigator) { songMenu = it }
                     ZeroMixTab.PLAYLISTS -> PlaylistsTab(library, viewModel, navigator)
@@ -179,7 +196,8 @@ private fun HomeTab(
     library: ZeroMixLibrary,
     viewModel: MusicViewModel,
     navigator: ZeroMixNavigator,
-    onTabChange: (ZeroMixTab) -> Unit
+    onTabChange: (ZeroMixTab) -> Unit,
+    onSongMenu: (Song) -> Unit
 ) {
     val margin = contentMargin()
     val recentlyAdded = remember(library.songs) { library.songs.sortedByDescending { it.dateAdded }.take(20) }
@@ -194,6 +212,8 @@ private fun HomeTab(
         remember(library.albums) { library.albums.sortedByDescending { it.dateModified }.take(20) }
     }
     val artists = playedArtists.ifEmpty { library.artists.take(20) }
+    val favoriteIds by viewModel.favoriteSongs.collectAsState()
+    val favorites = remember(favoriteIds, library.songs) { library.songs.filter { it.id in favoriteIds } }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding()) {
         item(key = "search") {
@@ -201,7 +221,7 @@ private fun HomeTab(
         }
         item(key = "actions") {
             Row(
-                Modifier.fillMaxWidth().padding(top = 24.dp),
+                Modifier.fillMaxWidth().padding(top = if (isWideScreen()) 24.dp else 14.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 QuickAction(R.string.zm_history, "history", Color(0xFF448AFF)) {
@@ -221,7 +241,7 @@ private fun HomeTab(
         }
         if (recentlyAdded.isNotEmpty()) {
             item(key = "added-title") {
-                SectionTitle(R.string.zm_recently_added) { navigator.openCollection(SongCollection.RECENTLY_ADDED) }
+                SectionTitle(R.string.zm_recently_added, top = if (isWideScreen()) 24.dp else 9.dp) { navigator.openCollection(SongCollection.RECENTLY_ADDED) }
             }
             item(key = "added") {
                 LazyRow(
@@ -273,9 +293,29 @@ private fun HomeTab(
                     items(artists, key = { it.id }) { artist ->
                         ArtistTile(
                             name = artist.name,
-                            artwork = artist.artworkUri ?: artist.songs.firstOrNull()?.artworkUri,
+                            artwork = library.artistImage(artist),
                             onClick = { navigator.openArtist(artist) },
                             modifier = Modifier.width(homeTile())
+                        )
+                    }
+                }
+            }
+        }
+        if (favorites.isNotEmpty()) {
+            item(key = "favorites-title") {
+                SectionTitle(R.string.zm_favorites) { navigator.openCollection(SongCollection.FAVORITES) }
+            }
+            item(key = "favorites") {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = margin),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    itemsIndexed(favorites.take(20), key = { _, song -> song.id }) { index, song ->
+                        SongTile(
+                            song = song,
+                            onClick = { viewModel.playQueue(favorites, enableShuffle = false, startIndex = index) },
+                            onMenuClick = { onSongMenu(song) },
+                            modifier = Modifier.width(if (isWideScreen()) 160.dp else 144.dp)
                         )
                     }
                 }
@@ -284,9 +324,12 @@ private fun HomeTab(
     }
 }
 
+@Composable
+private fun isWideScreen() = windowScreenWidthDp() >= 840
+
 /** Two and a bit tiles fit on a phone; tablets show the larger size. */
 @Composable
-private fun homeTile() = if (windowScreenWidthDp() >= 840) 178.dp else 156.dp
+internal fun homeTile() = if (isWideScreen()) 178.dp else 163.dp
 
 /** The artist whose name fills most of the song's artist field, so "A & B" finds "A & B" before "A". */
 internal fun List<Artist>.findArtistForSong(song: Song): Artist? =
@@ -317,11 +360,11 @@ private fun QuickAction(labelRes: Int, icon: String, color: Color, onClick: () -
 }
 
 @Composable
-private fun SectionTitle(titleRes: Int, onSeeAll: () -> Unit) {
+private fun SectionTitle(titleRes: Int, top: Dp = 24.dp, onSeeAll: () -> Unit) {
     val margin = contentMargin()
     val title = stringResource(titleRes)
     Row(
-        Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp, top = 20.dp, bottom = 20.dp),
+        Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp, top = top, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -329,7 +372,9 @@ private fun SectionTitle(titleRes: Int, onSeeAll: () -> Unit) {
             modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurface,
             fontSize = 20.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         IconButton(onClick = onSeeAll) {
             SymbolIcon(
@@ -344,9 +389,10 @@ private fun SectionTitle(titleRes: Int, onSeeAll: () -> Unit) {
 @Composable
 private fun SongCard(song: Song, onPlay: () -> Unit) {
     val colors = rememberArtworkColors(song.artworkUri)
+    val wide = isWideScreen()
     Box(
         Modifier
-            .size(width = 296.dp, height = 168.dp)
+            .size(width = if (wide) 296.dp else 242.dp, height = if (wide) 168.dp else 138.dp)
             .clip(ArtShape)
             .background(colors.background)
             .clickable(role = Role.Button, onClick = onPlay)
@@ -376,8 +422,8 @@ private fun SongCard(song: Song, onPlay: () -> Unit) {
                 )
             }
         }
-        Column(Modifier.align(Alignment.CenterStart).width(136.dp).padding(start = 16.dp)) {
-            Text(song.title, color = colors.title, fontSize = 16.sp, lineHeight = 21.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.align(Alignment.CenterStart).width(if (wide) 136.dp else 116.dp).padding(start = 16.dp)) {
+            Text(song.title, color = colors.title, fontSize = 16.sp, lineHeight = 21.sp, maxLines = if (wide) 3 else 2, overflow = TextOverflow.Ellipsis)
             Text(song.artist, color = colors.body, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -385,7 +431,9 @@ private fun SongCard(song: Song, onPlay: () -> Unit) {
 
 @Composable
 internal fun NoSongs(viewModel: MusicViewModel) {
-    val scanning by viewModel.isMediaScanning.collectAsState()
+    // Nothing is known yet, so do not claim that there is no music.
+    if (!viewModel.isLibraryLoaded.collectAsState().value) return
+    val scanning by viewModel.isLibraryRefreshing.collectAsState()
     Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         EmptyState(stringResource(R.string.zm_no_songs_title), stringResource(R.string.zm_no_songs_text)) {
             Icon(
@@ -395,13 +443,13 @@ internal fun NoSongs(viewModel: MusicViewModel) {
                 size = 72.dp
             )
         }
-        Button(onClick = { viewModel.refreshLibrary() }, enabled = !scanning) {
+        Button(onClick = { viewModel.refreshLibrary(showMediaScanLoader = false) }, enabled = !scanning) {
             Text(stringResource(R.string.zm_scan_media))
         }
     }
 }
 
-private fun albumMenu(album: Album, viewModel: MusicViewModel, navigator: ZeroMixNavigator): List<Pair<Int, () -> Unit>> = listOf(
+internal fun albumMenu(album: Album, viewModel: MusicViewModel, navigator: ZeroMixNavigator): List<Pair<Int, () -> Unit>> = listOf(
     R.string.zm_play_now to { viewModel.playAlbum(album) },
     R.string.zm_shuffle to { viewModel.playAlbumShuffled(album) },
     // Queued back to front so that the album plays in order.
@@ -630,7 +678,7 @@ private fun ArtistsTab(library: ZeroMixLibrary, viewModel: MusicViewModel, appSe
                 onClick = { navigator.openArtist(artist) }
             ) {
                 M3ImageUtils.ArtistImage(
-                    artist.artworkUri ?: artist.songs.firstOrNull()?.artworkUri,
+                    library.artistImage(artist),
                     artist.name,
                     Modifier.fillMaxSize(),
                     CircleShape,
@@ -641,7 +689,7 @@ private fun ArtistsTab(library: ZeroMixLibrary, viewModel: MusicViewModel, appSe
         tile = { artist ->
             ArtistTile(
                 name = artist.name,
-                artwork = artist.artworkUri ?: artist.songs.firstOrNull()?.artworkUri,
+                artwork = library.artistImage(artist),
                 onClick = { navigator.openArtist(artist) }
             )
         },

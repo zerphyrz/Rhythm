@@ -12,7 +12,9 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.MarqueeSpacing
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -51,20 +53,29 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -72,6 +83,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
@@ -85,7 +97,11 @@ internal val ArtShape = RoundedCornerShape(ZeroMixDimens.ArtCorner)
 
 /** Outer margin of full-width content: wide on tablets, normal on phones. */
 @Composable
-internal fun contentMargin(): Dp = if (windowScreenWidthDp() >= 840) 40.dp else 16.dp
+internal fun contentMargin(): Dp = when {
+    windowScreenWidthDp() >= 840 -> 40.dp
+    windowScreenWidthDp() >= 360 -> 22.dp
+    else -> 16.dp
+}
 
 enum class ZeroMixTab(val titleRes: Int, val icon: MaterialSymbolIcon) {
     HOME(R.string.zm_home, MaterialSymbolIcon("home")),
@@ -99,7 +115,7 @@ enum class ZeroMixTab(val titleRes: Int, val icon: MaterialSymbolIcon) {
 fun ZeroMixBottomBar(selected: ZeroMixTab, onSelect: (ZeroMixTab) -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().background(colors.surfaceContainer)) {
-        HorizontalDivider(thickness = 1.dp, color = colors.outlineVariant.copy(alpha = 0.6f))
+        HorizontalDivider(thickness = 1.dp, color = colors.outlineVariant.copy(alpha = 0.3f))
         Box(
             Modifier
                 .fillMaxWidth()
@@ -128,21 +144,21 @@ fun ZeroMixBottomBar(selected: ZeroMixTab, onSelect: (ZeroMixTab) -> Unit, modif
                             Modifier
                                 .size(width = 64.dp, height = 32.dp)
                                 .clip(CircleShape)
-                                .background(if (isSelected) colors.primary.copy(alpha = 0.24f) else Color.Transparent),
+                                .background(if (isSelected) colors.secondaryContainer else Color.Transparent),
                             contentAlignment = Alignment.Center
                         ) {
                             SymbolIcon(
                                 imageVector = if (isSelected) tab.icon.filled() else tab.icon,
                                 contentDescription = if (isSelected) null else title,
                                 modifier = Modifier.size(24.dp),
-                                tint = if (isSelected) colors.primary else colors.onSurfaceVariant
+                                tint = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant
                             )
                         }
                         if (isSelected) {
                             Text(
                                 text = title,
                                 modifier = Modifier.padding(top = 4.dp),
-                                color = colors.primary,
+                                color = if (colors.secondary == colors.primary) colors.primary else colors.onSurface,
                                 fontSize = 12.sp,
                                 lineHeight = 16.sp,
                                 fontWeight = FontWeight.Bold,
@@ -207,15 +223,7 @@ fun ZeroMixMiniPlayer(
             applyExpressiveShape = false
         )
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-            Text(
-                text = song.title,
-                color = colors.onSurface,
-                fontSize = 16.sp,
-                lineHeight = 20.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            ScrollingText(song.title, color = colors.onSurface, fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold)
             Text(
                 text = song.artist,
                 color = colors.onSurfaceVariant,
@@ -449,17 +457,18 @@ internal fun AlbumTile(
             )
             Box(Modifier.align(Alignment.TopEnd)) {
                 IconButton(onClick = { menuOpen = true }) {
-                    Box(
-                        Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.28f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        SymbolIcon(
-                            imageVector = MaterialSymbolIcon("more_vert"),
-                            contentDescription = stringResource(R.string.zm_more_options),
-                            modifier = Modifier.size(22.dp),
-                            tint = Color.White
-                        )
-                    }
+                    // The shadow keeps the white dots visible on white artwork.
+                    SymbolIcon(
+                        imageVector = MaterialSymbolIcon("more_vert"),
+                        contentDescription = null,
+                        modifier = Modifier.blur(3.dp, BlurredEdgeTreatment.Unbounded),
+                        tint = Color.Black.copy(alpha = 0.8f)
+                    )
+                    SymbolIcon(
+                        imageVector = MaterialSymbolIcon("more_vert"),
+                        contentDescription = stringResource(R.string.zm_more_options),
+                        tint = Color.White
+                    )
                 }
                 ActionMenu(menuOpen, menu) { menuOpen = false }
             }
@@ -470,7 +479,7 @@ internal fun AlbumTile(
                         .padding(8.dp)
                         .size(32.dp)
                         .clip(ArtShape)
-                        .background(Color(0xCC303030))
+                        .background(Color(0xE61C1C1C))
                         .clickable(role = Role.Button, onClick = onPlay),
                     contentAlignment = Alignment.Center
                 ) {
@@ -525,6 +534,78 @@ internal fun ArtistTile(name: String, artwork: Any?, onClick: () -> Unit, modifi
             overflow = TextOverflow.Ellipsis
         )
     }
+}
+
+/** Square artwork with the song title and artist centred below. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun SongTile(song: Song, onClick: () -> Unit, onMenuClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(modifier.combinedClickable(onClick = onClick, onLongClick = onMenuClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        M3ImageUtils.TrackImage(
+            imageUrl = song.artworkUri,
+            trackName = song.title,
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+            shape = ArtShape,
+            applyExpressiveShape = false
+        )
+        Text(
+            text = song.title,
+            modifier = Modifier.padding(top = 6.dp),
+            color = colors.onSurface,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = song.artist,
+            color = colors.onSurfaceVariant,
+            fontSize = 13.sp,
+            lineHeight = 17.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** One line that moves sideways when it does not fit, fading at both ends. */
+@Composable
+internal fun ScrollingText(
+    text: String,
+    color: Color,
+    fontSize: TextUnit,
+    lineHeight: TextUnit,
+    fontWeight: FontWeight,
+    modifier: Modifier = Modifier
+) {
+    var overflows by remember(text) { mutableStateOf(false) }
+    var container by remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val fade = 16.dp
+    Text(
+        text = text,
+        modifier = modifier
+            .graphicsLayer { if (overflows) compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                if (overflows) {
+                    val edge = (fade.toPx() / size.width).coerceAtMost(0.5f)
+                    drawRect(
+                        Brush.horizontalGradient(0f to Color.Transparent, edge to Color.Black, 1f - edge to Color.Black, 1f to Color.Transparent),
+                        blendMode = BlendMode.DstIn
+                    )
+                }
+            }
+            .onSizeChanged { container = it.width }
+            .basicMarquee(iterations = Int.MAX_VALUE, spacing = MarqueeSpacing(48.dp)),
+        color = color,
+        fontSize = fontSize,
+        lineHeight = lineHeight,
+        fontWeight = fontWeight,
+        maxLines = 1,
+        softWrap = false,
+        onTextLayout = { overflows = it.size.width > container }
+    )
 }
 
 /** Row with artwork, two lines of text and an optional menu; used for albums, artists, folders and playlists. */
@@ -684,7 +765,7 @@ internal fun ScreenTopBar(
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             color = MaterialTheme.colorScheme.onSurface,
             fontSize = 20.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

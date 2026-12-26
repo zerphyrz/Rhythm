@@ -161,7 +161,12 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.ExtraCon
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.LocalSongShareHandler
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.PlaybackBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.PlaybackQualityBottomSheet
+import chromahub.rhythm.app.features.zeromix.PlayerArtShape
 import chromahub.rhythm.app.features.zeromix.SpeedChangerDialog
+import chromahub.rhythm.app.features.zeromix.ZeroMixPlayerActions
+import chromahub.rhythm.app.features.zeromix.ZeroMixPlayerContent
+import chromahub.rhythm.app.features.zeromix.ZeroMixPlayerState
+import chromahub.rhythm.app.features.zeromix.rememberMediaVolume
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.QueueBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongInfoBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongShareRequest
@@ -197,8 +202,6 @@ import chromahub.rhythm.app.shared.presentation.components.player.SleepTimerBott
 import chromahub.rhythm.app.shared.presentation.components.player.formatDuration
 import chromahub.rhythm.app.shared.presentation.components.player.resolvePlayerButtonDescriptor
 import chromahub.rhythm.app.shared.presentation.screens.settings.AudioRoutingDialog
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.LocalRhythmDynamicTheme
-import chromahub.rhythm.app.shared.presentation.theme.dynamic.isReactiveTakeoverActive
 import chromahub.rhythm.app.util.ArtistSeparator
 import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.util.HapticUtils
@@ -337,13 +340,17 @@ fun MaterialPlayerScreen(
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val uiState = remember { MaterialPlayerUiState() }
+    val playerThemeId by appSettings.playerThemeId.collectAsState()
+    val zeroMix = playerThemeId != "CLASSIC"
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     val artistSeparatorEnabled by appSettings.artistSeparatorEnabled.collectAsState()
     val artistSeparatorDelimiters by appSettings.artistSeparatorDelimiters.collectAsState()
-    val materialAmbientBackdropEnabled by appSettings.materialAmbientBackdropEnabled.collectAsState()
+    val ambientBackdropWanted by appSettings.materialAmbientBackdropEnabled.collectAsState()
+    val materialAmbientBackdropEnabled = ambientBackdropWanted && !zeroMix
     val playerAmbientBackdropIntensity by appSettings.playerAmbientBackdropIntensity.collectAsState()
-    val playerArtworkColorIgnoreTheme by appSettings.playerArtworkColorIgnoreTheme.collectAsState()
+    val artworkColorsWanted by appSettings.playerArtworkColorIgnoreTheme.collectAsState()
+    val playerArtworkColorIgnoreTheme = artworkColorsWanted && !zeroMix
     val themeIntensity by appSettings.themeIntensity.collectAsState()
     val forcePlayerCompactMode by appSettings.forcePlayerCompactMode.collectAsState()
     val gesturePlayerSwipeDismiss by appSettings.gesturePlayerSwipeDismiss.collectAsState()
@@ -372,28 +379,23 @@ fun MaterialPlayerScreen(
         )
     }
 
-    val isDoomTakeover = LocalRhythmDynamicTheme.current.isReactiveTakeoverActive()
 
-    val effectiveColorScheme = if (!isDoomTakeover && playerArtworkColorIgnoreTheme && artworkThemeTokens != null) {
+    val effectiveColorScheme = if (playerArtworkColorIgnoreTheme && artworkThemeTokens != null) {
         artworkThemeTokens!!.colorScheme
     } else {
         MaterialTheme.colorScheme
     }
     val targetPlayerBackgroundColor = when {
-        isDoomTakeover -> lerp(
-            effectiveColorScheme.surfaceContainerLow,
-            effectiveColorScheme.primaryContainer,
-            if (isDarkTheme) 0.18f else 0.14f
-        )
         playerArtworkColorIgnoreTheme && artworkThemeTokens != null -> effectiveColorScheme.surfaceContainerLow
+        zeroMix -> effectiveColorScheme.surfaceContainer
         else -> BottomSheetDefaults.ContainerColor
     }
     val playerBackgroundColor by animateColorAsState(
         targetValue = targetPlayerBackgroundColor,
-        animationSpec = tween(durationMillis = if (isDoomTakeover) 160 else 360, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
         label = "materialPlayerBackgroundColor"
     )
-    val ambientArtworkColor = if (!isDoomTakeover && playerArtworkColorIgnoreTheme) {
+    val ambientArtworkColor = if (playerArtworkColorIgnoreTheme) {
         artworkThemeTokens?.averageColor
     } else {
         effectiveColorScheme.primary
@@ -435,7 +437,7 @@ fun MaterialPlayerScreen(
     }
 
     val lyricsActive = showLyrics && uiState.showLyricsView
-    val allowAutoHideLyricsControls = materialAutoHideLyricsControls && !isTablet && !isTwoPaneLandscape
+    val allowAutoHideLyricsControls = !zeroMix && materialAutoHideLyricsControls && !isTablet && !isTwoPaneLandscape
     val showSecondaryLyricsChrome = !lyricsActive || !allowAutoHideLyricsControls || uiState.lyricsFocusControlsVisible
 
     val isSheetPastHalf by remember(expansionFractionProvider, swipeToDismissEnabled) {
@@ -781,13 +783,13 @@ fun MaterialPlayerScreen(
 
     Box(modifier = rootBoxModifier) {
         MaterialTheme(colorScheme = effectiveColorScheme) {
-            if (materialAmbientBackdropEnabled || isDoomTakeover) {
+            if (materialAmbientBackdropEnabled) {
                 chromahub.rhythm.app.shared.presentation.components.player.AmbientBackdrop(
-                    artworkUri = if (isDoomTakeover) null else song?.artworkUri,
+                    artworkUri = song?.artworkUri,
                     accentColor = ambientArtworkColor,
-                    intensity = if (isDoomTakeover) 0.85f else playerAmbientBackdropIntensity,
+                    intensity = playerAmbientBackdropIntensity,
                     baseColor = playerBackgroundColor,
-                    blurAlpha = if (isDoomTakeover) 1f else backdropBlurAlphaAnim.value,
+                    blurAlpha = backdropBlurAlphaAnim.value,
                     animateMotion = runDynamicAmbientBlur,
                     modifier = Modifier.fillMaxSize()
                 )
@@ -795,7 +797,123 @@ fun MaterialPlayerScreen(
                 Box(Modifier.fillMaxSize().background(playerBackgroundColor))
             }
 
-            Column(
+            val queueSwipeThresholdPx = with(LocalDensity.current) { 56.dp.toPx() }
+            val queueSwipeModifier = if (gesturePlayerSwipeUpQueue && song != null) {
+                Modifier.pointerInput(song.id, gesturePlayerSwipeUpQueue) {
+                    val touchSlop = viewConfiguration.touchSlop
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var totalDx = 0f
+                        var totalDy = 0f
+                        var lockedUpward = false
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Main)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed || change.isConsumed) break
+                            val delta = change.positionChange()
+                            totalDx += delta.x
+                            totalDy += delta.y
+                            if (!lockedUpward) {
+                                if (kotlin.math.abs(totalDx) > touchSlop && kotlin.math.abs(totalDx) > kotlin.math.abs(totalDy)) break
+                                if (totalDy > touchSlop) break
+                                if (totalDy < -touchSlop && kotlin.math.abs(totalDy) > kotlin.math.abs(totalDx)) {
+                                    lockedUpward = true
+                                }
+                            }
+                            if (lockedUpward) {
+                                change.consume()
+                            }
+                        }
+                        if (lockedUpward && -totalDy >= queueSwipeThresholdPx) {
+                            HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
+                            uiState.showQueueSheet = true
+                        }
+                    }
+                }
+            } else {
+                Modifier
+            }
+
+            if (zeroMix) {
+                val currentPositionMs by musicViewModel.currentPositionMs.collectAsState()
+                val resolvedDurationMs by musicViewModel.duration.collectAsState()
+                val sleepTimerActive by musicViewModel.sleepTimerActive.collectAsState()
+                val playbackSpeed by musicViewModel.playbackSpeed.collectAsState()
+                val playbackPitch by musicViewModel.playbackPitch.collectAsState()
+                val abLoop by musicViewModel.abLoop.collectAsState()
+                val useSystemVolume by appSettings.useSystemVolume.collectAsState()
+                val (mediaVolume, setMediaVolume) = rememberMediaVolume()
+                fun tap(type: HapticType, action: () -> Unit): () -> Unit = {
+                    HapticUtils.performHapticFeedback(context, haptic, type)
+                    action()
+                }
+                ZeroMixPlayerContent(
+                    state = ZeroMixPlayerState(
+                        song = song,
+                        isPlaying = isPlaying,
+                        isLoading = showLoaderInPlayPauseButton,
+                        progress = progress,
+                        positionMs = currentPositionMs,
+                        durationMs = song?.duration?.takeIf { it > 0 } ?: resolvedDurationMs.coerceAtLeast(0L),
+                        volume = if (useSystemVolume) mediaVolume else volume,
+                        shuffle = isShuffleEnabled,
+                        repeatMode = repeatMode,
+                        isFavorite = isFavorite,
+                        lyricsVisible = lyricsActive,
+                        sleepTimerActive = sleepTimerActive,
+                        speedChanged = playbackSpeed != 1f || playbackPitch != 1f || abLoop?.isComplete == true
+                    ),
+                    actions = ZeroMixPlayerActions(
+                        playPause = tap(HapticType.HEAVY, onPlayPause),
+                        next = tap(HapticType.MEDIUM, actions.triggerNextTrack),
+                        previous = tap(HapticType.MEDIUM, actions.triggerPreviousTrack),
+                        seek = onSeek,
+                        setVolume = if (useSystemVolume) setMediaVolume else onVolumeChange,
+                        toggleShuffle = tap(HapticType.LIGHT, onToggleShuffle),
+                        toggleRepeat = tap(HapticType.LIGHT, onToggleRepeat),
+                        toggleFavorite = tap(HapticType.LIGHT, onToggleFavorite),
+                        toggleLyrics = tap(HapticType.LIGHT) {
+                            if (showLyrics) uiState.showLyricsView = !uiState.showLyricsView else navController.navigate(Screen.TunerLyrics.route)
+                        },
+                        openSleepTimer = tap(HapticType.LIGHT) { uiState.showSleepTimerBottomSheet = true },
+                        openSpeedChanger = tap(HapticType.LIGHT) { uiState.showPlaybackSpeedDialog = true },
+                        openQueue = tap(HapticType.LIGHT) { uiState.showQueueSheet = true },
+                        openMore = tap(HapticType.LIGHT) { uiState.showCompactChipsSheet = true },
+                        openAlbum = actions.openCurrentSongAlbum,
+                        openArtist = { song?.let(actions.openArtistForSong) }
+                    ),
+                    modifier = queueSwipeModifier
+                ) {
+                    MaterialPlayerArtworkOrLyricsStage(
+                        song = song,
+                        isPlaying = isPlaying,
+                        progress = progress,
+                        onPlayPause = onPlayPause,
+                        lyricsActive = lyricsActive,
+                        showLyrics = showLyrics,
+                        onlineOnlyLyrics = onlineOnlyLyrics,
+                        lyrics = lyrics,
+                        isLoadingLyrics = isLoadingLyrics,
+                        onRetryLyrics = onRetryLyrics,
+                        onLyricsSeek = onLyricsSeek,
+                        onOpenFullScreenLyrics = onOpenFullScreenLyrics,
+                        allowAutoHideLyricsControls = false,
+                        canvasArtwork = canvasArtwork,
+                        canvasLoading = canvasLoading,
+                        playerArtworkShape = PlayerArtShape,
+                        queueDirection = queueDirection,
+                        animatedSwipeOffsetProvider = { animatedSwipeOffsetState.value },
+                        localEntranceProvider = localEntranceProvider,
+                        metrics = metrics,
+                        appSettings = appSettings,
+                        musicViewModel = musicViewModel,
+                        navController = navController,
+                        actions = actions,
+                        uiState = uiState,
+                        fillSpace = true
+                    )
+                }
+            } else Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
@@ -860,43 +978,6 @@ fun MaterialPlayerScreen(
 
                 if (!metrics.isTwoPaneLandscape) {
                     topControlsBar(Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
-                }
-
-                val queueSwipeThresholdPx = with(LocalDensity.current) { 56.dp.toPx() }
-                val queueSwipeModifier = if (gesturePlayerSwipeUpQueue && song != null) {
-                    Modifier.pointerInput(song.id, gesturePlayerSwipeUpQueue) {
-                        val touchSlop = viewConfiguration.touchSlop
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false)
-                            var totalDx = 0f
-                            var totalDy = 0f
-                            var lockedUpward = false
-                            while (true) {
-                                val event = awaitPointerEvent(PointerEventPass.Main)
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed || change.isConsumed) break
-                                val delta = change.positionChange()
-                                totalDx += delta.x
-                                totalDy += delta.y
-                                if (!lockedUpward) {
-                                    if (kotlin.math.abs(totalDx) > touchSlop && kotlin.math.abs(totalDx) > kotlin.math.abs(totalDy)) break
-                                    if (totalDy > touchSlop) break
-                                    if (totalDy < -touchSlop && kotlin.math.abs(totalDy) > kotlin.math.abs(totalDx)) {
-                                        lockedUpward = true
-                                    }
-                                }
-                                if (lockedUpward) {
-                                    change.consume()
-                                }
-                            }
-                            if (lockedUpward && -totalDy >= queueSwipeThresholdPx) {
-                                HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
-                                uiState.showQueueSheet = true
-                            }
-                        }
-                    }
-                } else {
-                    Modifier
                 }
 
                 Box(
@@ -2516,7 +2597,9 @@ private fun MaterialPlayerArtworkOrLyricsStage(
     musicViewModel: chromahub.rhythm.app.viewmodel.MusicViewModel,
     navController: NavController,
     actions: MaterialPlayerActions,
-    uiState: MaterialPlayerUiState
+    uiState: MaterialPlayerUiState,
+    /** Lets the artwork use all of the space instead of leaving margins around it. */
+    fillSpace: Boolean = false
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -2648,7 +2731,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(
+                    .then(if (fillSpace) Modifier else Modifier.padding(
                         horizontal = when {
                             metrics.isExtraSmallWidth -> 4.dp
                             metrics.isCompactWidth -> 6.dp
@@ -2662,7 +2745,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                             metrics.isCompactHeight -> 2.dp
                             else -> 4.dp
                         }
-                    ),
+                    )),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (metrics.isCompactHeight) Arrangement.Center else Arrangement.SpaceEvenly
             ) {
@@ -2681,7 +2764,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                 Box(
                     modifier = Modifier
                         .weight(1f, fill = false)
-                        .fillMaxHeight(if (metrics.isTwoPaneLandscape) 0.94f else if (metrics.isTablet) 0.80f else metrics.albumArtFraction)
+                        .fillMaxHeight(if (fillSpace) 1f else if (metrics.isTwoPaneLandscape) 0.94f else if (metrics.isTablet) 0.80f else metrics.albumArtFraction)
                         .aspectRatio(1f)
                         .graphicsLayer {
                             val currentSwipeProgress = (animatedSwipeOffsetProvider() / metrics.screenHeightPx).coerceIn(0f, 1f)
@@ -2894,7 +2977,7 @@ private fun MaterialPlayerArtworkOrLyricsStage(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(if (metrics.isTablet) 14.dp else 12.dp))
+                if (!fillSpace) Spacer(modifier = Modifier.height(if (metrics.isTablet) 14.dp else 12.dp))
             }
         }
     }
