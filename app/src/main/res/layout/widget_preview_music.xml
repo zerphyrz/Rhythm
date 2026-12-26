@@ -66,8 +66,7 @@
                 android:layout_height="22dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_widget_play"
-                android:tint="#FF000000" />
+                android:src="@drawable/ic_widget_play_black" />
         </FrameLayout>
 
         <ImageView
