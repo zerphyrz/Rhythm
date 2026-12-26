@@ -2,7 +2,7 @@
 
 ## Overview
 
-Rhythm uses Android build variants (product flavors) to create different builds for different distribution channels while maintaining a single codebase.
+ZeroMix uses Android build variants (product flavors) to create different builds for different distribution channels while maintaining a single codebase.
 
 ## Quick Reference
 
@@ -168,13 +168,13 @@ Each variant has a `config.xml` with boolean resources:
 ### APK Naming Convention
 
 ```
-Rhythm-{versionName}-{flavorVariant}-{abi}.apk
+ZeroMix-{versionName}-{flavorVariant}-{abi}.apk
 ```
 
 **Examples:**
 ```
-Rhythm-5.4.456.1196 Beta-fdroidRelease-arm64-v8a.apk
-Rhythm-5.4.456.1196 Beta-githubRelease-armeabi-v7a.apk
+ZeroMix-5.4.456.1196 Beta-fdroidRelease-arm64-v8a.apk
+ZeroMix-5.4.456.1196 Beta-githubRelease-armeabi-v7a.apk
 ```
 
 ### Output Locations
@@ -215,7 +215,7 @@ app/build/outputs/bundle/githubRelease/app-github-release.aab
 ./gradlew installFdroidDebug
 
 # Install GitHub release
-adb install app/build/outputs/apk/github/release/Rhythm-*.apk
+adb install app/build/outputs/apk/github/release/ZeroMix-*.apk
 ```
 
 ### Verify BuildConfig Values

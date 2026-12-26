@@ -95,7 +95,6 @@ import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.infrastructure.service.player.AbLoop
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.presentation.components.common.rememberSyncedSliderState
-import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import kotlinx.coroutines.delay
 import java.util.Locale
@@ -323,7 +322,7 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onClose) {
-            Icon(MaterialSymbolIcon("keyboard_arrow_down"), stringResource(R.string.zm_back), Modifier.size(28.dp), tint = colors.onSurface)
+            SymbolIcon(MaterialSymbolIcon("keyboard_arrow_down"), stringResource(R.string.zm_back), Modifier.size(28.dp), tint = colors.onSurface)
         }
         Text(
             text = title,
@@ -336,18 +335,18 @@ private fun TopBar(
         )
         if (onOpenEqualizer != null) {
             IconButton(onClick = onOpenEqualizer) {
-                Icon(MaterialSymbolIcon("tune"), stringResource(R.string.zm_equalizer), tint = colors.onSurface)
+                SymbolIcon(MaterialSymbolIcon("tune"), stringResource(R.string.zm_equalizer), tint = colors.onSurface)
             }
         }
         Box {
             IconButton(onClick = { menuOpen = true }) {
-                Icon(MaterialSymbolIcon("more_vert"), stringResource(R.string.zm_more_options), tint = colors.onSurface)
+                SymbolIcon(MaterialSymbolIcon("more_vert"), stringResource(R.string.zm_more_options), tint = colors.onSurface)
             }
             DropdownMenu(menuOpen, { menuOpen = false }, containerColor = colors.surfaceContainerHigh) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.zm_link_pitch)) },
                     trailingIcon = {
-                        Icon(MaterialSymbolIcon(if (linked) "check_box" else "check_box_outline_blank"), null, tint = colors.primary)
+                        SymbolIcon(MaterialSymbolIcon(if (linked) "check_box" else "check_box_outline_blank"), null, tint = colors.primary)
                     },
                     onClick = {
                         menuOpen = false
@@ -399,7 +398,7 @@ private fun ValueControl(
                 fontWeight = FontWeight.Medium
             )
             IconButton(onClick = onReset, modifier = Modifier.align(Alignment.CenterEnd)) {
-                Icon(MaterialSymbolIcon("refresh"), stringResource(R.string.zm_reset, title), tint = colors.onSurface)
+                SymbolIcon(MaterialSymbolIcon("refresh"), stringResource(R.string.zm_reset, title), tint = colors.onSurface)
             }
         }
         CenteredSlider(position, onPositionChange, title, Modifier.padding(horizontal = 24.dp))
@@ -478,7 +477,7 @@ private fun LoopControl(loop: AbLoop?, onStart: () -> Unit, onEnd: () -> Unit, o
             LoopButton("B", stringResource(R.string.zm_loop_end), loop?.endMs, onEnd)
         }
         IconButton(onClick = onClear, enabled = loop != null, modifier = Modifier.align(Alignment.CenterEnd)) {
-            Icon(
+            SymbolIcon(
                 MaterialSymbolIcon("close"),
                 stringResource(R.string.zm_loop_clear),
                 tint = colors.onSurface.copy(alpha = if (loop != null) 1f else 0.4f)
@@ -645,7 +644,7 @@ private fun WaveformView(
             onClick = { dpPerSecond = zoomSteps.firstOrNull { it > dpPerSecond * 1.05f } ?: zoomSteps.first() },
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 12.dp)
         ) {
-            Icon(
+            SymbolIcon(
                 MaterialSymbolIcon(if (dpPerSecond >= zoomSteps.last() * 0.95f) "zoom_out" else "zoom_in"),
                 stringResource(R.string.zm_zoom),
                 tint = colors.onSurface
@@ -660,7 +659,7 @@ private fun Transport(isPlaying: Boolean, position: () -> Long, duration: Long, 
     Row(Modifier.fillMaxWidth().height(80.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
         PositionText(position, Modifier.weight(1f))
         IconButton(onClick = viewModel::skipToPrevious) {
-            Icon(MaterialSymbolIcon("skip_previous").filled(), stringResource(R.string.zm_previous), Modifier.size(32.dp), tint = colors.onSurface)
+            SymbolIcon(MaterialSymbolIcon("skip_previous").filled(), stringResource(R.string.zm_previous), Modifier.size(32.dp), tint = colors.onSurface)
         }
         Box(
             Modifier
@@ -671,7 +670,7 @@ private fun Transport(isPlaying: Boolean, position: () -> Long, duration: Long, 
                 .clickable(role = Role.Button, onClick = viewModel::togglePlayPause),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
+            SymbolIcon(
                 MaterialSymbolIcon(if (isPlaying) "pause" else "play_arrow").filled(),
                 stringResource(R.string.zm_play_pause),
                 Modifier.size(34.dp),
@@ -679,7 +678,7 @@ private fun Transport(isPlaying: Boolean, position: () -> Long, duration: Long, 
             )
         }
         IconButton(onClick = viewModel::skipToNext) {
-            Icon(MaterialSymbolIcon("skip_next").filled(), stringResource(R.string.zm_next), Modifier.size(32.dp), tint = colors.onSurface)
+            SymbolIcon(MaterialSymbolIcon("skip_next").filled(), stringResource(R.string.zm_next), Modifier.size(32.dp), tint = colors.onSurface)
         }
         Text(
             text = formatTrackTime(duration),

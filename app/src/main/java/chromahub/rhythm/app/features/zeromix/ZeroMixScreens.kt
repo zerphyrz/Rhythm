@@ -141,7 +141,7 @@ private fun SongCountHeader(songs: List<Song>, viewModel: MusicViewModel) {
             fontWeight = FontWeight.Medium
         )
         IconButton(onClick = { viewModel.playShuffled(songs) }) {
-            Icon(MaterialSymbolIcon("shuffle"), stringResource(R.string.zm_shuffle_all), Modifier.size(22.dp), tint = tint)
+            SymbolIcon(MaterialSymbolIcon("shuffle"), stringResource(R.string.zm_shuffle_all), Modifier.size(22.dp), tint = tint)
         }
     }
 }
@@ -212,6 +212,9 @@ fun ZeroMixFoldersScreen(
                     onClick = { viewModel.playQueue(songs, enableShuffle = false, startIndex = index) },
                     onMenuClick = { songMenu = song }
                 )
+            }
+            if (folder != null && folders.isEmpty() && songs.isEmpty()) {
+                item(key = "empty") { NoSongs(viewModel) }
             }
         }
     }

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -84,6 +85,7 @@ import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.data.model.findAlbumForSong
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
+import chromahub.rhythm.app.util.windowScreenWidthDp
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
 import chromahub.rhythm.app.util.M3ImageUtils
 
@@ -199,7 +201,7 @@ private fun HomeTab(
         }
         item(key = "actions") {
             Row(
-                Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp),
+                Modifier.fillMaxWidth().padding(top = 24.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 QuickAction(R.string.zm_history, "history", Color(0xFF448AFF)) {
@@ -250,7 +252,7 @@ private fun HomeTab(
                             artwork = album.artworkUri,
                             onClick = { navigator.openAlbum(album) },
                             menu = albumMenu(album, viewModel, navigator),
-                            modifier = Modifier.width(HOME_TILE),
+                            modifier = Modifier.width(homeTile()),
                             onPlay = { viewModel.playAlbum(album) }
                         )
                     }
@@ -273,7 +275,7 @@ private fun HomeTab(
                             name = artist.name,
                             artwork = artist.artworkUri ?: artist.songs.firstOrNull()?.artworkUri,
                             onClick = { navigator.openArtist(artist) },
-                            modifier = Modifier.width(HOME_TILE)
+                            modifier = Modifier.width(homeTile())
                         )
                     }
                 }
@@ -282,7 +284,9 @@ private fun HomeTab(
     }
 }
 
-private val HOME_TILE = 156.dp
+/** Two and a bit tiles fit on a phone; tablets show the larger size. */
+@Composable
+private fun homeTile() = if (windowScreenWidthDp() >= 840) 178.dp else 156.dp
 
 /** The artist whose name fills most of the song's artist field, so "A & B" finds "A & B" before "A". */
 internal fun List<Artist>.findArtistForSong(song: Song): Artist? =
@@ -299,11 +303,11 @@ private fun QuickAction(labelRes: Int, icon: String, color: Color, onClick: () -
             Modifier.size(56.dp).clip(CircleShape).background(color.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(imageVector = MaterialSymbolIcon(icon), contentDescription = null, tint = color)
+            SymbolIcon(imageVector = MaterialSymbolIcon(icon), contentDescription = null, tint = color)
         }
         Text(
             text = stringResource(labelRes),
-            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+            modifier = Modifier.padding(top = 8.dp),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             fontSize = 13.sp,
             maxLines = 1,
@@ -317,7 +321,7 @@ private fun SectionTitle(titleRes: Int, onSeeAll: () -> Unit) {
     val margin = contentMargin()
     val title = stringResource(titleRes)
     Row(
-        Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp, top = 24.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().padding(start = margin, end = margin - 12.dp, top = 20.dp, bottom = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -328,7 +332,7 @@ private fun SectionTitle(titleRes: Int, onSeeAll: () -> Unit) {
             fontWeight = FontWeight.Medium
         )
         IconButton(onClick = onSeeAll) {
-            Icon(
+            SymbolIcon(
                 imageVector = MaterialSymbolIcon("arrow_forward"),
                 contentDescription = stringResource(R.string.zm_see_all, title),
                 tint = MaterialTheme.colorScheme.primary
@@ -364,7 +368,7 @@ private fun SongCard(song: Song, onPlay: () -> Unit) {
                 Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
+                SymbolIcon(
                     imageVector = MaterialSymbolIcon("play_arrow").filled(),
                     contentDescription = stringResource(R.string.zm_play, song.title),
                     modifier = Modifier.size(22.dp),
@@ -380,7 +384,7 @@ private fun SongCard(song: Song, onPlay: () -> Unit) {
 }
 
 @Composable
-private fun NoSongs(viewModel: MusicViewModel) {
+internal fun NoSongs(viewModel: MusicViewModel) {
     val scanning by viewModel.isMediaScanning.collectAsState()
     Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         EmptyState(stringResource(R.string.zm_no_songs_title), stringResource(R.string.zm_no_songs_text)) {
@@ -450,7 +454,7 @@ private fun SongsTab(
                 )
                 Box(Modifier.weight(1f))
                 IconButton(onClick = { viewModel.playShuffled(songs) }) {
-                    Icon(
+                    SymbolIcon(
                         imageVector = MaterialSymbolIcon("shuffle"),
                         contentDescription = stringResource(R.string.zm_shuffle_all),
                         modifier = Modifier.size(22.dp),
@@ -506,8 +510,10 @@ private fun CollectionHeader(
 ) {
     val (sort, ascending) = parseSort(stored)
     val tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // The offsets line the text and the last icon up with the margins; the touch areas reach past them.
+    Row(modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         SortButton(
+            modifier = Modifier.offset(x = (-8).dp),
             choices = sorts.map { SortChoice(it, stringResource(it.labelRes)) },
             selected = sort,
             ascending = ascending,
@@ -515,12 +521,12 @@ private fun CollectionHeader(
         )
         Box(Modifier.weight(1f))
         if (onShuffle != null) {
-            IconButton(onClick = onShuffle) {
-                Icon(MaterialSymbolIcon("shuffle"), stringResource(R.string.zm_shuffle_all), Modifier.size(22.dp), tint = tint)
+            IconButton(onClick = onShuffle, modifier = Modifier.offset(x = 12.dp)) {
+                SymbolIcon(MaterialSymbolIcon("shuffle"), stringResource(R.string.zm_shuffle_all), Modifier.size(22.dp), tint = tint)
             }
         }
-        IconButton(onClick = onToggleList) {
-            Icon(
+        IconButton(onClick = onToggleList, modifier = Modifier.offset(x = 12.dp)) {
+            SymbolIcon(
                 MaterialSymbolIcon(if (isList) "grid_view" else "format_list_bulleted"),
                 stringResource(if (isList) R.string.zm_view_grid else R.string.zm_view_list),
                 Modifier.size(22.dp),
@@ -662,7 +668,7 @@ private fun <T> CollectionLayout(
             if (items.isEmpty()) {
                 item(key = "empty") { empty() }
             } else {
-                item(key = "header") { header(Modifier.padding(start = (margin - 8).dp, end = (margin - 12).dp)) }
+                item(key = "header") { header(Modifier.padding(horizontal = margin.dp)) }
                 items(items, key = key, contentType = { "row" }) { row(it) }
             }
         }
@@ -675,13 +681,15 @@ private fun <T> CollectionLayout(
             horizontalArrangement = Arrangement.spacedBy(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item(key = "search", span = fullWidth) { search(Modifier.padding(horizontal = (margin - GRID_MARGIN).dp)) }
+            item(key = "search", span = fullWidth) {
+                Column {
+                    search(Modifier.padding(horizontal = (margin - GRID_MARGIN).dp))
+                    if (items.isNotEmpty()) header(Modifier.padding(horizontal = (margin - GRID_MARGIN).dp))
+                }
+            }
             if (items.isEmpty()) {
                 item(key = "empty", span = fullWidth) { empty() }
             } else {
-                item(key = "header", span = fullWidth) {
-                    header(Modifier.padding(start = (margin - GRID_MARGIN).dp, end = (margin - GRID_MARGIN).dp))
-                }
                 items(items, key = key, contentType = { "tile" }) { tile(it) }
             }
         }
@@ -751,7 +759,7 @@ private fun PlaylistsTab(library: ZeroMixLibrary, viewModel: MusicViewModel, nav
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
             ) {
-                Icon(MaterialSymbolIcon("add"), stringResource(R.string.zm_add_playlist))
+                SymbolIcon(MaterialSymbolIcon("add"), stringResource(R.string.zm_add_playlist))
             }
             ActionMenu(
                 addMenu,

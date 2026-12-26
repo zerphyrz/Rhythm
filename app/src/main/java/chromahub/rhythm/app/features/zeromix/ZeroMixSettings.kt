@@ -40,6 +40,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -73,6 +74,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
@@ -245,10 +247,19 @@ fun ZeroMixThemeScreen(appSettings: AppSettings, onBack: () -> Unit, onMoreOptio
         containerColor = colors.background,
         topBar = {
             LargeTopAppBar(
-                title = { Text(stringResource(R.string.zm_themes_colors), fontWeight = FontWeight.Medium) },
+                title = {
+                    // The same title is drawn twice: large below the bar, and small inside it once scrolled.
+                    val large = LocalTextStyle.current.fontSize > 24.sp
+                    Text(
+                        text = stringResource(R.string.zm_themes_colors),
+                        modifier = if (large) Modifier.padding(start = margin - 16.dp) else Modifier,
+                        fontSize = if (large) 34.sp else TextUnit.Unspecified,
+                        fontWeight = FontWeight.Medium
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(MaterialSymbolIcon("arrow_back"), stringResource(R.string.zm_back), tint = colors.onSurface.copy(alpha = 0.8f))
+                        SymbolIcon(MaterialSymbolIcon("arrow_back"), stringResource(R.string.zm_back), tint = colors.onSurface.copy(alpha = 0.8f))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -329,7 +340,7 @@ fun ZeroMixThemeScreen(appSettings: AppSettings, onBack: () -> Unit, onMoreOptio
             }
             item {
                 SettingRow(R.string.zm_more_appearance, R.string.zm_more_appearance_desc, onMoreOptions) {
-                    Icon(MaterialSymbolIcon("arrow_forward"), null, tint = colors.onSurfaceVariant)
+                    SymbolIcon(MaterialSymbolIcon("arrow_forward"), null, tint = colors.onSurfaceVariant)
                 }
             }
         }
@@ -533,7 +544,7 @@ private fun ColorPickerDialog(title: String, initial: Int, onDismiss: () -> Unit
                             contentAlignment = Alignment.Center
                         ) {
                             if (option == color) {
-                                Icon(
+                                SymbolIcon(
                                     MaterialSymbolIcon("check"),
                                     null,
                                     tint = if (Color(option).luminance() > 0.45f) Color.Black else Color.White

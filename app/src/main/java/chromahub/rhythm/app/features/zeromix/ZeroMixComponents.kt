@@ -44,6 +44,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -75,7 +76,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.model.Song
-import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.util.M3ImageUtils
 import chromahub.rhythm.app.util.windowScreenWidthDp
@@ -131,7 +131,7 @@ fun ZeroMixBottomBar(selected: ZeroMixTab, onSelect: (ZeroMixTab) -> Unit, modif
                                 .background(if (isSelected) colors.primary.copy(alpha = 0.24f) else Color.Transparent),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(
+                            SymbolIcon(
                                 imageVector = if (isSelected) tab.icon.filled() else tab.icon,
                                 contentDescription = if (isSelected) null else title,
                                 modifier = Modifier.size(24.dp),
@@ -226,7 +226,7 @@ fun ZeroMixMiniPlayer(
             )
         }
         IconButton(onClick = onPlayPause) {
-            Icon(
+            SymbolIcon(
                 imageVector = MaterialSymbolIcon(if (isPlaying) "pause" else "play_arrow"),
                 contentDescription = stringResource(R.string.zm_play_pause),
                 modifier = Modifier.size(28.dp),
@@ -251,7 +251,7 @@ internal fun SearchBar(onMenuClick: () -> Unit, onSearchClick: () -> Unit, modif
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onMenuClick) {
-            Icon(
+            SymbolIcon(
                 imageVector = MaterialSymbolIcon("menu"),
                 contentDescription = stringResource(R.string.zm_open_menu),
                 tint = colors.onSurface.copy(alpha = 0.75f)
@@ -288,7 +288,7 @@ internal fun <T> SortButton(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
             )
-            Icon(
+            SymbolIcon(
                 imageVector = MaterialSymbolIcon(if (ascending) "arrow_upward" else "arrow_downward"),
                 contentDescription = stringResource(R.string.zm_sort_reverse),
                 modifier = Modifier.padding(start = 6.dp).size(18.dp),
@@ -308,7 +308,7 @@ internal fun <T> SortButton(
                     },
                     trailingIcon = if (isSelected) {
                         {
-                            Icon(
+                            SymbolIcon(
                                 imageVector = MaterialSymbolIcon(if (ascending) "arrow_upward" else "arrow_downward"),
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp),
@@ -386,7 +386,7 @@ internal fun SongRow(
             )
         }
         IconButton(onClick = onMenuClick) {
-            Icon(
+            SymbolIcon(
                 imageVector = MaterialSymbolIcon("more_vert"),
                 contentDescription = stringResource(R.string.zm_more_options),
                 tint = colors.onSurface.copy(alpha = 0.75f)
@@ -453,7 +453,7 @@ internal fun AlbumTile(
                         Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.28f)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
+                        SymbolIcon(
                             imageVector = MaterialSymbolIcon("more_vert"),
                             contentDescription = stringResource(R.string.zm_more_options),
                             modifier = Modifier.size(22.dp),
@@ -474,7 +474,7 @@ internal fun AlbumTile(
                         .clickable(role = Role.Button, onClick = onPlay),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
+                    SymbolIcon(
                         imageVector = MaterialSymbolIcon("play_arrow").filled(),
                         contentDescription = stringResource(R.string.zm_play, title),
                         modifier = Modifier.size(22.dp),
@@ -565,7 +565,7 @@ internal fun ItemRow(
         if (menu.isNotEmpty()) {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(
+                    SymbolIcon(
                         imageVector = MaterialSymbolIcon("more_vert"),
                         contentDescription = stringResource(R.string.zm_more_options),
                         tint = colors.onSurface.copy(alpha = 0.75f)
@@ -602,7 +602,7 @@ internal fun IconTile(icon: String, tint: Color = MaterialTheme.colorScheme.onSu
         Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surfaceContainer),
         contentAlignment = Alignment.Center
     ) {
-        Icon(imageVector = MaterialSymbolIcon(icon), contentDescription = null, tint = tint)
+        SymbolIcon(imageVector = MaterialSymbolIcon(icon), contentDescription = null, tint = tint)
     }
 }
 
@@ -673,7 +673,7 @@ internal fun ScreenTopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onBack) {
-            Icon(
+            SymbolIcon(
                 imageVector = MaterialSymbolIcon("arrow_back"),
                 contentDescription = stringResource(R.string.zm_back),
                 tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
@@ -691,4 +691,15 @@ internal fun ScreenTopBar(
         actions()
         Spacer(Modifier.size(4.dp))
     }
+}
+
+/** An icon that is 24dp unless [modifier] sets a size. The shared icon fills whatever space it is given. */
+@Composable
+internal fun SymbolIcon(
+    imageVector: MaterialSymbolIcon,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current
+) {
+    chromahub.rhythm.app.shared.presentation.components.icons.Icon(imageVector, contentDescription, modifier.size(24.dp), tint)
 }

@@ -56,7 +56,6 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.QueueBottomSheet
-import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.util.M3ImageUtils
 import chromahub.rhythm.app.util.windowScreenWidthDp
@@ -245,7 +244,7 @@ private fun DrawerItem(titleRes: Int, icon: String, selected: Boolean = false, o
             .padding(start = 42.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(symbol, contentDescription = null, tint = color)
+        SymbolIcon(symbol, contentDescription = null, tint = color)
         Text(
             text = stringResource(titleRes),
             modifier = Modifier.padding(start = 16.dp),

@@ -2094,8 +2094,15 @@ private fun MaterialPlayerActionBar(
         MaterialPlayerControlsPolicy.resolveBarActionIds(
             order = materialTopActionOrder,
             hidden = materialHiddenTopActions
-        )
+        ).let { actions ->
+            // The speed changer always has its own button.
+            if ("SPEED" in actions) actions else actions.take(1) + "SPEED" + actions.drop(1)
+        }
     }
+    val playbackSpeed by musicViewModel.playbackSpeed.collectAsState()
+    val playbackPitch by musicViewModel.playbackPitch.collectAsState()
+    val abLoop by musicViewModel.abLoop.collectAsState()
+    val speedChangerActive = playbackSpeed != 1f || playbackPitch != 1f || abLoop?.isComplete == true
 
     val deviceIcon = when {
         location?.id?.startsWith("bt_") == true -> RhythmIcons.BluetoothFilled
@@ -2127,6 +2134,24 @@ private fun MaterialPlayerActionBar(
             val isFirst = index == 0
             val isLast = index == orderedTopActions.lastIndex
             when (actionId) {
+                "SPEED" -> RhythmDetailActionButton(
+                    onClick = {
+                        HapticUtils.performHapticFeedback(context, haptic, HapticType.MEDIUM)
+                        uiState.showPlaybackSpeedDialog = true
+                    },
+                    onLongClick = openControlsOrderEditor,
+                    weight = 0.55f,
+                    height = 46.dp,
+                    isFirst = isFirst,
+                    isLast = isLast,
+                    type = RhythmButtonType.Tonal,
+                    icon = MaterialSymbolIcon("speed"),
+                    iconSize = 20.dp,
+                    text = null,
+                    contentDescription = stringResource(R.string.zm_speed_changer),
+                    containerColor = if (speedChangerActive) activeBarContainer else barContainer,
+                    contentColor = if (speedChangerActive) activeBarContent else barContentColor
+                )
                 "LYRICS", "MORE" -> {
                     val isLyricsBtn = actionId == "LYRICS"
                     RhythmDetailActionButton(
@@ -2207,7 +2232,6 @@ private fun MaterialPlayerActionBar(
                                 "SHUFFLE" -> onToggleShuffle()
                                 "REPEAT" -> onToggleRepeat()
                                 "EQUALIZER" -> navController.navigate(Screen.Equalizer.route)
-                                "SPEED" -> uiState.showPlaybackSpeedDialog = true
                                 "SLEEP_TIMER" -> uiState.showSleepTimerBottomSheet = true
                                 "ADD_TO_PLAYLIST" -> onAddToPlaylist()
                                 "ALBUM" -> actions.openCurrentSongAlbum()

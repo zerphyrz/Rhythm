@@ -948,7 +948,7 @@ class AppSettings private constructor(context: Context) {
     private val _customColorScheme = MutableStateFlow(prefs.getString(KEY_CUSTOM_COLOR_SCHEME, "Default") ?: "Default")
     val customColorScheme: StateFlow<String> = _customColorScheme.asStateFlow()
     
-    private val _customFont = MutableStateFlow(prefs.getString(KEY_CUSTOM_FONT, "Geom") ?: "Geom")
+    private val _customFont = MutableStateFlow(prefs.getString(KEY_CUSTOM_FONT, "System") ?: "System")
     val customFont: StateFlow<String> = _customFont.asStateFlow()
     
     private val _colorSource = MutableStateFlow(prefs.getString(KEY_COLOR_SOURCE, "ACCENT") ?: "ACCENT")
@@ -5782,7 +5782,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _floatingNavSearchLeft.value = prefs.getBoolean(KEY_FLOATING_NAV_SEARCH_LEFT, false)
         _useDynamicColors.value = prefs.getBoolean(KEY_USE_DYNAMIC_COLORS, false)
         _customColorScheme.value = prefs.getString(KEY_CUSTOM_COLOR_SCHEME, "Default") ?: "Default"
-        _customFont.value = prefs.getString(KEY_CUSTOM_FONT, "Geom") ?: "Geom"
+        _customFont.value = prefs.getString(KEY_CUSTOM_FONT, "System") ?: "System"
         _autoPlayOnLaunch.value = prefs.getBoolean(KEY_AUTO_PLAY_ON_LAUNCH, false)
         _infiniteShuffleEnabled.value = prefs.getBoolean(KEY_INFINITE_SHUFFLE_ENABLED, false)
         
@@ -7158,7 +7158,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     // ==================== Expressive MaterialShapes Settings ====================
     
     // Master toggle for expressive shapes feature
-    private val _expressiveShapesEnabled = MutableStateFlow(prefs.getBoolean(KEY_EXPRESSIVE_SHAPES_ENABLED, true))
+    private val _expressiveShapesEnabled = MutableStateFlow(prefs.getBoolean(KEY_EXPRESSIVE_SHAPES_ENABLED, false))
     val expressiveShapesEnabled: StateFlow<Boolean> = _expressiveShapesEnabled.asStateFlow()
     fun setExpressiveShapesEnabled(value: Boolean) {
         _expressiveShapesEnabled.value = value

@@ -89,6 +89,7 @@ import chromahub.rhythm.app.infrastructure.service.player.AbLoopController
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
@@ -793,8 +794,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         .map { list -> list.distinctBy { it.id } }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, emptyList())
 
-    private val _folderTree = MutableStateFlow<FolderNode?>(null)
-    val folderTree: StateFlow<FolderNode?> = _folderTree.asStateFlow()
+    /** The folders of the visible songs; built while a screen shows them. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val folderTree: StateFlow<FolderNode?> = filteredSongs
+        .mapLatest { songs -> repository.buildFolderTree(songs) }
+        .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), null)
     
     private fun Song.rawAlbumGroupKey(): String =
         (albumArtist?.trim()?.takeIf { it.isNotBlank() && !it.equals("<unknown>", ignoreCase = true) }
@@ -1651,9 +1655,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             _songs.value = songs
             _albums.value = albums
             _artists.value = artists
-            viewModelScope.launch(Dispatchers.IO) {
-                _folderTree.value = repository.buildFolderTree(songs)
-            }
             
             InitializationResult(true)
         } catch (e: Exception) {
@@ -2414,7 +2415,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             _songs.value = mergedSongs
             _albums.value = freshAlbums
             _artists.value = freshArtists
-            _folderTree.value = repository.buildFolderTree(mergedSongs)
             repository.updateAndPersistSongs(mergedSongs)
             appSettings.setLastScanTimestamp(System.currentTimeMillis())
 
