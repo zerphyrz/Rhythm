@@ -134,7 +134,7 @@ class DiscoveryAndReRhythmTest {
         assertTrue(json.contains("\"listen_type\":\"single\""))
         assertTrue(json.contains("\"listened_at\":1700000000"))
         assertTrue(json.contains("\"artist_name\":\"Portishead\""))
-        assertTrue(json.contains("\"media_player\":\"Rhythm\""))
+        assertTrue(json.contains("\"media_player\":\"ZeroMix\""))
 
         val sigA = MultiScrobblerManager.signGnuFm(
             mapOf("method" to "track.scrobble", "artist[0]" to "Muse"),

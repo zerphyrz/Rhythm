@@ -503,7 +503,7 @@ private fun ThinSlider(value: Float, onValueChange: (Float) -> Unit, modifier: M
 
 internal fun parseHexColor(text: String): Int? {
     val digits = text.trim().removePrefix("#")
-    if (digits.length != 6) return null
+    if (digits.length != 6 || !digits.all { it.isDigit() || it.uppercaseChar() in 'A'..'F' }) return null
     return digits.toIntOrNull(16)?.let { it or 0xFF000000.toInt() }
 }
 

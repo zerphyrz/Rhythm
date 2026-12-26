@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ZeroMix mark: a zero holding three mixer bars. -->
+<!-- ZeroMix mark: a disc with a Z drawn as three sound waves. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="400"
@@ -14,40 +13,32 @@
         android:scaleY="0.75">
 
         <path
-            android:pathData="M 200,72 C 262,72 300,112 300,174 L 300,226 C 300,288 262,328 200,328 C 138,328 100,288 100,226 L 100,174 C 100,112 138,72 200,72 Z"
-            android:fillColor="#00000000"
-            android:strokeWidth="32">
-            <aapt:attr name="android:strokeColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="100"
-                    android:startY="72"
-                    android:endX="300"
-                    android:endY="328"
-                    android:startColor="#FF5268"
-                    android:endColor="#D5002F" />
-            </aapt:attr>
-        </path>
+            android:pathData="M 60,200 A 140,140 0 1 0 340,200 A 140,140 0 1 0 60,200 Z"
+            android:fillColor="#0B0B0D" />
 
         <path
-            android:pathData="M 160,172 L 160,228"
+            android:pathData="M 72,200 A 128,128 0 1 0 328,200 A 128,128 0 1 0 72,200 Z"
+            android:fillColor="#FFFFFF" />
+
+        <path
+            android:pathData="M 136,152 C 172,134 226,134 262,150"
             android:fillColor="#00000000"
-            android:strokeColor="#FF1744"
+            android:strokeColor="#0B0B0D"
             android:strokeWidth="24"
             android:strokeLineCap="round" />
 
         <path
-            android:pathData="M 200,140 L 200,260"
+            android:pathData="M 252,176 C 222,186 178,208 148,226"
             android:fillColor="#00000000"
-            android:strokeColor="#FF1744"
-            android:strokeWidth="24"
+            android:strokeColor="#0B0B0D"
+            android:strokeWidth="22"
             android:strokeLineCap="round" />
 
         <path
-            android:pathData="M 240,184 L 240,216"
+            android:pathData="M 140,250 C 176,266 226,266 260,248"
             android:fillColor="#00000000"
-            android:strokeColor="#FF1744"
-            android:strokeWidth="24"
+            android:strokeColor="#0B0B0D"
+            android:strokeWidth="20"
             android:strokeLineCap="round" />
     </group>
 </vector>
