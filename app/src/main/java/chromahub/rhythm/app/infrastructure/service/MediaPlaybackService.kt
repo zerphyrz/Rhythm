@@ -200,7 +200,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
                     // Update notification custom layout
                     scheduleCustomLayoutUpdate(250) // Longer delay for external changes
                     // Also update widget
-                    updateWidgetFromMediaItem(player.currentMediaItem)
+                    requestWidgetUpdate()
                 }
             }
         }
@@ -1181,7 +1181,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             scheduleCustomLayoutUpdate(50)
             
             // Update widget with current song info
-            updateWidgetFromMediaItem(newPlayer.currentMediaItem)
+            requestWidgetUpdate()
 
             handleActiveTrackChanged(
                 mediaItem = newPlayer.currentMediaItem,
@@ -1240,7 +1240,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) updateWidgetFromMediaItem(player.currentMediaItem)
+                if (playbackState == Player.STATE_ENDED) requestWidgetUpdate()
                 if (playbackState == Player.STATE_READY && getPlayerAudioSessionId() != 0) {
                     val currentSessionId = getPlayerAudioSessionId()
                     val needsInit = !audioEffectsInitialized || currentAudioEffectsSessionId != currentSessionId
@@ -1263,7 +1263,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-                updateWidgetFromMediaItem(player.currentMediaItem)
+                requestWidgetUpdate()
                 if (playWhenReady) {
                     cancelIdleShutdown()
                     val now = System.currentTimeMillis()
@@ -1329,7 +1329,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
             
             override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
-                updateWidgetFromMediaItem(player.currentMediaItem)
+                requestWidgetUpdate()
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -2309,7 +2309,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             ACTION_SKIP_NEXT -> player.seekToNext()
             ACTION_SKIP_PREVIOUS -> player.seekToPrevious()
         }
-        updateWidgetFromMediaItem(player.currentMediaItem)
+        requestWidgetUpdate()
     }
 
     private suspend fun restoreSavedQueue(): Boolean {
@@ -2435,7 +2435,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 toggleCurrentSongFavorite()
                 val currentMediaItem = player.currentMediaItem
                 if (currentMediaItem != null) {
-                    updateWidgetFromMediaItem(currentMediaItem)
+                    requestWidgetUpdate()
                 } else {
                     // Update only the favorite state in the widget without clearing it!
                     val prefs = getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
@@ -2483,7 +2483,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 Log.d(TAG, "Widget toggle shuffle action")
                 if (::player.isInitialized) {
                     player.shuffleModeEnabled = !player.shuffleModeEnabled
-                    updateWidgetFromMediaItem(player.currentMediaItem)
+                    requestWidgetUpdate()
                 }
             }
             ACTION_TOGGLE_REPEAT -> {
@@ -2496,7 +2496,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                         else -> Player.REPEAT_MODE_OFF
                     }
                     player.repeatMode = nextRepeatMode
-                    updateWidgetFromMediaItem(player.currentMediaItem)
+                    requestWidgetUpdate()
                 }
             }
             ACTION_MUTE -> {
@@ -3296,7 +3296,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         // Use debounced update to prevent rapid UI changes
         scheduleCustomLayoutUpdate(50)
         if (::player.isInitialized) {
-            updateWidgetFromMediaItem(player.currentMediaItem)
+            requestWidgetUpdate()
         }
     }
 
@@ -3309,7 +3309,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         // Use debounced update to prevent rapid UI changes
         scheduleCustomLayoutUpdate(50)
         if (::player.isInitialized) {
-            updateWidgetFromMediaItem(player.currentMediaItem)
+            requestWidgetUpdate()
         }
     }
     
@@ -3373,7 +3373,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         scheduleCustomLayoutUpdate(50) // Shorter delay for song transitions
         
         // Update widget with new song info
-        updateWidgetFromMediaItem(mediaItem)
+        requestWidgetUpdate()
         updatePlaybackQuality()
 
         lastHandledControllerTransitionMediaId = transitionMediaId
@@ -3383,7 +3383,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         super.onIsPlayingChanged(isPlaying)
         Log.d(TAG, "Is playing changed: $isPlaying")
         // Update widget when play/pause state changes
-        updateWidgetFromMediaItem(player.currentMediaItem)
+        requestWidgetUpdate()
     }
 
     override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
@@ -3457,9 +3457,13 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
         // Update widget when media item changes
         syncDiscordPresence(isPlaying = player.isPlaying, mediaItem = mediaItem)
-        serviceScope.launch {
-            updateWidgetFromMediaItem(mediaItem)
-        }
+        requestWidgetUpdate()
+        WidgetUpdater.preloadCovers(
+            this,
+            listOf(player.nextMediaItemIndex, player.previousMediaItemIndex)
+                .filter { it != C.INDEX_UNSET }
+                .mapNotNull { player.getMediaItemAt(it).mediaMetadata.artworkUri?.toString() }
+        )
 
         lastHandledPlayerTransitionMediaId = transitionMediaId
     }
@@ -3768,9 +3772,17 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         }
     }
     
-    private fun updateWidgetFromMediaItem(mediaItem: MediaItem?) {
+    private var widgetUpdateJob: Job? = null
+
+    /** One skip sets off several player events; they end up as a single update. */
+    private fun requestWidgetUpdate() {
+        if (widgetUpdateJob?.isActive == true) return
+        widgetUpdateJob = serviceScope.launch { updateWidget() }
+    }
+
+    private fun updateWidget() {
         if (!appSettings.widgetAutoUpdate.value) return
-        val song = mediaItem?.let(::convertMediaItemToSong)
+        val song = player.currentMediaItem?.let(::convertMediaItemToSong)
         if (song != null) {
             WidgetUpdater.updateWidget(
                 context = this,
@@ -3804,7 +3816,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
         serviceScope.launch {
             delay(120)
-            updateWidgetFromMediaItem(player.currentMediaItem)
+            requestWidgetUpdate()
         }
     }
 

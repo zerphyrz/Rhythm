@@ -5,427 +5,241 @@
 
 package chromahub.rhythm.app.infrastructure.widget.glance
 
-import chromahub.rhythm.app.infrastructure.service.MediaPlaybackService
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Shader
+import android.os.Build
 import android.util.LruCache
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.graphics.Color
-import androidx.glance.ColorFilter
-import androidx.glance.GlanceId
-import androidx.glance.GlanceModifier
-import androidx.glance.GlanceTheme
-import androidx.glance.Image
-import androidx.glance.ImageProvider
-import androidx.glance.LocalContext
-import androidx.glance.LocalSize
-import androidx.glance.action.actionStartActivity
-import androidx.glance.action.Action
-import androidx.glance.action.clickable
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.provideContent
-import androidx.glance.background
-import androidx.glance.currentState
-import androidx.glance.layout.Alignment
-import androidx.glance.layout.Box
-import androidx.glance.layout.Column
-import androidx.glance.layout.ContentScale
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxHeight
-import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
-import androidx.glance.layout.padding
-import androidx.glance.layout.size
-import androidx.glance.layout.width
-import androidx.glance.state.GlanceStateDefinition
-import androidx.glance.state.PreferencesGlanceStateDefinition
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextAlign
-import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import coil.request.ImageRequest
-import coil.size.Size
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import chromahub.rhythm.app.activities.MainActivity
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.drawable.toBitmap
 import chromahub.rhythm.app.R
-import androidx.glance.appwidget.state.getAppWidgetState
-import androidx.core.net.toUri
+import chromahub.rhythm.app.activities.MainActivity
+import chromahub.rhythm.app.infrastructure.service.MediaPlaybackService
+import chromahub.rhythm.app.shared.data.model.AppSettings
+import kotlin.math.max
+import kotlin.math.min
 
-/** Shows the current song with its controls. */
-class RhythmMusicWidget : GlanceAppWidget() {
-    
-    companion object {
-        // Widget state keys
-        const val KEY_SONG_ID = "song_id"
-        const val KEY_SONG_TITLE = "song_title"
-        const val KEY_ARTIST_NAME = "artist_name"
-        const val KEY_ALBUM_NAME = "album_name"
-        const val KEY_IS_PLAYING = "is_playing"
-        const val KEY_ARTWORK_URI = "artwork_uri"
-        const val KEY_HAS_PREVIOUS = "has_previous"
-        const val KEY_HAS_NEXT = "has_next"
-        const val KEY_IS_FAVORITE = "is_favorite"
+/**
+ * The music widget. It uses plain [RemoteViews] with fixed layouts, so that a launcher only has to change the
+ * texts and pictures of the views it already shows, however fast the songs change.
+ */
+object RhythmMusicWidget {
+    const val KEY_SONG_ID = "song_id"
+    const val KEY_SONG_TITLE = "song_title"
+    const val KEY_ARTIST_NAME = "artist_name"
+    const val KEY_ALBUM_NAME = "album_name"
+    const val KEY_IS_PLAYING = "is_playing"
+    const val KEY_ARTWORK_URI = "artwork_uri"
+    const val KEY_HAS_PREVIOUS = "has_previous"
+    const val KEY_HAS_NEXT = "has_next"
+    const val KEY_IS_FAVORITE = "is_favorite"
 
-        // LruCache for album art bitmaps
-        private object AlbumArtCache {
-            private const val CACHE_SIZE = 4 * 1024 * 1024 // 4 MiB
-            private val cache = object : LruCache<String, Bitmap>(CACHE_SIZE) {
-                override fun sizeOf(key: String, value: Bitmap) = value.byteCount
-            }
-            fun get(key: String): Bitmap? = cache.get(key)
-            fun put(key: String, bitmap: Bitmap) { if (get(key) == null) cache.put(key, bitmap) }
-            fun keyFor(data: ByteArray): String = data.contentHashCode().toString()
-            fun clear() { cache.evictAll() }
-        }
+    private const val MAX_COVER_PX = 360
 
-        fun cacheBitmap(uri: String, bitmap: Bitmap) {
-            AlbumArtCache.put(uri, bitmap)
-        }
+    private val covers = object : LruCache<String, Bitmap>(6 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
 
-        fun getCachedBitmap(uri: String): Bitmap? {
-            return AlbumArtCache.get(uri)
-        }
+    fun cacheBitmap(uri: String, bitmap: Bitmap) {
+        covers.put(uri, bitmap)
+    }
 
-        /** Released on app onTrimMemory so background bitmap memory is freed. */
-        fun clearArtCache() {
-            AlbumArtCache.clear()
+    fun getCachedBitmap(uri: String): Bitmap? = covers.get(uri)
+
+    /** Released on app onTrimMemory so background bitmap memory is freed. */
+    fun clearArtCache() = covers.evictAll()
+
+    fun ids(context: Context): IntArray =
+        AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, RhythmWidgetReceiver::class.java))
+
+    fun draw(context: Context, data: WidgetData, ids: IntArray = ids(context)) {
+        val manager = AppWidgetManager.getInstance(context)
+        for (id in ids) {
+            val options = manager.getAppWidgetOptions(id)
+            fun size(key: String, fallback: Int) = options.getInt(key).takeIf { it > 0 }?.toFloat() ?: fallback.toFloat()
+            val portrait = layout(
+                context, data,
+                size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 254), size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 250)
+            )
+            val landscape = layout(
+                context, data,
+                size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 254), size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 250)
+            )
+            val views = views(context, data, portrait)
+            manager.updateAppWidget(id, if (landscape == portrait) views else RemoteViews(views(context, data, landscape), views))
         }
     }
-    
-    // Use preferences-based state definition for reactive updates
-    override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
-    
-    // Exact size mode for pixel-perfect responsive layouts
-    override val sizeMode = SizeMode.Exact
-    
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val appSettings = try {
-            chromahub.rhythm.app.shared.data.model.AppSettings.getInstance(context)
-        } catch (e: Exception) {
-            null
+
+    /** A layout with the width that is left for the buttons. */
+    private data class Placed(val layout: WidgetLayout, val controls: Float)
+
+    private fun layout(context: Context, data: WidgetData, width: Float, height: Float): Placed {
+        val fontScale = context.resources.configuration.fontScale
+        val layout = widgetLayout(width, height, fontScale, data.showAlbumArt, data.showArtist || data.showAlbum)
+        val controls = when (layout.kind) {
+            WidgetLayout.Kind.TALL -> width - 24
+            WidgetLayout.Kind.WIDE -> width - 24 - if (layout.cover > 0) layout.cover + 14 else 0
+            WidgetLayout.Kind.ROW -> layout.controls.toFloat()
         }
-        
-        provideContent {
-            // What is playing right now, or what was playing if the app was restarted since.
-            val live by GlanceWidgetUpdater.songState.collectAsState()
-            val currentPrefs = live ?: currentState<Preferences>()
-            val artworkUriString = currentPrefs[stringPreferencesKey(KEY_ARTWORK_URI)]
-            
-            // Resolve bitmap instantly from cache or asynchronously load it
-            var bitmap by remember(artworkUriString) {
-                mutableStateOf<Bitmap?>(artworkUriString?.let { getCachedBitmap(it) })
-            }
-            
-            if (bitmap == null && !artworkUriString.isNullOrBlank()) {
-                val glanceContext = LocalContext.current
-                LaunchedEffect(artworkUriString) {
-                    try {
-                        val loaded = withContext(Dispatchers.IO) {
-                            val imageLoader = coil.Coil.imageLoader(glanceContext)
-                            val request = ImageRequest.Builder(glanceContext)
-                                .data(artworkUriString)
-                                .size(Size(512, 512))
-                                .build()
-                            val result = imageLoader.execute(request)
-                            val loadedBmp = (result.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
-                            if (loadedBmp != null) {
-                                cacheBitmap(artworkUriString, loadedBmp)
-                            }
-                            loadedBmp
-                        }
-                        if (loaded != null) {
-                            bitmap = loaded
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.e("RhythmMusicWidget", "Error fetching bitmap in content", e)
-                    }
-                }
-            }
-            
-            val widgetData = try {
-                getWidgetData(currentPrefs, appSettings).copy(preloadedBitmap = bitmap)
-            } catch (e: Exception) {
-                android.util.Log.e("RhythmMusicWidget", "Widget data error, using fallback", e)
-                WidgetData(
-                    songTitle = "ZeroMix",
-                    artistName = "",
-                    albumName = "",
-                    isPlaying = false,
-                    artworkUri = null,
-                    hasPrevious = false,
-                    hasNext = false,
-                    isFavorite = false,
-                    preloadedBitmap = null
-                )
-            }
-            val currentSize = LocalSize.current
-            GlanceTheme {
-                WidgetUi(widgetData, currentSize)
-            }
-        }
+        return Placed(layout, controls)
     }
-    
-    /**
-     * The cover with the title, artist and buttons centered below it. Low widgets put the cover on the
-     * left, and the lowest ones show a single row.
-     */
-    @Composable
-    private fun WidgetUi(data: WidgetData, size: DpSize) {
-        val style = widgetStyle(data.widgetTheme)
-        val fontScale = LocalContext.current.resources.configuration.fontScale
-        val layout = widgetLayout(size.width.value, size.height.value, fontScale, data.showAlbumArt, data.showArtist || data.showAlbum)
-        Box(
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .cornerRadius(data.cornerRadius.dp)
-                .background(style.background)
-                .clickable(actionStartActivity<MainActivity>()),
-            contentAlignment = Alignment.Center
-        ) {
+
+    private fun views(context: Context, data: WidgetData, placed: Placed): RemoteViews {
+        val (layout, width) = placed
+        val style = style(data.widgetTheme)
+        val views = RemoteViews(
+            context.packageName,
             when (layout.kind) {
-                WidgetLayout.Kind.TALL -> Column(
-                    modifier = GlanceModifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (layout.cover > 0) {
-                        Cover(data, style, layout.cover.dp)
-                        Spacer(GlanceModifier.height(10.dp))
-                    }
-                    SongText(data, style, layout)
-                    if (layout.titleLines > 0) Spacer(GlanceModifier.height(10.dp))
-                    Controls(data, style, size.width.value - 24)
-                }
-
-                WidgetLayout.Kind.WIDE -> Row(
-                    modifier = GlanceModifier.fillMaxSize().padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (layout.cover > 0) {
-                        Cover(data, style, layout.cover.dp)
-                        Spacer(GlanceModifier.width(14.dp))
-                    }
-                    Column(
-                        modifier = GlanceModifier.defaultWeight(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        SongText(data, style, layout)
-                        Spacer(GlanceModifier.height(6.dp))
-                        Controls(data, style, size.width.value - 38 - layout.cover)
-                    }
-                }
-
-                WidgetLayout.Kind.ROW -> Row(
-                    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (layout.cover > 0) Cover(data, style, layout.cover.dp)
-                    if (layout.titleLines > 0) {
-                        Column(GlanceModifier.defaultWeight().padding(horizontal = 10.dp)) {
-                            SongText(data, style, layout, TextAlign.Start)
-                        }
-                    }
-                    Controls(data, style, layout.controls.toFloat(), gap = 0)
-                }
+                WidgetLayout.Kind.TALL -> R.layout.widget_music_tall
+                WidgetLayout.Kind.WIDE -> R.layout.widget_music_wide
+                WidgetLayout.Kind.ROW -> R.layout.widget_music_row
             }
+        )
+        fun color(id: Int, method: String, color: Paintable) = when {
+            color.resource == 0 -> views.setInt(id, method, color.value)
+            // The launcher looks the colour up itself, so it follows dark mode without an update.
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> views.setColor(id, method, color.resource)
+            else -> views.setInt(id, method, ContextCompat.getColor(context, color.resource))
         }
-    }
+        fun show(id: Int, visible: Boolean) = views.setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
 
-    @Composable
-    private fun Cover(data: WidgetData, style: WidgetStyle, size: Dp) {
-        val bitmap = data.preloadedBitmap
-        if (bitmap != null) {
-            Image(
-                provider = ImageProvider(bitmap),
-                contentDescription = LocalContext.current.getString(R.string.settings_shapes_album_art),
-                modifier = GlanceModifier.size(size).cornerRadius(4.dp),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Image(
-                provider = ImageProvider(R.drawable.ic_notification),
-                contentDescription = LocalContext.current.getString(R.string.rhythmmusicwidget_album_art_placeholder),
-                modifier = GlanceModifier.size(size),
-                contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(style.title)
-            )
+        color(android.R.id.background, "setBackgroundColor", style.background)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setViewOutlinePreferredRadius(android.R.id.background, data.cornerRadius.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
         }
-    }
 
-    @Composable
-    private fun SongText(data: WidgetData, style: WidgetStyle, layout: WidgetLayout, align: TextAlign = TextAlign.Center) {
-        if (layout.titleLines > 0) {
-            Text(
-                text = data.songTitle,
-                modifier = GlanceModifier.fillMaxWidth(),
-                style = TextStyle(style.title, fontSize = TITLE_SP.sp, fontWeight = FontWeight.Bold, textAlign = align),
-                maxLines = layout.titleLines
-            )
-        }
+        show(R.id.widget_cover, layout.cover > 0)
+        if (layout.cover > 0) views.setImageViewBitmap(R.id.widget_cover, cover(context, data, layout.cover, style))
+
         val details = listOfNotNull(
             data.artistName.takeIf { data.showArtist && it.isNotBlank() },
             data.albumName.takeIf { data.showAlbum && it.isNotBlank() }
         ).joinToString(" • ")
-        if (layout.showDetails && details.isNotEmpty()) {
-            Text(
-                text = details,
-                modifier = GlanceModifier.fillMaxWidth(),
-                style = TextStyle(style.body, fontSize = DETAILS_SP.sp, fontWeight = FontWeight.Bold, textAlign = align),
-                maxLines = 1
-            )
-        }
-    }
+        show(R.id.widget_title, layout.titleLines > 0)
+        views.setTextViewText(R.id.widget_title, data.songTitle)
+        views.setInt(R.id.widget_title, "setMaxLines", max(1, layout.titleLines))
+        color(R.id.widget_title, "setTextColor", style.title)
+        show(R.id.widget_details, layout.showDetails && details.isNotEmpty())
+        views.setTextViewText(R.id.widget_details, details)
+        color(R.id.widget_details, "setTextColor", style.details)
 
-    /** As many buttons as fit in [width], play first. */
-    @Composable
-    private fun Controls(data: WidgetData, style: WidgetStyle, width: Float, gap: Int = 20) {
-        val all = width >= BUTTON_DP * 3
+        val skip = width >= BUTTON_DP * 3
         val favorite = data.showFavoriteButton && width >= BUTTON_DP * 4
         val count = if (favorite) 4 else 3
-        val space = ((width - BUTTON_DP * count) / (count - 1)).coerceIn(0f, gap.toFloat()).dp
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (all) {
-                WidgetButton(
-                    icon = R.drawable.ic_widget_previous,
-                    label = R.string.animatedplaybackcontrols_previous,
-                    tint = style.title,
-                    onClick = playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_PREVIOUS)
-                )
-                Spacer(GlanceModifier.width(space))
-            }
-            Box(
-                GlanceModifier.size(BUTTON_DP.dp).clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_PLAY_PAUSE)),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    provider = ImageProvider(R.drawable.ic_widget_disc),
-                    contentDescription = null,
-                    modifier = GlanceModifier.size(38.dp),
-                    colorFilter = ColorFilter.tint(style.title)
-                )
-                Image(
-                    provider = ImageProvider(if (data.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play),
-                    contentDescription = LocalContext.current.getString(if (data.isPlaying) R.string.action_pause else R.string.zm_play_now),
-                    modifier = GlanceModifier.size(22.dp),
-                    colorFilter = ColorFilter.tint(style.onTitle)
-                )
-            }
-            if (all) {
-                Spacer(GlanceModifier.width(space))
-                WidgetButton(
-                    icon = R.drawable.ic_widget_next,
-                    label = R.string.onboarding_next,
-                    tint = style.title,
-                    onClick = playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_NEXT)
-                )
-            }
-            if (favorite) {
-                Spacer(GlanceModifier.width(space))
-                WidgetButton(
-                    icon = if (data.isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_border,
-                    label = R.string.player_chip_favorite,
-                    tint = style.title,
-                    onClick = playerAction(LocalContext.current, MediaPlaybackService.ACTION_TOGGLE_FAVORITE)
-                )
-            }
+        val density = context.resources.displayMetrics.density
+        val gap = (((width - BUTTON_DP * count) / (count - 1)).coerceIn(0f, 20f) * density).toInt()
+        show(R.id.widget_previous, skip)
+        show(R.id.widget_next, skip)
+        show(R.id.widget_favorite, favorite)
+        views.setViewPadding(R.id.widget_previous, 0, 0, gap, 0)
+        views.setViewPadding(R.id.widget_next, gap, 0, 0, 0)
+        views.setViewPadding(R.id.widget_favorite, gap, 0, 0, 0)
+        views.setImageViewResource(R.id.widget_play_icon, if (data.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play)
+        views.setContentDescription(R.id.widget_play_icon, context.getString(if (data.isPlaying) R.string.action_pause else R.string.zm_play_now))
+        views.setImageViewResource(R.id.widget_favorite_icon, if (data.isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_border)
+        for (icon in intArrayOf(R.id.widget_previous_icon, R.id.widget_play_disc, R.id.widget_next_icon, R.id.widget_favorite_icon)) {
+            color(icon, "setColorFilter", style.title)
         }
-    }
+        color(R.id.widget_play_icon, "setColorFilter", style.background.opaque())
 
-    @Composable
-    private fun WidgetButton(icon: Int, label: Int, tint: ColorProvider, onClick: Action) {
-        Box(GlanceModifier.size(BUTTON_DP.dp).clickable(onClick), contentAlignment = Alignment.Center) {
-            Image(
-                provider = ImageProvider(icon),
-                contentDescription = LocalContext.current.getString(label),
-                modifier = GlanceModifier.size(24.dp),
-                colorFilter = ColorFilter.tint(tint)
-            )
-        }
-    }
-
-    private class WidgetStyle(val background: ColorProvider, val title: ColorProvider, val body: ColorProvider, val onTitle: ColorProvider)
-
-    @Composable
-    private fun widgetStyle(theme: Int): WidgetStyle {
-        fun fixed(background: Long, title: Long, body: Long, onTitle: Long) = WidgetStyle(
-            ColorProvider(Color(background)), ColorProvider(Color(title)), ColorProvider(Color(body)), ColorProvider(Color(onTitle))
+        val open = PendingIntent.getActivity(
+            context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        return when (theme) {
-            0 -> WidgetStyle(
-                background = GlanceTheme.colors.widgetBackground,
-                title = GlanceTheme.colors.onSurface,
-                body = GlanceTheme.colors.onSurfaceVariant,
-                onTitle = GlanceTheme.colors.inverseOnSurface
+        fun onClick(id: Int, action: String) = views.setOnClickPendingIntent(
+            id,
+            PendingIntent.getBroadcast(
+                context, 0, playerIntent(context, action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
-            1 -> fixed(0xFF131215, 0xFFE6E1E5, 0xFFCAC4D0, 0xFF131215)
-            2 -> fixed(0xD9131215, 0xFFE6E1E5, 0xFFCAC4D0, 0xFF131215)
-            3 -> fixed(0xFF2D235C, 0xFFFFFFFF, 0xFFE8DEF8, 0xFF2D235C)
-            else -> fixed(0xFF000000, 0xFFFFFFFF, 0xFFC8C8C8, 0xFF000000)
+        )
+        views.setOnClickPendingIntent(android.R.id.background, open)
+        onClick(R.id.widget_previous, MediaPlaybackService.ACTION_SKIP_PREVIOUS)
+        onClick(R.id.widget_play, MediaPlaybackService.ACTION_PLAY_PAUSE)
+        onClick(R.id.widget_next, MediaPlaybackService.ACTION_SKIP_NEXT)
+        onClick(R.id.widget_favorite, MediaPlaybackService.ACTION_TOGGLE_FAVORITE)
+        return views
+    }
+
+    /** The cover as a rounded square whose density makes it exactly [size] dp large in the launcher. */
+    private fun cover(context: Context, data: WidgetData, size: Int, style: Style): Bitmap {
+        val pixels = min((size * context.resources.displayMetrics.density).toInt(), MAX_COVER_PX)
+        val result = createBitmap(pixels, pixels)
+        val canvas = Canvas(result)
+        val source = data.preloadedBitmap
+        if (source != null) {
+            val scale = pixels / min(source.width, source.height).toFloat()
+            val shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            shader.setLocalMatrix(Matrix().apply {
+                setScale(scale, scale)
+                postTranslate((pixels - source.width * scale) / 2, (pixels - source.height * scale) / 2)
+            })
+            val radius = 4f * pixels / size
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader }
+            canvas.drawRoundRect(0f, 0f, pixels.toFloat(), pixels.toFloat(), radius, radius, paint)
+        } else {
+            val icon = ContextCompat.getDrawable(context, R.drawable.ic_notification)?.mutate()
+            icon?.setTint(if (style.title.resource != 0) ContextCompat.getColor(context, style.title.resource) else style.title.value)
+            icon?.toBitmap(pixels / 2, pixels / 2)?.let { canvas.drawBitmap(it, pixels / 4f, pixels / 4f, null) }
+        }
+        result.density = 160 * pixels / size
+        return result
+    }
+
+    /** A fixed colour, or a colour resource. */
+    private class Paintable(val value: Int = 0, val resource: Int = 0) {
+        fun opaque() = Paintable(value or 0xFF000000.toInt(), resource)
+    }
+
+    private class Style(val background: Paintable, val title: Paintable, val details: Paintable)
+
+    private fun style(theme: Int): Style {
+        fun fixed(background: Long, title: Long, details: Long) =
+            Style(Paintable(background.toInt()), Paintable(title.toInt()), Paintable(details.toInt()))
+        return when (theme) {
+            0 -> Style(
+                Paintable(resource = R.color.widget_music_background),
+                Paintable(resource = R.color.widget_music_title),
+                Paintable(resource = R.color.widget_music_details)
+            )
+            1 -> fixed(0xFF131215, 0xFFE6E1E5, 0xFFCAC4D0)
+            2 -> fixed(0xD9131215, 0xFFE6E1E5, 0xFFCAC4D0)
+            3 -> fixed(0xFF2D235C, 0xFFFFFFFF, 0xFFE8DEF8)
+            else -> fixed(0xFF000000, 0xFFFFFFFF, 0xFFC8C8C8)
         }
     }
-    
-    private fun getWidgetData(prefs: Preferences, appSettings: chromahub.rhythm.app.shared.data.model.AppSettings?): WidgetData {
-        return try {
-            WidgetData(
-                songTitle = prefs[stringPreferencesKey(KEY_SONG_TITLE)] ?: "ZeroMix",
-                artistName = prefs[stringPreferencesKey(KEY_ARTIST_NAME)] ?: "",
-                albumName = prefs[stringPreferencesKey(KEY_ALBUM_NAME)] ?: "",
-                isPlaying = prefs[booleanPreferencesKey(KEY_IS_PLAYING)] ?: false,
-                artworkUri = prefs[stringPreferencesKey(KEY_ARTWORK_URI)]?.takeIf { it.isNotBlank() }?.let { 
-                    try { 
-                        (it).toUri() 
-                    } catch (e: Exception) { 
-                        null 
-                    } 
-                },
-                hasPrevious = prefs[booleanPreferencesKey(KEY_HAS_PREVIOUS)] ?: false,
-                hasNext = prefs[booleanPreferencesKey(KEY_HAS_NEXT)] ?: false,
-                isFavorite = prefs[booleanPreferencesKey(KEY_IS_FAVORITE)] ?: false,
-                showAlbumArt = appSettings?.widgetShowAlbumArt?.value ?: true,
-                showArtist = appSettings?.widgetShowArtist?.value ?: true,
-                showAlbum = appSettings?.widgetShowAlbum?.value ?: false,
-                showFavoriteButton = appSettings?.widgetShowFavoriteButton?.value ?: false,
-                cornerRadius = appSettings?.widgetCornerRadius?.value ?: 28,
-                widgetTheme = appSettings?.widgetTheme?.value ?: WIDGET_THEME_BLACK
-            )
-        } catch (e: Exception) {
-            android.util.Log.e("RhythmMusicWidget", "Error getting widget data", e)
-            // Return default data if anything fails
-            WidgetData(
-                songTitle = "ZeroMix",
-                artistName = "",
-                albumName = "",
-                isPlaying = false,
-                artworkUri = null,
-                hasPrevious = false,
-                hasNext = false,
-                isFavorite = false,
-                widgetTheme = WIDGET_THEME_BLACK
-            )
-        }
+
+    /** What the widget shows for the song that was saved last, without its cover. */
+    fun savedData(context: Context): WidgetData {
+        val prefs = context.getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
+        val settings = AppSettings.getInstance(context)
+        return WidgetData(
+            songTitle = prefs.getString(KEY_SONG_TITLE, null) ?: "ZeroMix",
+            artistName = prefs.getString(KEY_ARTIST_NAME, null).orEmpty(),
+            albumName = prefs.getString(KEY_ALBUM_NAME, null).orEmpty(),
+            isPlaying = prefs.getBoolean(KEY_IS_PLAYING, false),
+            artworkUri = prefs.getString(KEY_ARTWORK_URI, null)?.takeIf { it.isNotBlank() }?.let(android.net.Uri::parse),
+            hasPrevious = prefs.getBoolean(KEY_HAS_PREVIOUS, false),
+            hasNext = prefs.getBoolean(KEY_HAS_NEXT, false),
+            isFavorite = prefs.getBoolean(KEY_IS_FAVORITE, false),
+            showAlbumArt = settings.widgetShowAlbumArt.value,
+            showArtist = settings.widgetShowArtist.value,
+            showAlbum = settings.widgetShowAlbum.value,
+            showFavoriteButton = settings.widgetShowFavoriteButton.value,
+            cornerRadius = settings.widgetCornerRadius.value,
+            widgetTheme = settings.widgetTheme.value
+        )
     }
 }
 

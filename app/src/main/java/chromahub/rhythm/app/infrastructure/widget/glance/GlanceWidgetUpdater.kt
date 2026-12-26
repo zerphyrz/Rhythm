@@ -18,12 +18,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import android.appwidget.AppWidgetManager
 import androidx.core.net.toUri
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.compose
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -34,7 +34,6 @@ import coil.size.Size
 import kotlinx.coroutines.withContext
 import chromahub.rhythm.app.infrastructure.service.RhythmTileService
 import androidx.core.content.edit
-import androidx.core.content.pm.ShortcutManagerCompat
 
 /**
  * Utility object for updating the Glance-based widget
@@ -43,7 +42,9 @@ import androidx.core.content.pm.ShortcutManagerCompat
  */
 object GlanceWidgetUpdater {
     
-    private const val COVER_WAIT_MS = 400L
+    private const val COVER_WAIT_MS = 120L
+    private const val FRAME_MS = 60L
+    private const val SETTLE_MS = 300L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     
@@ -64,9 +65,6 @@ object GlanceWidgetUpdater {
         // contexts (e.g. the playback service) are never retained by Glance's
         // process-lifetime state cache.
         val appContext = context.applicationContext
-
-        // Update dynamic launcher shortcuts
-        updateAppShortcuts(appContext, isPlaying)
 
         // Update SharedPreferences shared with the Glance widgets
         val prefs = appContext.getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
@@ -135,18 +133,87 @@ object GlanceWidgetUpdater {
 
     private val playing = MutableStateFlow<NowPlaying?>(null)
 
-    /** What the music widget shows. */
-    internal val songState = MutableStateFlow<Preferences?>(null)
+    private var shortcutsPlaying: Boolean? = null
 
     init {
-        // A newer song cancels the update of the older one, so an old one can never end up on the widget.
-        scope.launch { playing.filterNotNull().collectLatest { publish(it) } }
+        // Songs that come in while one is being drawn are skipped, except for the last.
+        scope.launch {
+            playing.filterNotNull().collect {
+                drawMusicWidget(it.appContext)
+                delay(FRAME_MS)
+            }
+        }
+        // Everything that is slow waits until the user is done skipping.
+        scope.launch {
+            playing.filterNotNull().collectLatest {
+                delay(SETTLE_MS)
+                publish(it)
+                if (shortcutsPlaying != it.isPlaying) {
+                    shortcutsPlaying = it.isPlaying
+                    withContext(Dispatchers.Default) { updateAppShortcuts(it.appContext, it.isPlaying) }
+                }
+            }
+        }
     }
 
-    private suspend fun loadCover(context: Context, uri: String) = withContext(Dispatchers.IO) {
-        val request = ImageRequest.Builder(context).data(uri).size(Size(400, 400)).allowHardware(false).build()
-        val drawable = coil.Coil.imageLoader(context).execute(request).drawable
-        (drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { RhythmMusicWidget.cacheBitmap(uri, it) }
+    private suspend fun drawMusicWidget(context: Context) {
+        try {
+            if (RhythmMusicWidget.ids(context).isEmpty()) return
+            val data = RhythmMusicWidget.savedData(context)
+            val uri = data.artworkUri?.toString()
+            val loading = uri?.takeIf { data.showAlbumArt && RhythmMusicWidget.getCachedBitmap(it) == null }
+                ?.let { scope.async { loadCover(context, it) } }
+            // Give the cover a moment so that it changes together with the title, but never hold up the title.
+            val ready = loading == null || withTimeoutOrNull(COVER_WAIT_MS) { loading.await(); true } == true
+            suspend fun draw(data: WidgetData) = withContext(Dispatchers.Default) {
+                RhythmMusicWidget.draw(context, data.copy(preloadedBitmap = uri?.let(RhythmMusicWidget::getCachedBitmap)))
+            }
+            draw(data)
+            if (!ready) {
+                val drawn = playing.value
+                scope.launch {
+                    loading?.await()
+                    if (playing.value === drawn) draw(data)
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.e("GlanceWidgetUpdater", "Could not draw the music widget", e)
+        }
+    }
+
+    internal fun redrawMusicWidget(context: Context, result: android.content.BroadcastReceiver.PendingResult?) {
+        val appContext = context.applicationContext
+        scope.launch {
+            try {
+                drawMusicWidget(appContext)
+            } finally {
+                result?.finish()
+            }
+        }
+    }
+
+    /** Loads the covers of songs that may be next, so that they show at once. */
+    fun preloadCovers(context: Context, uris: List<String>) {
+        val appContext = context.applicationContext
+        scope.launch {
+            delay(SETTLE_MS)
+            if (RhythmMusicWidget.ids(appContext).isEmpty()) return@launch
+            for (uri in uris) if (RhythmMusicWidget.getCachedBitmap(uri) == null) loadCover(appContext, uri)
+        }
+    }
+
+    private suspend fun loadCover(context: Context, uri: String) {
+        try {
+            val request = ImageRequest.Builder(context).data(uri).size(Size(360, 360)).allowHardware(false).build()
+            val drawable = coil.Coil.imageLoader(context).execute(request).drawable
+            (drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { RhythmMusicWidget.cacheBitmap(uri, it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("GlanceWidgetUpdater", "No cover for the widget", e)
+        }
     }
 
     /**
@@ -176,10 +243,6 @@ object GlanceWidgetUpdater {
     private suspend fun publish(now: NowPlaying) {
             val (appContext, song, isPlaying, hasPrevious, hasNext, isFavorite, isShuffleEnabled, repeatMode) = now
             try {
-                // Wait a moment for the cover so that it changes together with the title, but never hold up the title.
-                val cover = song?.artworkUri?.toString()?.takeIf { it.isNotBlank() && RhythmMusicWidget.getCachedBitmap(it) == null }
-                val coverReady = cover == null || withTimeoutOrNull(COVER_WAIT_MS) { loadCover(appContext, cover); true } == true
-
                 val manager = GlanceAppWidgetManager(appContext)
                 
                 // Helper to update state for any music widget
@@ -207,14 +270,6 @@ object GlanceWidgetUpdater {
                     mutablePrefs[intPreferencesKey("repeat_mode")] = repeatMode
                 }
 
-                songState.value = mutablePreferencesOf().also(updatePrefsHelper).toPreferences()
-
-                // 1. RhythmMusicWidget
-                manager.getGlanceIds(RhythmMusicWidget::class.java).forEach { glanceId ->
-                    updateAppWidgetState(appContext, glanceId) { prefs -> updatePrefsHelper(prefs) }
-                }
-                
-                // 2. RhythmCookieWidget
                 try {
                     manager.getGlanceIds(RhythmCookieWidget::class.java).forEach { glanceId ->
                         updateAppWidgetState(appContext, glanceId) { prefs -> updatePrefsHelper(prefs) }
@@ -242,11 +297,9 @@ object GlanceWidgetUpdater {
                     }
                 }
                 
-                draw(appContext, RhythmMusicWidget(), RhythmCookieWidget(), RhythmLyricsWidget())
-                if (cover != null && !coverReady) {
-                    loadCover(appContext, cover)
-                    draw(appContext, RhythmMusicWidget(), RhythmCookieWidget(), RhythmLyricsWidget())
-                }
+                val cover = song?.artworkUri?.toString()?.takeIf { it.isNotBlank() && RhythmMusicWidget.getCachedBitmap(it) == null }
+                if (cover != null && lyricGlanceIds.isNotEmpty()) loadCover(appContext, cover)
+                draw(appContext, RhythmCookieWidget(), RhythmLyricsWidget())
                 RhythmStatsWidget().updateAll(appContext)
 
                 // Update Quick Settings Tile
@@ -284,7 +337,8 @@ try {
     fun forceUpdateAll(context: Context) {
         val appContext = context.applicationContext
         scope.launch {
-            draw(appContext, RhythmMusicWidget(), RhythmCookieWidget(), RhythmLyricsWidget(), RhythmStatsWidget())
+            drawMusicWidget(appContext)
+            draw(appContext, RhythmCookieWidget(), RhythmLyricsWidget(), RhythmStatsWidget())
         }
     }
 
@@ -362,9 +416,6 @@ try {
                     .build()
 
                 shortcutManager.dynamicShortcuts = listOf(playPauseShortcut, nextShortcut, prevShortcut, openPlayerShortcut)
-                // Track shortcut usage so the system can surface the shortcuts as suggestions
-                listOf("shortcut_play_pause", "shortcut_next", "shortcut_previous", "shortcut_open_player")
-                    .forEach { ShortcutManagerCompat.reportShortcutUsed(context, it) }
             }
         } catch (e: Exception) {
             android.util.Log.e("GlanceWidgetUpdater", "Error updating dynamic shortcuts", e)

@@ -5,14 +5,16 @@
 
 package chromahub.rhythm.app.infrastructure.widget.glance
 
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.os.Bundle
 
-/**
- * Glance Widget Receiver for Rhythm Music Widget
- * 
- * This receiver handles widget lifecycle events and updates
- */
-class RhythmWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = RhythmMusicWidget()
+/** Draws the music widget when it is added, resized or restored. Songs are drawn by [GlanceWidgetUpdater]. */
+class RhythmWidgetReceiver : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) =
+        GlanceWidgetUpdater.redrawMusicWidget(context, goAsync())
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle?) =
+        GlanceWidgetUpdater.redrawMusicWidget(context, goAsync())
 }

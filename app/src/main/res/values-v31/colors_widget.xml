@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music widget colours that follow the system theme -->
+<resources>
+    <color name="widget_music_background">@android:color/system_neutral1_50</color>
+    <color name="widget_music_title">@android:color/system_neutral1_900</color>
+    <color name="widget_music_details">@android:color/system_neutral2_700</color>
+</resources>

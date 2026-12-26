@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     tools:targetApi="31"
     android:description="@string/widget_description_glance"
+    android:initialLayout="@layout/widget_preview_music"
     android:minWidth="180dp"
     android:minHeight="180dp"
     android:minResizeWidth="110dp"

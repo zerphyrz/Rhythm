@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:id="@+id/widget_previous"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/widget_previous_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/animatedplaybackcontrols_previous"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_previous" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/widget_play"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/widget_play_disc"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:padding="1dp"
+            android:src="@drawable/ic_widget_disc" />
+
+        <ImageView
+            android:id="@+id/widget_play_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/zm_play_now"
+            android:padding="9dp"
+            android:src="@drawable/ic_widget_play_black" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/widget_next"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/widget_next_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/onboarding_next"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_next" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/widget_favorite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/widget_favorite_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/player_chip_favorite"
+            android:padding="8dp"
+            android:src="@drawable/ic_favorite_border" />
+    </FrameLayout>
+</LinearLayout>

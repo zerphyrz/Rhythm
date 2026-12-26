@@ -43,6 +43,8 @@ object WidgetUpdater {
 
     fun setPlaying(context: Context, isPlaying: Boolean) = GlanceWidgetUpdater.setPlaying(context, isPlaying)
 
+    fun preloadCovers(context: Context, uris: List<String>) = GlanceWidgetUpdater.preloadCovers(context, uris)
+
     fun clearWidget(context: Context) {
         GlanceWidgetUpdater.updateWidgetEmpty(context)
     }

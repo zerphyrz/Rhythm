@@ -15,9 +15,10 @@ import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.infrastructure.service.MediaPlaybackService
 
 /** A tap that sends one of the actions of [MediaPlaybackService] straight to the player. */
-internal fun playerAction(context: Context, action: String): Action = actionSendBroadcast(
+internal fun playerIntent(context: Context, action: String): Intent =
     Intent(context, WidgetButtonReceiver::class.java).setAction(action).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
-)
+
+internal fun playerAction(context: Context, action: String): Action = actionSendBroadcast(playerIntent(context, action))
 
 class WidgetButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
