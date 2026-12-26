@@ -41,6 +41,8 @@ object WidgetUpdater {
         )
     }
 
+    fun setPlaying(context: Context, isPlaying: Boolean) = GlanceWidgetUpdater.setPlaying(context, isPlaying)
+
     fun clearWidget(context: Context) {
         GlanceWidgetUpdater.updateWidgetEmpty(context)
     }

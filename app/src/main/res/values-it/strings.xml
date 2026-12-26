@@ -292,18 +292,10 @@
     <string name="settings_about_target_sdk">SDK di destinazione</string>
     <string name="settings_about_architecture">Architettura</string>
     <string name="settings_about_architecture_value">ARM64 e ARM32</string>
-    <string name="settings_about_credits">Sviluppatore</string>
-    <string name="settings_about_team_desc">Sviluppatori appassionati che creano esperienze innovative</string>
-    <string name="settings_about_team_chromahub">Squadra ChromaHub</string>
-    <string name="about_community_group_maintainers">Manutentori del pacchetto</string>
-    <string name="about_community_group_collaborators">Collaboratori e contributori</string>
-    <string name="about_community_group_design_testing">Progettazione e test</string>
     <string name="settings_about_open_source_libs">Librerie open source</string>
     <string name="settings_about_view_dependencies">Visualizza dipendenze</string>
     <string name="settings_about_actions">Azioni</string>
     <string name="settings_about_check_updates">Controlla gli aggiornamenti</string>
-    <string name="settings_about_visit_website">Visita il sito web</string>
-    <string name="settings_about_view_github">Visualizza su GitHub</string>
     <string name="settings_about_report_bug">Segnala bug o suggerisci funzionalità</string>
     <!-- Settings - Updates -->
     
@@ -1899,7 +1891,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Impossibile condividere il file</string>
     <string name="playerscreen_select_artist">Seleziona artista</string>
     <string name="playerscreen_open_artist">Apri Artista</string>
-    <string name="aboutscreen_support_development">Sostenere lo sviluppo</string>
     <string name="aboutscreen_discord_community">Comunità Discordia</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

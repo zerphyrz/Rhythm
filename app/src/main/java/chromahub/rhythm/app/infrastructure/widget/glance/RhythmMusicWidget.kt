@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.infrastructure.widget.glance
 
+import chromahub.rhythm.app.infrastructure.service.MediaPlaybackService
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -30,7 +31,6 @@ import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -56,6 +56,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -127,7 +128,9 @@ class RhythmMusicWidget : GlanceAppWidget() {
         }
         
         provideContent {
-            val currentPrefs = currentState<Preferences>()
+            // What is playing right now, or what was playing if the app was restarted since.
+            val live by GlanceWidgetUpdater.songState.collectAsState()
+            val currentPrefs = live ?: currentState<Preferences>()
             val artworkUriString = currentPrefs[stringPreferencesKey(KEY_ARTWORK_URI)]
             
             // Resolve bitmap instantly from cache or asynchronously load it
@@ -309,12 +312,12 @@ class RhythmMusicWidget : GlanceAppWidget() {
                     icon = R.drawable.ic_widget_previous,
                     label = R.string.animatedplaybackcontrols_previous,
                     tint = style.title,
-                    onClick = actionRunCallback<SkipPreviousAction>()
+                    onClick = playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_PREVIOUS)
                 )
                 Spacer(GlanceModifier.width(space))
             }
             Box(
-                GlanceModifier.size(BUTTON_DP.dp).clickable(actionRunCallback<PlayPauseAction>()),
+                GlanceModifier.size(BUTTON_DP.dp).clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_PLAY_PAUSE)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -336,7 +339,7 @@ class RhythmMusicWidget : GlanceAppWidget() {
                     icon = R.drawable.ic_widget_next,
                     label = R.string.onboarding_next,
                     tint = style.title,
-                    onClick = actionRunCallback<SkipNextAction>()
+                    onClick = playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_NEXT)
                 )
             }
             if (favorite) {
@@ -345,7 +348,7 @@ class RhythmMusicWidget : GlanceAppWidget() {
                     icon = if (data.isFavorite) R.drawable.ic_favorite_filled else R.drawable.ic_favorite_border,
                     label = R.string.player_chip_favorite,
                     tint = style.title,
-                    onClick = actionRunCallback<ToggleFavoriteAction>()
+                    onClick = playerAction(LocalContext.current, MediaPlaybackService.ACTION_TOGGLE_FAVORITE)
                 )
             }
         }

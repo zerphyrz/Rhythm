@@ -283,18 +283,10 @@
     <string name="settings_about_target_sdk">Doel-SDK</string>
     <string name="settings_about_architecture">Architectuur</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">Ontwikkelaar</string>
-    <string name="settings_about_team_desc">Gepassioneerde ontwikkelaars die innovatieve ervaringen creëren</string>
-    <string name="settings_about_team_chromahub">Team ChromaHub</string>
-    <string name="about_community_group_maintainers">Pakketbeheerders</string>
-    <string name="about_community_group_collaborators">Medewerkers en bijdragers</string>
-    <string name="about_community_group_design_testing">Ontwerp en testen</string>
     <string name="settings_about_open_source_libs">Open source-bibliotheken</string>
     <string name="settings_about_view_dependencies">Afhankelijkheden bekijken</string>
     <string name="settings_about_actions">Acties</string>
     <string name="settings_about_check_updates">Controleer op updates</string>
-    <string name="settings_about_visit_website">Bezoek de website</string>
-    <string name="settings_about_view_github">Bekijk op GitHub</string>
     <string name="settings_about_report_bug">Bug rapporteren of functie voorstellen</string>
     <!-- Settings - Updates -->
     
@@ -1884,7 +1876,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Kan bestand niet delen</string>
     <string name="playerscreen_select_artist">Selecteer Artiest</string>
     <string name="playerscreen_open_artist">Open artiest</string>
-    <string name="aboutscreen_support_development">Ondersteuning van ontwikkeling</string>
     <string name="aboutscreen_discord_community">Discord-gemeenschap</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

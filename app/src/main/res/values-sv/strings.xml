@@ -283,18 +283,10 @@
     <string name="settings_about_target_sdk">Mål-SDK</string>
     <string name="settings_about_architecture">Arkitektur</string>
     <string name="settings_about_architecture_value">ARM64 och ARM32</string>
-    <string name="settings_about_credits">Utvecklare</string>
-    <string name="settings_about_team_desc">Passionerade utvecklare som skapar innovativa upplevelser</string>
-    <string name="settings_about_team_chromahub">Team ChromaHub</string>
-    <string name="about_community_group_maintainers">Paketunderhållare</string>
-    <string name="about_community_group_collaborators">Samarbetspartners och bidragsgivare</string>
-    <string name="about_community_group_design_testing">Design och testning</string>
     <string name="settings_about_open_source_libs">Bibliotek med öppen källkod</string>
     <string name="settings_about_view_dependencies">Visa beroenden</string>
     <string name="settings_about_actions">Åtgärder</string>
     <string name="settings_about_check_updates">Sök efter uppdateringar</string>
-    <string name="settings_about_visit_website">Besök webbplatsen</string>
-    <string name="settings_about_view_github">Visa på GitHub</string>
     <string name="settings_about_report_bug">Rapportera bugg eller förslag på funktion</string>
     <!-- Settings - Updates -->
     
@@ -1884,7 +1876,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Det går inte att dela filen</string>
     <string name="playerscreen_select_artist">Välj artist</string>
     <string name="playerscreen_open_artist">Öppna artist</string>
-    <string name="aboutscreen_support_development">Stödutveckling</string>
     <string name="aboutscreen_discord_community">Discord Community</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

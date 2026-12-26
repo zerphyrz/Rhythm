@@ -319,18 +319,10 @@
     <string name="settings_about_target_sdk">الهدف SDK</string>
     <string name="settings_about_architecture">الهندسة المعمارية</string>
     <string name="settings_about_architecture_value">ARM64 وARM32</string>
-    <string name="settings_about_credits">المطور</string>
-    <string name="settings_about_team_desc">المطورون المتحمسون يبتكرون تجارب مبتكرة</string>
-    <string name="settings_about_team_chromahub">فريق ChromaHub</string>
-    <string name="about_community_group_maintainers">مشرفو الحزم</string>
-    <string name="about_community_group_collaborators">المتعاونون والمساهمون</string>
-    <string name="about_community_group_design_testing">التصميم والاختبار</string>
     <string name="settings_about_open_source_libs">المكتبات مفتوحة المصدر</string>
     <string name="settings_about_view_dependencies">عرض التبعيات</string>
     <string name="settings_about_actions">الإجراءات</string>
     <string name="settings_about_check_updates">التحقق من وجود تحديثات</string>
-    <string name="settings_about_visit_website">قم بزيارة الموقع</string>
-    <string name="settings_about_view_github">عرض على GitHub</string>
     <string name="settings_about_report_bug">الإبلاغ عن خطأ أو اقتراح ميزة</string>
     <!-- Settings - Updates -->
     
@@ -1944,7 +1936,6 @@
     <string name="materialplayerscreen_unable_to_share_file">غير قادر على مشاركة الملف</string>
     <string name="playerscreen_select_artist">حدد الفنان</string>
     <string name="playerscreen_open_artist">فتح الفنان</string>
-    <string name="aboutscreen_support_development">دعم التنمية</string>
     <string name="aboutscreen_discord_community">مجتمع الخلاف</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

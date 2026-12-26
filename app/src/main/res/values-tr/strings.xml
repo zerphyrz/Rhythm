@@ -283,18 +283,10 @@
     <string name="settings_about_target_sdk">Hedef SDK</string>
     <string name="settings_about_architecture">Mimarlık</string>
     <string name="settings_about_architecture_value">ARM64 ve ARM32</string>
-    <string name="settings_about_credits">Geliştirici</string>
-    <string name="settings_about_team_desc">Yenilikçi deneyimler yaratan tutkulu geliştiriciler</string>
-    <string name="settings_about_team_chromahub">Takım ChromaHub</string>
-    <string name="about_community_group_maintainers">Paket Bakımcıları</string>
-    <string name="about_community_group_collaborators">İşbirlikçileri ve Katkıda Bulunanlar</string>
-    <string name="about_community_group_design_testing">Tasarım ve Test</string>
     <string name="settings_about_open_source_libs">Açık Kaynak Kitaplıkları</string>
     <string name="settings_about_view_dependencies">Bağımlılıkları Görüntüle</string>
     <string name="settings_about_actions">Eylemler</string>
     <string name="settings_about_check_updates">Güncellemeleri Kontrol Et</string>
-    <string name="settings_about_visit_website">Web Sitesini Ziyaret Edin</string>
-    <string name="settings_about_view_github">GitHub\'da görüntüle</string>
     <string name="settings_about_report_bug">Hata Bildirme veya Öneri Özelliği</string>
     <!-- Settings - Updates -->
     
@@ -1884,7 +1876,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Dosya paylaşılamıyor</string>
     <string name="playerscreen_select_artist">Sanatçı Seç</string>
     <string name="playerscreen_open_artist">Sanatçıyı Aç</string>
-    <string name="aboutscreen_support_development">Geliştirmeyi Destekleyin</string>
     <string name="aboutscreen_discord_community">Discord Topluluğu</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

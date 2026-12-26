@@ -274,18 +274,10 @@
     <string name="settings_about_target_sdk">SDK Sasaran</string>
     <string name="settings_about_architecture">Arsitektur</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">Pengembang</string>
-    <string name="settings_about_team_desc">Pengembang yang bersemangat menciptakan pengalaman inovatif</string>
-    <string name="settings_about_team_chromahub">Tim ChromaHub</string>
-    <string name="about_community_group_maintainers">Pemelihara Paket</string>
-    <string name="about_community_group_collaborators">Kolaborator &amp; Kontributor</string>
-    <string name="about_community_group_design_testing">Desain &amp; Pengujian</string>
     <string name="settings_about_open_source_libs">Perpustakaan Sumber Terbuka</string>
     <string name="settings_about_view_dependencies">Lihat Dependensi</string>
     <string name="settings_about_actions">Tindakan</string>
     <string name="settings_about_check_updates">Periksa Pembaruan</string>
-    <string name="settings_about_visit_website">Kunjungi Situs Web</string>
-    <string name="settings_about_view_github">Lihat di GitHub</string>
     <string name="settings_about_report_bug">Laporkan Bug atau Sarankan Fitur</string>
     <!-- Settings - Updates -->
     
@@ -1869,7 +1861,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Tidak dapat berbagi file</string>
     <string name="playerscreen_select_artist">Pilih Artis</string>
     <string name="playerscreen_open_artist">Artis Terbuka</string>
-    <string name="aboutscreen_support_development">Mendukung Pembangunan</string>
     <string name="aboutscreen_discord_community">Komunitas Perselisihan</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">Github</string>

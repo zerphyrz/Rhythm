@@ -274,18 +274,10 @@
     <string name="settings_about_target_sdk">SDK mục tiêu</string>
     <string name="settings_about_architecture">Kiến trúc</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">Nhà phát triển</string>
-    <string name="settings_about_team_desc">Nhà phát triển đam mê tạo ra trải nghiệm sáng tạo</string>
-    <string name="settings_about_team_chromahub">Đội ChromaHub</string>
-    <string name="about_community_group_maintainers">Người bảo trì gói</string>
-    <string name="about_community_group_collaborators">Cộng tác viên &amp; cộng tác viên</string>
-    <string name="about_community_group_design_testing">Thiết kế &amp; Thử nghiệm</string>
     <string name="settings_about_open_source_libs">Thư viện nguồn mở</string>
     <string name="settings_about_view_dependencies">Xem phụ thuộc</string>
     <string name="settings_about_actions">Hành động</string>
     <string name="settings_about_check_updates">Kiểm tra cập nhật</string>
-    <string name="settings_about_visit_website">Truy cập trang web</string>
-    <string name="settings_about_view_github">Xem trên GitHub</string>
     <string name="settings_about_report_bug">Báo cáo lỗi hoặc tính năng đề xuất</string>
     <!-- Settings - Updates -->
     
@@ -1869,7 +1861,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Không thể chia sẻ tập tin</string>
     <string name="playerscreen_select_artist">Chọn nghệ sĩ</string>
     <string name="playerscreen_open_artist">Nghệ sĩ mở</string>
-    <string name="aboutscreen_support_development">Hỗ trợ phát triển</string>
     <string name="aboutscreen_discord_community">Cộng đồng bất hòa</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

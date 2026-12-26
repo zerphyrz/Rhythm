@@ -126,6 +126,7 @@
     <string name="zm_next">Next song</string>
     <string name="zm_play_pause">Play or pause</string>
     <string name="zm_about_based_on">Based on %1$s</string>
+    <string name="zm_about_original_credit" translatable="false">© Anjishnu Nandi · GPL-3.0</string>
     <string name="zm_licenses_signalsmith">Pitch and tempo changes that keep the sound clean</string>
 
     <string name="zm_singles">Singles</string>

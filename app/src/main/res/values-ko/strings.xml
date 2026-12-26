@@ -274,18 +274,10 @@
     <string name="settings_about_target_sdk">타겟 SDK</string>
     <string name="settings_about_architecture">건축</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">개발자</string>
-    <string name="settings_about_team_desc">혁신적인 경험을 창조하는 열정적인 개발자</string>
-    <string name="settings_about_team_chromahub">팀 ChromaHub</string>
-    <string name="about_community_group_maintainers">패키지 관리자</string>
-    <string name="about_community_group_collaborators">공동작업자 및 기여자</string>
-    <string name="about_community_group_design_testing">설계 및 테스트</string>
     <string name="settings_about_open_source_libs">오픈 소스 라이브러리</string>
     <string name="settings_about_view_dependencies">종속성 보기</string>
     <string name="settings_about_actions">액션</string>
     <string name="settings_about_check_updates">업데이트 확인</string>
-    <string name="settings_about_visit_website">웹사이트 방문</string>
-    <string name="settings_about_view_github">GitHub에서 보기</string>
     <string name="settings_about_report_bug">버그 신고 또는 기능 제안</string>
     <!-- Settings - Updates -->
     
@@ -1869,7 +1861,6 @@
     <string name="materialplayerscreen_unable_to_share_file">파일을 공유할 수 없습니다</string>
     <string name="playerscreen_select_artist">아티스트 선택</string>
     <string name="playerscreen_open_artist">오픈 아티스트</string>
-    <string name="aboutscreen_support_development">지원 개발</string>
     <string name="aboutscreen_discord_community">디스코드 커뮤니티</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

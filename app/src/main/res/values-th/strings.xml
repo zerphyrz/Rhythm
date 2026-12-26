@@ -274,18 +274,10 @@
     <string name="settings_about_target_sdk">SDK เป้าหมาย</string>
     <string name="settings_about_architecture">สถาปัตยกรรม</string>
     <string name="settings_about_architecture_value">ARM64 และ ARM32</string>
-    <string name="settings_about_credits">นักพัฒนา</string>
-    <string name="settings_about_team_desc">นักพัฒนาที่หลงใหลในการสร้างสรรค์ประสบการณ์ที่เป็นนวัตกรรมใหม่</string>
-    <string name="settings_about_team_chromahub">ทีม ChromaHub</string>
-    <string name="about_community_group_maintainers">ผู้ดูแลแพ็คเกจ</string>
-    <string name="about_community_group_collaborators">ผู้ทำงานร่วมกันและผู้มีส่วนร่วม</string>
-    <string name="about_community_group_design_testing">การออกแบบและการทดสอบ</string>
     <string name="settings_about_open_source_libs">ไลบรารีโอเพ่นซอร์ส</string>
     <string name="settings_about_view_dependencies">ดูการพึ่งพา</string>
     <string name="settings_about_actions">การดำเนินการ</string>
     <string name="settings_about_check_updates">ตรวจสอบการอัปเดต</string>
-    <string name="settings_about_visit_website">เยี่ยมชมเว็บไซต์</string>
-    <string name="settings_about_view_github">ดูบน GitHub</string>
     <string name="settings_about_report_bug">รายงานข้อบกพร่องหรือแนะนำคุณสมบัติ</string>
     <!-- Settings - Updates -->
     
@@ -1869,7 +1861,6 @@
     <string name="materialplayerscreen_unable_to_share_file">ไม่สามารถแชร์ไฟล์ได้</string>
     <string name="playerscreen_select_artist">เลือกศิลปิน</string>
     <string name="playerscreen_open_artist">เปิดศิลปิน</string>
-    <string name="aboutscreen_support_development">รองรับการพัฒนา</string>
     <string name="aboutscreen_discord_community">ชุมชนที่ไม่ลงรอยกัน</string>
     <string name="apimanagementsettingsscreen_lyrically">ทำนอง</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

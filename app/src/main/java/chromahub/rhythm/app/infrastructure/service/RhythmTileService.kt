@@ -12,7 +12,6 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.activities.MainActivity
 import chromahub.rhythm.app.infrastructure.widget.glance.RhythmMusicWidget
@@ -53,15 +52,8 @@ class RhythmTileService : TileService() {
         val hasActiveSong = title.isNotBlank() && !title.equals(getString(R.string.app_name), ignoreCase = true)
         
         if (hasActiveSong) {
-            val intent = Intent(this, MediaPlaybackService::class.java).apply {
-                action = MediaPlaybackService.ACTION_PLAY_PAUSE
-            }
-            try {
-                ContextCompat.startForegroundService(this, intent)
-            } catch (e: Exception) {
-                openApp()
-            }
-            
+            if (!MediaPlaybackService.send(this, MediaPlaybackService.ACTION_PLAY_PAUSE)) openApp()
+
             // Toggle state immediately for responsiveness
             qsTile?.let { tile ->
                 val nextState = if (isPlaying) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE

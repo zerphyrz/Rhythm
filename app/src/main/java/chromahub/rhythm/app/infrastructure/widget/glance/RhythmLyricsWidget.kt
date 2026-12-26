@@ -9,6 +9,7 @@
 
 package chromahub.rhythm.app.infrastructure.widget.glance
 
+import chromahub.rhythm.app.infrastructure.service.MediaPlaybackService
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
@@ -32,7 +33,6 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -149,7 +149,7 @@ class RhythmLyricsWidget : GlanceAppWidget() {
             modifier = modifier
                 .background(backgroundColor)
                 .cornerRadius(cornerRadius)
-                .clickable(actionRunCallback<PlayPauseAction>()),
+                .clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_PLAY_PAUSE)),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -173,7 +173,7 @@ class RhythmLyricsWidget : GlanceAppWidget() {
             modifier = modifier
                 .background(backgroundColor)
                 .cornerRadius(cornerRadius)
-                .clickable(actionRunCallback<SkipNextAction>()),
+                .clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_NEXT)),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -197,7 +197,7 @@ class RhythmLyricsWidget : GlanceAppWidget() {
             modifier = modifier
                 .background(backgroundColor)
                 .cornerRadius(cornerRadius)
-                .clickable(actionRunCallback<SkipPreviousAction>()),
+                .clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_PREVIOUS)),
             contentAlignment = Alignment.Center
         ) {
             Image(

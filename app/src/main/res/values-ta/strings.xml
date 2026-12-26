@@ -283,18 +283,10 @@
     <string name="settings_about_target_sdk">இலக்கு SDK</string>
     <string name="settings_about_architecture">கட்டிடக்கலை</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">டெவலப்பர்</string>
-    <string name="settings_about_team_desc">புதுமையான அனுபவங்களை உருவாக்கும் ஆர்வமுள்ள டெவலப்பர்கள்</string>
-    <string name="settings_about_team_chromahub">அணி ChromaHub</string>
-    <string name="about_community_group_maintainers">தொகுப்பு பராமரிப்பாளர்கள்</string>
-    <string name="about_community_group_collaborators">கூட்டுப்பணியாளர்கள் &amp; பங்களிப்பாளர்கள்</string>
-    <string name="about_community_group_design_testing">வடிவமைப்பு மற்றும் சோதனை</string>
     <string name="settings_about_open_source_libs">திறந்த மூல நூலகங்கள்</string>
     <string name="settings_about_view_dependencies">சார்புகளைக் காண்க</string>
     <string name="settings_about_actions">செயல்கள்</string>
     <string name="settings_about_check_updates">புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
-    <string name="settings_about_visit_website">இணையதளத்தைப் பார்வையிடவும்</string>
-    <string name="settings_about_view_github">GitHub இல் பார்க்கவும்</string>
     <string name="settings_about_report_bug">பிழையைப் புகாரளி அல்லது அம்சத்தைப் பரிந்துரைக்கவும்</string>
     <!-- Settings - Updates -->
     
@@ -1884,7 +1876,6 @@
     <string name="materialplayerscreen_unable_to_share_file">கோப்பைப் பகிர முடியவில்லை</string>
     <string name="playerscreen_select_artist">கலைஞரைத் தேர்ந்தெடுக்கவும்</string>
     <string name="playerscreen_open_artist">திறந்த கலைஞர்</string>
-    <string name="aboutscreen_support_development">ஆதரவு வளர்ச்சி</string>
     <string name="aboutscreen_discord_community">டிஸ்கார்ட் சமூகம்</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

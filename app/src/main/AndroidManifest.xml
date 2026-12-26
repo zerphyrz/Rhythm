@@ -139,6 +139,11 @@
                 android:resource="@xml/widget_info_glance" />
         </receiver>
 
+        <!-- Taps on the buttons of the widgets -->
+        <receiver
+            android:name=".infrastructure.widget.glance.WidgetButtonReceiver"
+            android:exported="false" />
+
         <!-- Lyric Widget Provider (Glance-based) -->
         <receiver
             android:name=".infrastructure.widget.glance.RhythmLyricsWidgetReceiver"

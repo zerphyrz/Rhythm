@@ -292,18 +292,10 @@
     <string name="settings_about_target_sdk">SDK cible</string>
     <string name="settings_about_architecture">Architecture</string>
     <string name="settings_about_architecture_value">ARM64 et ARM32</string>
-    <string name="settings_about_credits">Développeur</string>
-    <string name="settings_about_team_desc">Développeurs passionnés créant des expériences innovantes</string>
-    <string name="settings_about_team_chromahub">Équipe ChromaHub</string>
-    <string name="about_community_group_maintainers">Responsables de paquets</string>
-    <string name="about_community_group_collaborators">Collaborateurs et contributeurs</string>
-    <string name="about_community_group_design_testing">Conception et tests</string>
     <string name="settings_about_open_source_libs">Bibliothèques open source</string>
     <string name="settings_about_view_dependencies">Afficher les dépendances</string>
     <string name="settings_about_actions">Actions</string>
     <string name="settings_about_check_updates">Vérifier les mises à jour</string>
-    <string name="settings_about_visit_website">Visitez le site Web</string>
-    <string name="settings_about_view_github">Voir sur GitHub</string>
     <string name="settings_about_report_bug">Signaler un bug ou suggérer une fonctionnalité</string>
     <!-- Settings - Updates -->
     
@@ -1899,7 +1891,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Impossible de partager le fichier</string>
     <string name="playerscreen_select_artist">Sélectionner un artiste</string>
     <string name="playerscreen_open_artist">Artiste ouvert</string>
-    <string name="aboutscreen_support_development">Soutenir le développement</string>
     <string name="aboutscreen_discord_community">Communauté Discorde</string>
     <string name="apimanagementsettingsscreen_lyrically">Au niveau des paroles</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

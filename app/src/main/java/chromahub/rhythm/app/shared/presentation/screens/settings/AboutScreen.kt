@@ -16,149 +16,51 @@ import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.components.icons.Icon
 
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.DocumentsContract
-import android.util.Log
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import chromahub.rhythm.app.core.device.DeviceCapabilitiesProvider
 import chromahub.rhythm.app.core.device.HiFiCapabilityChecker
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
-import androidx.compose.animation.core.Spring
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import chromahub.rhythm.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.border
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.*
-import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Slider
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import chromahub.rhythm.app.BuildConfig
-import chromahub.rhythm.app.shared.data.model.Playlist
-import chromahub.rhythm.app.shared.data.model.Song
-import chromahub.rhythm.app.shared.data.repository.PlaybackStatsRepository
-import chromahub.rhythm.app.shared.data.repository.StatsTimeRange
-import chromahub.rhythm.app.util.GsonUtils
 import chromahub.rhythm.app.util.HapticUtils
 import chromahub.rhythm.app.util.HapticType
-import coil.compose.AsyncImage
-import coil.compose.rememberAsyncImagePainter
-import coil.request.ImageRequest
-import kotlin.system.exitProcess
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
-import chromahub.rhythm.app.shared.presentation.components.common.ButtonGroupStyle
-import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveScrollBar
-import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveButtonGroup
-import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveGroupButton
-import chromahub.rhythm.app.shared.presentation.components.bottomsheets.StandardBottomSheetHeader
-import chromahub.rhythm.app.shared.presentation.components.common.StyledProgressBar
-import chromahub.rhythm.app.shared.presentation.components.common.ProgressStyle
-import chromahub.rhythm.app.shared.presentation.components.common.ThumbStyle
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.LicensesBottomSheet
-import chromahub.rhythm.app.shared.presentation.components.bottomsheets.UpdateBottomSheet
 import chromahub.rhythm.app.ui.utils.LazyListStateSaver
-import chromahub.rhythm.app.features.local.presentation.viewmodel.MusicViewModel
-import chromahub.rhythm.app.shared.presentation.components.common.ExpressiveShapes
 import chromahub.rhythm.app.shared.presentation.viewmodel.AppUpdaterViewModel
 import chromahub.rhythm.app.shared.presentation.viewmodel.rememberAppUpdaterViewModel
-import chromahub.rhythm.app.shared.presentation.viewmodel.AppVersion
-import chromahub.rhythm.app.ui.theme.getFontPreviewStyle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.MainScope
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.io.File
-import chromahub.rhythm.app.utils.FontLoader
-import chromahub.rhythm.app.ui.theme.parseCustomColorScheme
-import androidx.compose.ui.viewinterop.AndroidView
-import android.widget.TextView
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.core.text.HtmlCompat
-import chromahub.rhythm.app.shared.presentation.components.common.M3FourColorCircularLoader
-import chromahub.rhythm.app.shared.presentation.components.player.PlayingEqIcon
-import chromahub.rhythm.app.shared.presentation.components.dialogs.CreatePlaylistDialog
-import chromahub.rhythm.app.shared.presentation.components.dialogs.BulkPlaylistExportDialog
-import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaylistImportDialog
-import chromahub.rhythm.app.shared.presentation.components.common.rememberExpressiveShape
-import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaylistOperationProgressDialog
-import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaylistOperationResultDialog
-import chromahub.rhythm.app.shared.presentation.components.dialogs.AppRestartDialog
-import chromahub.rhythm.app.features.local.presentation.components.settings.HomeSectionOrderBottomSheet
-import chromahub.rhythm.app.features.local.presentation.components.settings.LibraryTabOrderBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.Material3SettingsGroup
-import chromahub.rhythm.app.shared.presentation.components.Material3SettingsItem
 
-import chromahub.rhythm.app.shared.presentation.screens.settings.TunerSettingRow
-import chromahub.rhythm.app.shared.presentation.screens.settings.TunerAnimatedSwitch
-import chromahub.rhythm.app.shared.presentation.screens.settings.TunerSettingCard
-import chromahub.rhythm.app.shared.presentation.screens.settings.SettingGroup
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import androidx.core.net.toUri
 
@@ -370,127 +272,6 @@ fun AboutScreen(
             }
 
             item {
-                Text(
-                    text = context.getString(R.string.settings_about_credits),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(bottom = 8.dp, top = 18.dp)
-                )
-
-                DeveloperCard(
-                    name = "Anjishnu Nandi",
-                    githubUsername = "cromaguy",
-                    avatarUrl = "https://github.com/cromaguy.png",
-                    supportUrl = "https://ko-fi.com/anjishnunandi",
-                    teamTitle = context.getString(R.string.settings_about_team_chromahub),
-                    teamDescription = context.getString(R.string.settings_about_team_desc),
-                    openUrl = openUrl
-                )
-            }
-
-            item {
-                val maintainerItems = remember(context, haptics) {
-                    listOf(
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "Izzy",
-                            role = "Manages updates on IzzyOnDroid",
-                            githubUsername = "IzzySoft",
-                            avatarUrl = "https://github.com/IzzySoft.png"
-                        ),
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "linsui",
-                            role = "Manages updates on F-Droid",
-                            githubUsername = "linsui",
-                            avatarUrl = "https://github.com/linsui.png"
-                        ),
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "Licaon_Kter",
-                            role = "Manages updates on F-Droid",
-                            githubUsername = "licaon-kter",
-                            avatarUrl = "https://github.com/licaon-kter.png"
-                        )
-                    )
-                }
-                Material3SettingsGroup(
-                    title = context.getString(R.string.about_community_group_maintainers),
-                    items = maintainerItems,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                val collaboratorItems = remember(context, haptics) {
-                    listOf(
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "theovilardo",
-                            role = "Guide & PixelPlayer's Lead Dev",
-                            githubUsername = "theovilardo",
-                            avatarUrl = "https://github.com/theovilardo.png"
-                        ),
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "Nick",
-                            role = "Guide & Gramophone's Maintainer",
-                            githubUsername = "nift4",
-                            avatarUrl = "https://github.com/nift4.png"
-                        ),
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "vivi",
-                            role = "Guide & Vivi Music's Lead Dev",
-                            githubUsername = "vivizzz007",
-                            avatarUrl = "https://github.com/vivizzz007.png"
-                        ),
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "Alex",
-                            role = "Lyrically API's Lead Dev",
-                            githubUsername = "Paxsenix0",
-                            avatarUrl = "https://github.com/Paxsenix0.png"
-                        )
-                    )
-                }
-                Material3SettingsGroup(
-                    title = context.getString(R.string.about_community_group_collaborators),
-                    items = collaboratorItems,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                val designTestingItems = remember(context, haptics) {
-                    listOf(
-                        createCommunityMemberItem(
-                            context = context,
-                            haptics = haptics,
-                            name = "itzKane",
-                            role = "UI Concept Designer",
-                            githubUsername = "soykane",
-                            avatarUrl = "https://github.com/soykane.png"
-                        )
-                    )
-                }
-                Material3SettingsGroup(
-                    title = context.getString(R.string.about_community_group_design_testing),
-                    items = designTestingItems,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            }
-
-
-
-            item {
                 val actionItems = listOf(
                     toMaterial3SettingsItem(
                         context = context,
@@ -531,7 +312,7 @@ fun AboutScreen(
                         item = SettingItem(
                             icon = RhythmIcons.Code,
                             title = stringResource(R.string.zm_about_based_on, ProjectRepository.ORIGINAL_NAME),
-                            description = ProjectRepository.ORIGINAL_URL.removePrefix("https://"),
+                            description = stringResource(R.string.zm_about_original_credit),
                             onClick = { openUrl(ProjectRepository.ORIGINAL_URL) }
                         )
                     ),
@@ -567,233 +348,6 @@ fun AboutScreen(
         }
     }
 }
-
-
-@Composable
-fun DeveloperCard(
-    name: String,
-    githubUsername: String,
-    avatarUrl: String,
-    supportUrl: String,
-    teamTitle: String,
-    teamDescription: String,
-    openUrl: (String) -> Unit
-) {
-    val context = LocalContext.current
-    val haptics = LocalHapticFeedback.current
-
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 8.dp, bottomEnd = 8.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
-            ) {
-                val fallbackPainter = painterResource(id = R.drawable.ic_music_note)
-                val cookieShape = rememberExpressiveShape("COOKIE_12")
-                AsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(avatarUrl)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = name,
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(cookieShape)
-                        .background(MaterialTheme.colorScheme.surface),
-                    error = fallbackPainter,
-                    placeholder = fallbackPainter
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                ExpressiveButtonGroup(
-                    style = ButtonGroupStyle.Tonal,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    ExpressiveGroupButton(
-                        onClick = {
-                            HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                            openUrl("https://rhythmweb.vercel.app/")
-                        },
-                        isStart = true,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = RhythmIcons.Language,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = context.getString(R.string.settings_about_visit_website),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    ExpressiveGroupButton(
-                        onClick = {
-                            HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-                            openUrl("https://github.com/$githubUsername")
-                        },
-                        isEnd = true,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = RhythmIcons.Code,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = context.getString(R.string.settings_about_view_github),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Button(
-                    onClick = {
-                        HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                        openUrl(supportUrl)
-                    },
-                    shape = ExpressiveShapes.Full,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 12.dp)
-                ) {
-                    Icon(
-                        imageVector = MaterialSymbolIcon("local_cafe", filled = true),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.aboutscreen_support_development),
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
-            ) {
-                Text(
-                    text = teamTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = teamDescription,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-    }
-}
-
-private fun createCommunityMemberItem(
-    context: Context,
-    haptics: HapticFeedback,
-    name: String,
-    role: String,
-    githubUsername: String,
-    avatarUrl: String
-): Material3SettingsItem {
-    return Material3SettingsItem(
-        leadingContent = {
-            val fallbackPainter = painterResource(id = R.drawable.ic_music_note)
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(avatarUrl)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(ExpressiveShapes.SquircleMedium)
-                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f)),
-                error = fallbackPainter,
-                placeholder = fallbackPainter
-            )
-        },
-        title = {
-            Text(
-                text = name,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        description = {
-            Text(
-                text = role,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
-        trailingContent = {
-            Icon(
-                imageVector = MaterialSymbolIcon("chevron_right"),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                modifier = Modifier.size(16.dp)
-            )
-        },
-        onClick = {
-            HapticUtils.performHapticFeedback(context, haptics, HapticType.LIGHT)
-            val intent = Intent(Intent.ACTION_VIEW, ("https://github.com/$githubUsername").toUri()).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(intent)
-        }
-    )
-}
-
 
 
 @Composable

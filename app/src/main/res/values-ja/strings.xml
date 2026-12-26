@@ -274,18 +274,10 @@
     <string name="settings_about_target_sdk">対象SDK</string>
     <string name="settings_about_architecture">アーキテクチャ</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">開発者</string>
-    <string name="settings_about_team_desc">革新的なエクスペリエンスを生み出す情熱的な開発者</string>
-    <string name="settings_about_team_chromahub">チームChromaHub</string>
-    <string name="about_community_group_maintainers">パッケージメンテナー</string>
-    <string name="about_community_group_collaborators">協力・貢献してくださった方々</string>
-    <string name="about_community_group_design_testing">設計とテスト</string>
     <string name="settings_about_open_source_libs">オープンソース ライブラリ</string>
     <string name="settings_about_view_dependencies">依存関係を表示する</string>
     <string name="settings_about_actions">アクション</string>
     <string name="settings_about_check_updates">アップデートの確認</string>
-    <string name="settings_about_visit_website">ウェブサイトにアクセス</string>
-    <string name="settings_about_view_github">GitHubで見る</string>
     <string name="settings_about_report_bug">バグの報告または機能の提案</string>
     <!-- Settings - Updates -->
     
@@ -1869,7 +1861,6 @@
     <string name="materialplayerscreen_unable_to_share_file">ファイルを共有できません</string>
     <string name="playerscreen_select_artist">アーティスト選択</string>
     <string name="playerscreen_open_artist">オープンアーティスト</string>
-    <string name="aboutscreen_support_development">開発をサポートする</string>
     <string name="aboutscreen_discord_community">Discord コミュニティ</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

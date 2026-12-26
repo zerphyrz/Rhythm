@@ -274,18 +274,10 @@
     <string name="settings_about_target_sdk">目标SDK</string>
     <string name="settings_about_architecture">芯片架构</string>
     <string name="settings_about_architecture_value">ARM64 和 ARM32</string>
-    <string name="settings_about_credits">开发商</string>
-    <string name="settings_about_team_desc">充满热情的开发人员创造创新体验</string>
-    <string name="settings_about_team_chromahub">团队ChromaHub</string>
-    <string name="about_community_group_maintainers">包维护者</string>
-    <string name="about_community_group_collaborators">合作者和贡献者</string>
-    <string name="about_community_group_design_testing">设计与测试</string>
     <string name="settings_about_open_source_libs">开源库</string>
     <string name="settings_about_view_dependencies">查看依赖关系</string>
     <string name="settings_about_actions">行动</string>
     <string name="settings_about_check_updates">检查更新</string>
-    <string name="settings_about_visit_website">访问网站</string>
-    <string name="settings_about_view_github">在 GitHub 上查看</string>
     <string name="settings_about_report_bug">报告错误或建议功能</string>
     <!-- Settings - Updates -->
     
@@ -1869,7 +1861,6 @@
     <string name="materialplayerscreen_unable_to_share_file">无法共享文件</string>
     <string name="playerscreen_select_artist">选择艺术家</string>
     <string name="playerscreen_open_artist">打开艺术家</string>
-    <string name="aboutscreen_support_development">支持发展</string>
     <string name="aboutscreen_discord_community">Discord 社区</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

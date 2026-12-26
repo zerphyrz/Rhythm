@@ -89,7 +89,6 @@
     <string name="rhythmstatsscreen_listening_habits">Kuulamisharjumused</string>
     <string name="playerscreen_select_artist">Vali esitaja</string>
     <string name="playerscreen_open_artist">Ava esitaja teave</string>
-    <string name="aboutscreen_support_development">Toeta rakenduse arendust</string>
     <string name="aboutscreen_discord_community">Kogukond Discordis</string>
     <string name="settings_notifications">Teavitused</string>
     <string name="settings_notifications_updates_group">Rakenduse uuendused</string>

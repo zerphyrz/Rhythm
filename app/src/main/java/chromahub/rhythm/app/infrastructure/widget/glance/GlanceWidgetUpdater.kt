@@ -10,14 +10,22 @@ import android.content.Intent
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
 import chromahub.rhythm.app.shared.data.model.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.withTimeoutOrNull
+import android.appwidget.AppWidgetManager
+import androidx.core.net.toUri
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.mutablePreferencesOf
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.compose
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -35,6 +43,8 @@ import androidx.core.content.pm.ShortcutManagerCompat
  */
 object GlanceWidgetUpdater {
     
+    private const val COVER_WAIT_MS = 400L
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     
     /**
@@ -82,29 +92,93 @@ object GlanceWidgetUpdater {
             putInt("repeat_mode", repeatMode)
         }
         
-        // Update Glance widget state directly using Glance state system
-        scope.launch {
-            try {
-                // Preload bitmap in background if artworkUri exists
-                val artworkUri = song?.artworkUri?.toString()
-                if (!artworkUri.isNullOrBlank()) {
-                    try {
-                        withContext(Dispatchers.IO) {
-                            val imageLoader = coil.Coil.imageLoader(appContext)
-                            val request = ImageRequest.Builder(appContext)
-                                .data(artworkUri)
-                                .size(Size(400, 400))
-                                .build()
-                            val result = imageLoader.execute(request)
-                            val loaded = (result.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
-                            if (loaded != null) {
-                                RhythmMusicWidget.cacheBitmap(artworkUri, loaded)
-                            }
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.e("GlanceWidgetUpdater", "Error preloading bitmap in updater", e)
+        playing.value = NowPlaying(appContext, song, isPlaying, hasPrevious, hasNext, isFavorite, isShuffleEnabled, repeatMode)
+    }
+
+    /** Changes only the play button. */
+    fun setPlaying(context: Context, isPlaying: Boolean) {
+        val appContext = context.applicationContext
+        val prefs = appContext.getSharedPreferences("widget_prefs", Context.MODE_PRIVATE)
+        val title = prefs.getString(RhythmMusicWidget.KEY_SONG_TITLE, null)
+        if (title.isNullOrBlank() || title == "ZeroMix") return
+        fun text(key: String) = prefs.getString(key, null).orEmpty()
+        updateWidget(
+            context = appContext,
+            song = Song(
+                id = text(RhythmMusicWidget.KEY_SONG_ID),
+                title = title,
+                artist = text(RhythmMusicWidget.KEY_ARTIST_NAME),
+                album = text(RhythmMusicWidget.KEY_ALBUM_NAME),
+                duration = 0L,
+                uri = android.net.Uri.EMPTY,
+                artworkUri = text(RhythmMusicWidget.KEY_ARTWORK_URI).ifEmpty { null }?.toUri()
+            ),
+            isPlaying = isPlaying,
+            hasPrevious = prefs.getBoolean(RhythmMusicWidget.KEY_HAS_PREVIOUS, false),
+            hasNext = prefs.getBoolean(RhythmMusicWidget.KEY_HAS_NEXT, false),
+            isFavorite = prefs.getBoolean(RhythmMusicWidget.KEY_IS_FAVORITE, false),
+            isShuffleEnabled = prefs.getBoolean("is_shuffle", false),
+            repeatMode = prefs.getInt("repeat_mode", 0)
+        )
+    }
+
+    private data class NowPlaying(
+        val appContext: Context,
+        val song: Song?,
+        val isPlaying: Boolean,
+        val hasPrevious: Boolean,
+        val hasNext: Boolean,
+        val isFavorite: Boolean,
+        val isShuffleEnabled: Boolean,
+        val repeatMode: Int
+    )
+
+    private val playing = MutableStateFlow<NowPlaying?>(null)
+
+    /** What the music widget shows. */
+    internal val songState = MutableStateFlow<Preferences?>(null)
+
+    init {
+        // A newer song cancels the update of the older one, so an old one can never end up on the widget.
+        scope.launch { playing.filterNotNull().collectLatest { publish(it) } }
+    }
+
+    private suspend fun loadCover(context: Context, uri: String) = withContext(Dispatchers.IO) {
+        val request = ImageRequest.Builder(context).data(uri).size(Size(400, 400)).allowHardware(false).build()
+        val drawable = coil.Coil.imageLoader(context).execute(request).drawable
+        (drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { RhythmMusicWidget.cacheBitmap(uri, it) }
+    }
+
+    /**
+     * Draws the widgets here and now. Glance's own update goes through WorkManager, which the system may hold
+     * back for a long time while the app is in the background.
+     */
+    private suspend fun draw(context: Context, vararg widgets: GlanceAppWidget) {
+        val glance = GlanceAppWidgetManager(context)
+        val manager = AppWidgetManager.getInstance(context)
+        for (widget in widgets) {
+            for (id in glance.getGlanceIds(widget.javaClass)) {
+                try {
+                    val appWidgetId = glance.getAppWidgetId(id)
+                    val views = withContext(Dispatchers.Default) {
+                        widget.compose(context, id, manager.getAppWidgetOptions(appWidgetId))
                     }
+                    manager.updateAppWidget(appWidgetId, views)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    android.util.Log.e("GlanceWidgetUpdater", "Could not draw ${widget.javaClass.simpleName}", e)
                 }
+            }
+        }
+    }
+
+    private suspend fun publish(now: NowPlaying) {
+            val (appContext, song, isPlaying, hasPrevious, hasNext, isFavorite, isShuffleEnabled, repeatMode) = now
+            try {
+                // Wait a moment for the cover so that it changes together with the title, but never hold up the title.
+                val cover = song?.artworkUri?.toString()?.takeIf { it.isNotBlank() && RhythmMusicWidget.getCachedBitmap(it) == null }
+                val coverReady = cover == null || withTimeoutOrNull(COVER_WAIT_MS) { loadCover(appContext, cover); true } == true
 
                 val manager = GlanceAppWidgetManager(appContext)
                 
@@ -132,6 +206,8 @@ object GlanceWidgetUpdater {
                     mutablePrefs[booleanPreferencesKey("is_shuffle")] = isShuffleEnabled
                     mutablePrefs[intPreferencesKey("repeat_mode")] = repeatMode
                 }
+
+                songState.value = mutablePreferencesOf().also(updatePrefsHelper).toPreferences()
 
                 // 1. RhythmMusicWidget
                 manager.getGlanceIds(RhythmMusicWidget::class.java).forEach { glanceId ->
@@ -166,11 +242,12 @@ object GlanceWidgetUpdater {
                     }
                 }
                 
-                // Force update all widgets
-                try { RhythmMusicWidget().updateAll(appContext) } catch (_: Exception) {}
-                try { RhythmCookieWidget().updateAll(appContext) } catch (_: Exception) {}
-                try { RhythmLyricsWidget().updateAll(appContext) } catch (_: Exception) {}
-                try { RhythmStatsWidget().updateAll(appContext) } catch (_: Exception) {}
+                draw(appContext, RhythmMusicWidget(), RhythmCookieWidget(), RhythmLyricsWidget())
+                if (cover != null && !coverReady) {
+                    loadCover(appContext, cover)
+                    draw(appContext, RhythmMusicWidget(), RhythmCookieWidget(), RhythmLyricsWidget())
+                }
+                RhythmStatsWidget().updateAll(appContext)
 
                 // Update Quick Settings Tile
 try {
@@ -181,10 +258,11 @@ try {
 } catch (e: Exception) {
     android.util.Log.e("GlanceWidgetUpdater", "Error updating tile listening state", e)
 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 android.util.Log.e("GlanceWidgetUpdater", "Error updating widget", e)
             }
-        }
     }
     
     /**
@@ -206,31 +284,10 @@ try {
     fun forceUpdateAll(context: Context) {
         val appContext = context.applicationContext
         scope.launch {
-            try { RhythmMusicWidget().updateAll(appContext) } catch (_: Exception) {}
-            try { RhythmCookieWidget().updateAll(appContext) } catch (_: Exception) {}
-            try { RhythmLyricsWidget().updateAll(appContext) } catch (_: Exception) {}
-            try { RhythmStatsWidget().updateAll(appContext) } catch (_: Exception) {}
-        }
-        
-        // Also trigger worker update
-        scheduleWidgetUpdate(appContext, delayMillis = 0)
-    }
-    
-    /**
-     * Schedule a widget update using WorkManager for reliability
-     */
-    private fun scheduleWidgetUpdate(context: Context, delayMillis: Long = 0) {
-        try {
-            val updateRequest = OneTimeWorkRequestBuilder<RhythmWidgetWorker>()
-                .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
-                .build()
-            
-            WorkManager.getInstance(context).enqueue(updateRequest)
-        } catch (e: Exception) {
-            android.util.Log.e("GlanceWidgetUpdater", "Error scheduling widget update", e)
+            draw(appContext, RhythmMusicWidget(), RhythmCookieWidget(), RhythmLyricsWidget(), RhythmStatsWidget())
         }
     }
-    
+
     /**
      * Update lyrics widget with dynamic lyric lines and active index
      */
@@ -253,7 +310,7 @@ try {
                         prefs[intPreferencesKey(RhythmLyricsWidget.KEY_ACTIVE_INDEX)] = activeIndex
                     }
                 }
-                try { RhythmLyricsWidget().updateAll(appContext) } catch (_: Exception) {}
+                draw(appContext, RhythmLyricsWidget())
             } catch (e: Exception) {
                 android.util.Log.e("GlanceWidgetUpdater", "Error updating lyrics widget", e)
             }

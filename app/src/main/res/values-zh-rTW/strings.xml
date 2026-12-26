@@ -274,18 +274,10 @@
     <string name="settings_about_target_sdk">目標SDK</string>
     <string name="settings_about_architecture">建築</string>
     <string name="settings_about_architecture_value">ARM64 和 ARM32</string>
-    <string name="settings_about_credits">開發商</string>
-    <string name="settings_about_team_desc">充滿熱情的開發人員創造創新體驗</string>
-    <string name="settings_about_team_chromahub">團隊ChromaHub</string>
-    <string name="about_community_group_maintainers">包維護者</string>
-    <string name="about_community_group_collaborators">合作者與貢獻者</string>
-    <string name="about_community_group_design_testing">設計與測試</string>
     <string name="settings_about_open_source_libs">開源函式庫</string>
     <string name="settings_about_view_dependencies">查看依賴關係</string>
     <string name="settings_about_actions">行動</string>
     <string name="settings_about_check_updates">檢查更新</string>
-    <string name="settings_about_visit_website">造訪網站</string>
-    <string name="settings_about_view_github">在 GitHub 上查看</string>
     <string name="settings_about_report_bug">回報錯誤或建議功能</string>
     <!-- Settings - Updates -->
     
@@ -1869,7 +1861,6 @@
     <string name="materialplayerscreen_unable_to_share_file">無法分享檔案</string>
     <string name="playerscreen_select_artist">選擇藝人</string>
     <string name="playerscreen_open_artist">打開藝人</string>
-    <string name="aboutscreen_support_development">支持開發</string>
     <string name="aboutscreen_discord_community">Discord 社群</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.infrastructure.widget.glance
 
+import chromahub.rhythm.app.infrastructure.service.MediaPlaybackService
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.LruCache
@@ -29,7 +30,6 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
@@ -225,7 +225,7 @@ class RhythmCookieWidget : GlanceAppWidget() {
                     Box(
                         modifier = GlanceModifier
                             .size(playSize)
-                            .clickable(actionRunCallback<PlayPauseAction>()),
+                            .clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_PLAY_PAUSE)),
                         contentAlignment = Alignment.Center
                     ) {
                         Image(
@@ -365,8 +365,8 @@ private fun CornerActionBadge(
             Box(
                 modifier = circleModifier
                     .clickable(
-                        if (isPrevious) actionRunCallback<SkipPreviousAction>()
-                        else actionRunCallback<SkipNextAction>()
+                        if (isPrevious) playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_PREVIOUS)
+                        else playerAction(LocalContext.current, MediaPlaybackService.ACTION_SKIP_NEXT)
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -388,7 +388,7 @@ private fun CornerActionBadge(
             // Shuffle
             Box(
                 modifier = circleModifier
-                    .clickable(actionRunCallback<ToggleShuffleAction>()),
+                    .clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_TOGGLE_SHUFFLE)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -418,7 +418,7 @@ private fun CornerActionBadge(
             val isRepeatActive = repeatMode != 0
             Box(
                 modifier = circleModifier
-                    .clickable(actionRunCallback<ToggleRepeatAction>()),
+                    .clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_TOGGLE_REPEAT)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -443,7 +443,7 @@ private fun CornerActionBadge(
             // Favorite
             Box(
                 modifier = circleModifier
-                    .clickable(actionRunCallback<ToggleFavoriteAction>()),
+                    .clickable(playerAction(LocalContext.current, MediaPlaybackService.ACTION_TOGGLE_FAVORITE)),
                 contentAlignment = Alignment.Center
             ) {
                 Image(

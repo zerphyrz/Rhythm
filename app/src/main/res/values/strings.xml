@@ -326,18 +326,10 @@
     <string name="settings_about_target_sdk">Target SDK</string>
     <string name="settings_about_architecture">Architecture</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">Developer</string>
-    <string name="settings_about_team_desc">Developers building innovative music tools</string>
-    <string name="settings_about_team_chromahub">Team ChromaHub</string>
-    <string name="about_community_group_maintainers">Package Maintainers</string>
-    <string name="about_community_group_collaborators">Collaborators &amp; Contributors</string>
-    <string name="about_community_group_design_testing">Design &amp; Testing</string>
     <string name="settings_about_open_source_libs">Open Source Libraries</string>
     <string name="settings_about_view_dependencies">View Dependencies</string>
     <string name="settings_about_actions">Actions</string>
     <string name="settings_about_check_updates">Check for Updates</string>
-    <string name="settings_about_visit_website">Visit Website</string>
-    <string name="settings_about_view_github">View on GitHub</string>
     <string name="settings_about_report_bug">Report Bug or Suggest Feature</string>
 
 <string name="status_disabled">Disabled</string>
@@ -1946,7 +1938,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Unable to share file</string>
     <string name="playerscreen_select_artist">Select Artist</string>
     <string name="playerscreen_open_artist">Open Artist</string>
-    <string name="aboutscreen_support_development">Support Development</string>
     <string name="aboutscreen_discord_community">Discord Community</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

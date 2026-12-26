@@ -283,18 +283,10 @@
     <string name="settings_about_target_sdk">Ziel-SDK</string>
     <string name="settings_about_architecture">Architektur</string>
     <string name="settings_about_architecture_value">ARM64 &amp; ARM32</string>
-    <string name="settings_about_credits">Entwickler</string>
-    <string name="settings_about_team_desc">Leidenschaftliche Entwickler, die innovative Erlebnisse schaffen</string>
-    <string name="settings_about_team_chromahub">Team ChromaHub</string>
-    <string name="about_community_group_maintainers">Paketbetreuer</string>
-    <string name="about_community_group_collaborators">Mitarbeiter und Mitwirkende</string>
-    <string name="about_community_group_design_testing">Design und Tests</string>
     <string name="settings_about_open_source_libs">Open-Source-Bibliotheken</string>
     <string name="settings_about_view_dependencies">Abhängigkeiten anzeigen</string>
     <string name="settings_about_actions">Aktionen</string>
     <string name="settings_about_check_updates">Nach Updates suchen</string>
-    <string name="settings_about_visit_website">Website besuchen</string>
-    <string name="settings_about_view_github">Ansicht auf GitHub</string>
     <string name="settings_about_report_bug">Fehler melden oder Funktion vorschlagen</string>
     <!-- Settings - Updates -->
     
@@ -1884,7 +1876,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Datei kann nicht freigegeben werden</string>
     <string name="playerscreen_select_artist">Künstler auswählen</string>
     <string name="playerscreen_open_artist">Offener Künstler</string>
-    <string name="aboutscreen_support_development">Unterstützen Sie die Entwicklung</string>
     <string name="aboutscreen_discord_community">Discord-Community</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

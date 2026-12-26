@@ -283,18 +283,10 @@
     <string name="settings_about_target_sdk">টার্গেট SDK</string>
     <string name="settings_about_architecture">স্থাপত্য</string>
     <string name="settings_about_architecture_value">ARM64 এবং ARM32</string>
-    <string name="settings_about_credits">বিকাশকারী</string>
-    <string name="settings_about_team_desc">উত্সাহী বিকাশকারীরা উদ্ভাবনী অভিজ্ঞতা তৈরি করে</string>
-    <string name="settings_about_team_chromahub">দল ChromaHub</string>
-    <string name="about_community_group_maintainers">প্যাকেজ রক্ষণাবেক্ষণকারী</string>
-    <string name="about_community_group_collaborators">সহযোগী ও অবদানকারী</string>
-    <string name="about_community_group_design_testing">ডিজাইন ও টেস্টিং</string>
     <string name="settings_about_open_source_libs">ওপেন সোর্স লাইব্রেরি</string>
     <string name="settings_about_view_dependencies">নির্ভরতা দেখুন</string>
     <string name="settings_about_actions">কর্ম</string>
     <string name="settings_about_check_updates">আপডেটের জন্য চেক করুন</string>
-    <string name="settings_about_visit_website">ওয়েবসাইট দেখুন</string>
-    <string name="settings_about_view_github">GitHub এ দেখুন</string>
     <string name="settings_about_report_bug">বাগ বা সাজেস্ট ফিচার রিপোর্ট করুন</string>
     <!-- Settings - Updates -->
     
@@ -1884,7 +1876,6 @@
     <string name="materialplayerscreen_unable_to_share_file">ফাইল শেয়ার করতে অক্ষম</string>
     <string name="playerscreen_select_artist">শিল্পী নির্বাচন করুন</string>
     <string name="playerscreen_open_artist">ওপেন শিল্পী</string>
-    <string name="aboutscreen_support_development">সাপোর্ট ডেভেলপমেন্ট</string>
     <string name="aboutscreen_discord_community">ডিসকর্ড কমিউনিটি</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

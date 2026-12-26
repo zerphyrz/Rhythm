@@ -283,18 +283,10 @@
     <string name="settings_about_target_sdk">लक्ष्य एसडीके</string>
     <string name="settings_about_architecture">वास्तुकला</string>
     <string name="settings_about_architecture_value">ARM64 और ARM32</string>
-    <string name="settings_about_credits">डेवलपर</string>
-    <string name="settings_about_team_desc">जोशीले डेवलपर्स नवोन्मेषी अनुभव तैयार कर रहे हैं</string>
-    <string name="settings_about_team_chromahub">टीम ChromaHub</string>
-    <string name="about_community_group_maintainers">पैकेज अनुरक्षक</string>
-    <string name="about_community_group_collaborators">सहयोगी और योगदानकर्ता</string>
-    <string name="about_community_group_design_testing">डिजाइन एवं परीक्षण</string>
     <string name="settings_about_open_source_libs">मुक्त स्रोत पुस्तकालय</string>
     <string name="settings_about_view_dependencies">निर्भरताएँ देखें</string>
     <string name="settings_about_actions">क्रियाएँ</string>
     <string name="settings_about_check_updates">अपडेट की जांच करें</string>
-    <string name="settings_about_visit_website">वेबसाइट पर जाएँ</string>
-    <string name="settings_about_view_github">GitHub पर देखें</string>
     <string name="settings_about_report_bug">बग की रिपोर्ट करें या फ़ीचर का सुझाव दें</string>
     <!-- Settings - Updates -->
     
@@ -1884,7 +1876,6 @@
     <string name="materialplayerscreen_unable_to_share_file">फ़ाइल साझा करने में असमर्थ</string>
     <string name="playerscreen_select_artist">कलाकार का चयन करें</string>
     <string name="playerscreen_open_artist">ओपन आर्टिस्ट</string>
-    <string name="aboutscreen_support_development">विकास का समर्थन करें</string>
     <string name="aboutscreen_discord_community">कलह समुदाय</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

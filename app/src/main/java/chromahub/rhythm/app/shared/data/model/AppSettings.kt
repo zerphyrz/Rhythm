@@ -128,6 +128,7 @@ class AppSettings private constructor(context: Context) {
         // Playback Settings
         private const val KEY_GAPLESS_PLAYBACK = "gapless_playback"
         private const val KEY_CROSSFADE = "crossfade"
+        private const val KEY_CROSSFADE_OPT_IN = "crossfade_opt_in"
         private const val KEY_CROSSFADE_DURATION = "crossfade_duration"
         private const val KEY_CROSSFADE_REPEAT_ONE = "crossfade_repeat_one"
         private const val KEY_CROSSFADE_ON_SKIP = "crossfade_on_skip"
@@ -767,7 +768,13 @@ class AppSettings private constructor(context: Context) {
     private val _autoPlayOnLaunch = MutableStateFlow(prefs.getBoolean(KEY_AUTO_PLAY_ON_LAUNCH, false))
     val autoPlayOnLaunch: StateFlow<Boolean> = _autoPlayOnLaunch.asStateFlow()
     
-    private val _crossfade = MutableStateFlow(prefs.getBoolean(KEY_CROSSFADE, true))
+    private val _crossfade = MutableStateFlow(run {
+        // Crossfade used to be on for everyone. Turn it off once; whoever wants it can turn it on again.
+        if (!prefs.getBoolean(KEY_CROSSFADE_OPT_IN, false)) {
+            prefs.edit { remove(KEY_CROSSFADE).putBoolean(KEY_CROSSFADE_OPT_IN, true) }
+        }
+        prefs.getBoolean(KEY_CROSSFADE, false)
+    })
     val crossfade: StateFlow<Boolean> = _crossfade.asStateFlow()
     
     private val _crossfadeDuration = MutableStateFlow(prefs.getFloat(KEY_CROSSFADE_DURATION, 4f))
@@ -5755,7 +5762,7 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
     private fun refreshAllStateFlows() {
         // Playback Settings
         _gaplessPlayback.value = prefs.getBoolean(KEY_GAPLESS_PLAYBACK, true)
-        _crossfade.value = prefs.getBoolean(KEY_CROSSFADE, true)
+        _crossfade.value = prefs.getBoolean(KEY_CROSSFADE, false)
         _crossfadeDuration.value = prefs.getFloat(KEY_CROSSFADE_DURATION, 4f)
         _crossfadeRepeatOne.value = prefs.getBoolean(KEY_CROSSFADE_REPEAT_ONE, true)
         _audioNormalization.value = prefs.getBoolean(KEY_AUDIO_NORMALIZATION, true)

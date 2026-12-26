@@ -301,18 +301,10 @@
     <string name="settings_about_target_sdk">Целевой SDK</string>
     <string name="settings_about_architecture">Архитектура</string>
     <string name="settings_about_architecture_value">ARM64 и ARM32</string>
-    <string name="settings_about_credits">Разработчик</string>
-    <string name="settings_about_team_desc">Увлеченные разработчики, создающие инновационный опыт</string>
-    <string name="settings_about_team_chromahub">Команда ChromaHub</string>
-    <string name="about_community_group_maintainers">Сопровождающие пакетов</string>
-    <string name="about_community_group_collaborators">Соавторы и участники</string>
-    <string name="about_community_group_design_testing">Проектирование и тестирование</string>
     <string name="settings_about_open_source_libs">Библиотеки с открытым исходным кодом</string>
     <string name="settings_about_view_dependencies">Просмотр зависимостей</string>
     <string name="settings_about_actions">Действия</string>
     <string name="settings_about_check_updates">Проверьте наличие обновлений</string>
-    <string name="settings_about_visit_website">Посетите веб-сайт</string>
-    <string name="settings_about_view_github">Посмотреть на GitHub</string>
     <string name="settings_about_report_bug">Сообщить об ошибке или предложить функцию</string>
     <!-- Settings - Updates -->
     
@@ -1914,7 +1906,6 @@
     <string name="materialplayerscreen_unable_to_share_file">Невозможно поделиться файлом</string>
     <string name="playerscreen_select_artist">Выбор исполнителя</string>
     <string name="playerscreen_open_artist">Открыть исполнителя</string>
-    <string name="aboutscreen_support_development">Поддержка развития</string>
     <string name="aboutscreen_discord_community">Сообщество Discord</string>
     <string name="apimanagementsettingsscreen_lyrically">Lyrically</string>
     <string name="apimanagementsettingsscreen_github">GitHub</string>

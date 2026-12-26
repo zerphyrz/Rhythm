@@ -50,6 +50,7 @@ import chromahub.rhythm.app.infrastructure.audio.usb.UsbMixerCandidate
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.infrastructure.service.player.RhythmPlayerEngine
+import chromahub.rhythm.app.infrastructure.service.player.SavedQueue
 import chromahub.rhythm.app.infrastructure.service.player.TransitionController
 import chromahub.rhythm.app.infrastructure.service.player.PreloadController
 import chromahub.rhythm.app.infrastructure.service.player.QueueTimelinePolicy
@@ -116,7 +117,6 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
     @Volatile
     private var rhythmGuardTrackedMediaId: String? = null
     private var lastFavoriteState: Boolean? = null
-    private var lastWidgetSnapshotKey: String? = null
     private var lastHandledPlayerTransitionMediaId: String? = null
     private var lastHandledControllerTransitionMediaId: String? = null
     private var lastPreloadedQueueSnapshot: QueueTimelinePolicy.QueueStructureSnapshot? = null
@@ -470,6 +470,24 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
         )
 
         var instanceForWidgetAndLyricsOnly: MediaPlaybackService? = null
+
+        /** Hands [action] to the running player, or starts the player for it. Call on the main thread. */
+        fun send(context: Context, action: String): Boolean {
+            val service = instanceForWidgetAndLyricsOnly
+            if (service != null && service::player.isInitialized && service.player.mediaItemCount > 0) {
+                service.onStartCommand(Intent(action), 0, 0)
+                return true
+            }
+            return try {
+                androidx.core.content.ContextCompat.startForegroundService(
+                    context, Intent(context, MediaPlaybackService::class.java).setAction(action)
+                )
+                true
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not start the player for $action", e)
+                false
+            }
+        }
         private val _currentPlaybackQuality = MutableStateFlow<PlaybackQualityInfo?>(null)
         val currentPlaybackQuality: StateFlow<PlaybackQualityInfo?> = _currentPlaybackQuality.asStateFlow()
         private val _streamHealthSnapshot = MutableStateFlow(StreamHealthSnapshot())
@@ -984,7 +1002,7 @@ class MediaPlaybackService : MediaLibraryService(), Player.Listener {
                     Log.d(TAG, "Idle grace period elapsed in background; persisting state and stopping MediaPlaybackService")
                     if (appSettings.queuePersistenceEnabled.value) {
                         val currentIndex = player.currentMediaItemIndex
-                        if (currentIndex != C.INDEX_UNSET) {
+                        if (player.mediaItemCount > 0 && currentIndex != C.INDEX_UNSET) {
                             appSettings.setSavedQueueIndex(currentIndex)
                             appSettings.setSavedPlaybackPosition(player.currentPosition)
                         }
@@ -1222,6 +1240,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) updateWidgetFromMediaItem(player.currentMediaItem)
                 if (playbackState == Player.STATE_READY && getPlayerAudioSessionId() != 0) {
                     val currentSessionId = getPlayerAudioSessionId()
                     val needsInit = !audioEffectsInitialized || currentAudioEffectsSessionId != currentSessionId
@@ -1244,6 +1263,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                updateWidgetFromMediaItem(player.currentMediaItem)
                 if (playWhenReady) {
                     cancelIdleShutdown()
                     val now = System.currentTimeMillis()
@@ -1300,7 +1320,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 // Persist playback position when paused and queue persistence is enabled
                 if (!isPlaying && appSettings.queuePersistenceEnabled.value) {
                     val currentIndex = player.currentMediaItemIndex
-                    if (currentIndex != androidx.media3.common.C.INDEX_UNSET) {
+                    if (player.mediaItemCount > 0 && currentIndex != androidx.media3.common.C.INDEX_UNSET) {
                         appSettings.setSavedQueueIndex(currentIndex)
                         appSettings.setSavedPlaybackPosition(player.currentPosition)
                         Log.d(TAG, "Persisted queue index $currentIndex and position ${player.currentPosition} on pause")
@@ -1308,6 +1328,10 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 }
             }
             
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) {
+                updateWidgetFromMediaItem(player.currentMediaItem)
+            }
+
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 if (
                     QueueTimelinePolicy.shouldIgnoreMetadataOnlyTransition(
@@ -2260,9 +2284,54 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     // See: infrastructure/service/player/RhythmPlayerEngine.kt
     // See: infrastructure/service/player/TransitionController.kt
 
-    // Skip debounce state for widget actions
-    private var lastServiceSkipTime = 0L
-    private val SERVICE_SKIP_DEBOUNCE_MS = 400L
+    private var queueRestore: Deferred<Boolean>? = null
+
+    /** Play/pause, next or previous from outside the app. Brings back the last queue if the player is empty. */
+    private fun control(action: String?) {
+        if (!::player.isInitialized) return
+        if (player.mediaItemCount > 0) {
+            applyControl(action)
+            return
+        }
+        val restore = queueRestore?.takeIf { it.isActive }
+            ?: serviceScope.async { restoreSavedQueue() }.also { queueRestore = it }
+        serviceScope.launch {
+            val restored = restore.await()
+            if (restored) applyControl(action)
+            if (!player.playWhenReady) leaveForeground()
+            if (!restored) WidgetUpdater.clearWidget(this@MediaPlaybackService)
+        }
+    }
+
+    private fun applyControl(action: String?) {
+        when (action) {
+            ACTION_PLAY_PAUSE -> androidx.media3.common.util.Util.handlePlayPauseButtonAction(player)
+            ACTION_SKIP_NEXT -> player.seekToNext()
+            ACTION_SKIP_PREVIOUS -> player.seekToPrevious()
+        }
+        updateWidgetFromMediaItem(player.currentMediaItem)
+    }
+
+    private suspend fun restoreSavedQueue(): Boolean {
+        val queue = try {
+            withContext(Dispatchers.IO) { SavedQueue.load(applicationContext, appSettings) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not load the saved queue", e)
+            null
+        }
+        // The app may have filled the player in the meantime.
+        if (player.mediaItemCount > 0) return true
+        if (queue == null) return false
+        player.setMediaItems(queue.items, queue.index, queue.positionMs)
+        player.prepare()
+        return true
+    }
+
+    private fun leaveForeground() {
+        androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE)
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "Service started with command: ${intent?.action}")
@@ -2360,42 +2429,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
                 val diagnostics = getEqualizerDiagnostics()
                 Log.i(TAG, diagnostics)
             }
-            ACTION_PLAY_PAUSE -> {
-                Log.d(TAG, "Widget play/pause action")
-                if (player.isPlaying) {
-                    player.pause()
-                } else {
-                    player.play()
-                }
-                // Update widget immediately after action
-                updateWidgetFromMediaItem(player.currentMediaItem)
-            }
-            ACTION_SKIP_NEXT -> {
-                Log.d(TAG, "Widget skip next action")
-                val currentTime = System.currentTimeMillis()
-                if (currentTime - lastServiceSkipTime >= SERVICE_SKIP_DEBOUNCE_MS) {
-                    lastServiceSkipTime = currentTime
-                    player.seekToNext()
-                    // Update widget immediately after action
-                    serviceScope.launch {
-                        kotlinx.coroutines.delay(100) // Small delay for track change
-                        updateWidgetFromMediaItem(player.currentMediaItem)
-                    }
-                }
-            }
-            ACTION_SKIP_PREVIOUS -> {
-                Log.d(TAG, "Widget skip previous action")
-                val currentTime = System.currentTimeMillis()
-                if (currentTime - lastServiceSkipTime >= SERVICE_SKIP_DEBOUNCE_MS) {
-                    lastServiceSkipTime = currentTime
-                    player.seekToPrevious()
-                    // Update widget immediately after action
-                    serviceScope.launch {
-                        kotlinx.coroutines.delay(100) // Small delay for track change
-                        updateWidgetFromMediaItem(player.currentMediaItem)
-                    }
-                }
-            }
+            ACTION_PLAY_PAUSE, ACTION_SKIP_NEXT, ACTION_SKIP_PREVIOUS -> control(intent.action)
             ACTION_TOGGLE_FAVORITE -> {
                 Log.d(TAG, "Widget toggle favorite action")
                 toggleCurrentSongFavorite()
@@ -2479,21 +2513,17 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             }
         }
         
-        // If an external trigger (such as widget or tile) started this service via startForegroundService
-        // while playback is paused or stopped, satisfy the Android OS contract to avoid ForegroundServiceDidNotStartInTimeException.
-        if (::player.isInitialized && !player.isPlaying) {
+        // A widget or tile that starts the service expects a foreground notification within seconds. With
+        // songs in the player the media notification is already there, and must not be replaced.
+        if (::player.isInitialized && player.mediaItemCount == 0) {
             when (intent?.action) {
                 ACTION_PLAY_PAUSE, ACTION_SKIP_NEXT, ACTION_SKIP_PREVIOUS,
                 ACTION_TOGGLE_FAVORITE, ACTION_TOGGLE_SHUFFLE, ACTION_TOGGLE_REPEAT -> {
-                    try {
-                        startForegroundWithNotification(
-                            getString(chromahub.rhythm.app.R.string.service_rhythm_music),
-                            getString(chromahub.rhythm.app.R.string.service_ready)
-                        )
-                        androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE)
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Could not satisfy foreground contract for action: ${intent.action}", e)
-                    }
+                    startForegroundWithNotification(
+                        getString(chromahub.rhythm.app.R.string.service_rhythm_music),
+                        getString(chromahub.rhythm.app.R.string.service_ready)
+                    )
+                    if (queueRestore?.isActive != true) leaveForeground()
                 }
             }
         }
@@ -2825,7 +2855,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
         // Persist final playback position and index on destroy
         if (::player.isInitialized && appSettings.queuePersistenceEnabled.value) {
             val currentIndex = player.currentMediaItemIndex
-            if (currentIndex != androidx.media3.common.C.INDEX_UNSET) {
+            if (player.mediaItemCount > 0 && currentIndex != androidx.media3.common.C.INDEX_UNSET) {
                 appSettings.setSavedQueueIndex(currentIndex)
                 appSettings.setSavedPlaybackPosition(player.currentPosition)
                 Log.d(TAG, "Persisted queue index $currentIndex and position ${player.currentPosition} on service destroy")
@@ -2923,6 +2953,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
             release()
             mediaSession = null
         }
+        if (SavedQueue.exists(appSettings)) WidgetUpdater.setPlaying(applicationContext, false)
         super.onDestroy()
     }
 
@@ -3387,7 +3418,7 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
 
         if (appSettings.queuePersistenceEnabled.value) {
             val currentIndex = player.currentMediaItemIndex
-            if (currentIndex != C.INDEX_UNSET) {
+            if (player.mediaItemCount > 0 && currentIndex != C.INDEX_UNSET) {
                 appSettings.setSavedQueueIndex(currentIndex)
                 // Reset position to 0L only when transitioning automatically to the next track.
                 // Do NOT wipe saved position on playlist change or seek (e.g. queue restoration).
@@ -3738,52 +3769,24 @@ notificationManager.createNotificationChannel(sleepTimerChannel)
     }
     
     private fun updateWidgetFromMediaItem(mediaItem: MediaItem?) {
-        if (!appSettings.widgetAutoUpdate.value) {
-            return
-        }
-        if (mediaItem != null) {
-            val song = convertMediaItemToSong(mediaItem)
-            if (song != null) {
-                val isFavorite = isCurrentSongFavorite()
-                val hasPrevious = player.hasPreviousMediaItem()
-                val hasNext = player.hasNextMediaItem()
-                val isShuffleEnabled = player.shuffleModeEnabled
-                val repeatMode = player.repeatMode
-                val snapshotKey = buildString {
-                    append(song.id)
-                    append('|')
-                    append(player.isPlaying)
-                    append('|')
-                    append(hasPrevious)
-                    append('|')
-                    append(hasNext)
-                    append('|')
-                    append(isFavorite)
-                    append('|')
-                    append(isShuffleEnabled)
-                    append('|')
-                    append(repeatMode)
-                }
-
-                if (snapshotKey == lastWidgetSnapshotKey) {
-                    return
-                }
-                lastWidgetSnapshotKey = snapshotKey
-
-                WidgetUpdater.updateWidget(this, song, player.isPlaying, hasPrevious, hasNext, isFavorite, isShuffleEnabled, repeatMode)
-            } else {
-                if (lastWidgetSnapshotKey == "empty|false") {
-                    return
-                }
-                lastWidgetSnapshotKey = "empty|false"
-                WidgetUpdater.updateWidget(this, null, false)
-            }
+        if (!appSettings.widgetAutoUpdate.value) return
+        val song = mediaItem?.let(::convertMediaItemToSong)
+        if (song != null) {
+            WidgetUpdater.updateWidget(
+                context = this,
+                song = song,
+                isPlaying = isPlaybackActiveForBroadcast(player),
+                hasPrevious = player.hasPreviousMediaItem(),
+                hasNext = player.hasNextMediaItem(),
+                isFavorite = isCurrentSongFavorite(),
+                isShuffleEnabled = player.shuffleModeEnabled,
+                repeatMode = player.repeatMode
+            )
+        } else if (SavedQueue.exists(appSettings)) {
+            // The player is empty but can continue where it stopped, so the song stays on the widget.
+            WidgetUpdater.setPlaying(this, queueRestore?.isActive == true)
         } else {
-            if (lastWidgetSnapshotKey == "empty|false") {
-                return
-            }
-            lastWidgetSnapshotKey = "empty|false"
-            WidgetUpdater.updateWidget(this, null, false)
+            WidgetUpdater.clearWidget(this)
         }
     }
 
