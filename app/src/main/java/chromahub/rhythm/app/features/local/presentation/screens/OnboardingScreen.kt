@@ -150,6 +150,7 @@ import chromahub.rhythm.app.util.StoragePathUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.shared.presentation.components.player.MINI_PLAYER_THEMES
 import chromahub.rhythm.app.shared.data.model.AlbumViewType
 import chromahub.rhythm.app.shared.data.model.ArtistViewType
 import chromahub.rhythm.app.shared.data.model.AppSettings
@@ -4534,12 +4535,10 @@ private fun PlayerStyleQuickPickCard(appSettings: AppSettings) {
                         Spacer(modifier = Modifier.height(10.dp))
                         ExpressiveButtonGroup(
                             items = themeOptions,
-                            selectedIndex = if (miniPlayerThemeId == "EXPRESSIVE") 1 else 0,
+                            selectedIndex = MINI_PLAYER_THEMES.indexOf(miniPlayerThemeId).coerceAtLeast(0),
                             onItemClick = { index ->
                                 HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                                appSettings.setMiniPlayerThemeId(
-                                    if (index == 0) "MATERIAL" else "EXPRESSIVE"
-                                )
+                                appSettings.setMiniPlayerThemeId(MINI_PLAYER_THEMES[index])
                             },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -8787,17 +8786,14 @@ private fun PlayerThemeSettingsSection(
                             Spacer(modifier = Modifier.height(12.dp))
                             ExpressiveButtonGroup(
                                 items = listOf(
+                                    context.getString(R.string.app_name),
                                     context.getString(R.string.theme_rhythm),
                                     context.getString(R.string.theme_expressive)
                                 ),
-                                selectedIndex = if (miniIsExpressive) 1 else 0,
+                                selectedIndex = MINI_PLAYER_THEMES.indexOf(miniPlayerThemeId).coerceAtLeast(0),
                                 onItemClick = { index ->
                                     HapticUtils.performHapticFeedback(context, haptic, HapticType.HEAVY)
-                                    if (index == 1) {
-                                        appSettings.setMiniPlayerThemeId("EXPRESSIVE")
-                                    } else {
-                                        appSettings.setMiniPlayerThemeId("MATERIAL")
-                                    }
+                                    appSettings.setMiniPlayerThemeId(MINI_PLAYER_THEMES[index])
                                 },
                                 modifier = Modifier.fillMaxWidth()
                             )

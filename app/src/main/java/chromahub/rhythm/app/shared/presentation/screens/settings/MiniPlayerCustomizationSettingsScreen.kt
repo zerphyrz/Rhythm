@@ -13,6 +13,7 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SheetAda
 
 
 import chromahub.rhythm.app.ui.LocalMiniPlayerPadding
+import chromahub.rhythm.app.shared.presentation.components.player.MINI_PLAYER_THEMES
 import androidx.compose.foundation.layout.PaddingValues
 import chromahub.rhythm.app.shared.presentation.components.icons.RhythmIcons
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
@@ -221,17 +222,14 @@ fun MiniPlayerCustomizationSettingsScreen(onBackClick: () -> Unit) {
                                     Spacer(modifier = Modifier.height(12.dp))
                                     ExpressiveButtonGroup(
                                         items = listOf(
+                                            stringResource(R.string.app_name),
                                             stringResource(R.string.theme_rhythm),
                                             stringResource(R.string.theme_expressive)
                                         ),
-                                        selectedIndex = if (miniPlayerThemeId == "EXPRESSIVE") 1 else 0,
+                                        selectedIndex = MINI_PLAYER_THEMES.indexOf(miniPlayerThemeId).coerceAtLeast(0),
                                         onItemClick = { index ->
                                             HapticUtils.performHapticFeedback(context, haptics, HapticType.HEAVY)
-                                            if (index == 1) {
-                                                appSettings.setMiniPlayerThemeId("EXPRESSIVE")
-                                            } else {
-                                                appSettings.setMiniPlayerThemeId("MATERIAL")
-                                            }
+                                            appSettings.setMiniPlayerThemeId(MINI_PLAYER_THEMES[index])
                                         },
                                         modifier = Modifier.fillMaxWidth()
                                     )

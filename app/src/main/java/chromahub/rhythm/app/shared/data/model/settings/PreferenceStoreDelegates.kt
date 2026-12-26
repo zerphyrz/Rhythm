@@ -9,6 +9,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import chromahub.rhythm.app.features.zeromix.ZeroMixDefaults
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
@@ -135,7 +136,7 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
     private val _karaokeCanvasEnabled = BooleanPref("karaoke_canvas_enabled", true)
     private val _instrumentalBreakThresholdMs = LongPref("instrumental_break_threshold_ms", 8000L)
     private val _statusBarTickerEnabled = BooleanPref("status_bar_ticker_lyrics_enabled", false)
-    private val _rhythmThemesMode = StringPref("rhythm_themes_mode", "AUTO")
+    private val _rhythmThemesMode = StringPref("rhythm_themes_mode", "OFF")
     private val _rhythmThemesSelectedId = StringPref("rhythm_themes_selected_id", "doom")
     private val _rhythmThemesBlendMode = StringPref("rhythm_themes_blend_mode", "FULL_PALETTE")
     private val _rhythmThemesEffectsEnabled = BooleanPref("rhythm_themes_effects_enabled", true)
@@ -148,6 +149,22 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
     val rhythmThemesSelectedId = _rhythmThemesSelectedId.state
     val rhythmThemesBlendMode = _rhythmThemesBlendMode.state
     val rhythmThemesEffectsEnabled = _rhythmThemesEffectsEnabled.state
+
+    private val _accentColor = IntPref("zeromix_accent_color", ZeroMixDefaults.ACCENT)
+    private val _highlightColor = IntPref("zeromix_highlight_color", ZeroMixDefaults.HIGHLIGHT)
+    private val _highlightAlpha = FloatPref("zeromix_highlight_alpha", ZeroMixDefaults.HIGHLIGHT_ALPHA)
+    val accentColor = _accentColor.state
+    val highlightColor = _highlightColor.state
+    val highlightAlpha = _highlightAlpha.state
+    fun setAccentColor(argb: Int) = _accentColor.set(argb)
+    fun setHighlightColor(argb: Int) = _highlightColor.set(argb)
+    private val _albumSort = StringPref("zeromix_album_sort", "NAME")
+    private val _artistSort = StringPref("zeromix_artist_sort", "NAME")
+    val albumSort = _albumSort.state
+    val artistSort = _artistSort.state
+    fun setAlbumSort(sort: String) = _albumSort.set(sort)
+    fun setArtistSort(sort: String) = _artistSort.set(sort)
+    fun setHighlightAlpha(alpha: Float) = _highlightAlpha.set(alpha.coerceIn(0f, 1f))
 
     fun setAgslFluidBackdropEnabled(enabled: Boolean) = _agslFluidBackdropEnabled.set(enabled)
     fun setKaraokeCanvasEnabled(enabled: Boolean) = _karaokeCanvasEnabled.set(enabled)
@@ -167,6 +184,11 @@ class UiPreferencesStore(prefs: SharedPreferences) : PreferenceStoreBase(prefs) 
         _rhythmThemesSelectedId.reload()
         _rhythmThemesBlendMode.reload()
         _rhythmThemesEffectsEnabled.reload()
+        _accentColor.reload()
+        _highlightColor.reload()
+        _highlightAlpha.reload()
+        _albumSort.reload()
+        _artistSort.reload()
     }
 }
 

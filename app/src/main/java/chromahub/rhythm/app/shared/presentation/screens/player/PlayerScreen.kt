@@ -78,7 +78,7 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.QueueBot
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongInfoBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaybackPitchDialog
 import chromahub.rhythm.app.shared.presentation.components.dialogs.PlaybackSpeedDialog
-import chromahub.rhythm.app.shared.presentation.components.bottomsheets.PlaybackSpeedAndPitchBottomSheet
+import chromahub.rhythm.app.features.zeromix.SpeedChangerDialog
 import chromahub.rhythm.app.shared.presentation.components.player.ExpressiveBottomButtonsOrderBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.player.SleepTimerBottomSheetNew
 import chromahub.rhythm.app.shared.presentation.components.lyrics.LyricsEditorBottomSheet
@@ -796,20 +796,16 @@ fun PlayerScreen(
         }
 
         if (showPlaybackSpeedDialog || showPlaybackPitchDialog) {
-            PlaybackSpeedAndPitchBottomSheet(
-                currentSpeed = playbackSpeed,
-                currentPitch = playbackPitch,
-                syncEnabled = syncSpeedAndPitch,
-                onSyncChange = { appSettings.setSyncSpeedAndPitch(it) },
+            SpeedChangerDialog(
+                viewModel = musicViewModel,
                 onDismiss = {
                     showPlaybackSpeedDialog = false
                     showPlaybackPitchDialog = false
                 },
-                onSave = { speed, pitch ->
-                    musicViewModel.setPlaybackSpeed(speed)
-                    musicViewModel.setPlaybackPitch(pitch)
+                onOpenEqualizer = {
                     showPlaybackSpeedDialog = false
                     showPlaybackPitchDialog = false
+                    navController.navigate(Screen.Equalizer.route) { launchSingleTop = true }
                 }
             )
         }

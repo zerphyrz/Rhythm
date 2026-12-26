@@ -63,7 +63,23 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.MaterialTheme
+import chromahub.rhythm.app.features.zeromix.SongCollection
+import chromahub.rhythm.app.features.zeromix.ZeroMixBottomBar
+import chromahub.rhythm.app.features.zeromix.ZeroMixCollectionScreen
+import chromahub.rhythm.app.features.zeromix.ZeroMixDimens
+import chromahub.rhythm.app.features.zeromix.ZeroMixDrawer
+import chromahub.rhythm.app.features.zeromix.ZeroMixDrawerDestinations
+import chromahub.rhythm.app.features.zeromix.ZeroMixFoldersScreen
+import chromahub.rhythm.app.features.zeromix.ZeroMixHome
+import chromahub.rhythm.app.features.zeromix.ZeroMixLibrary
+import chromahub.rhythm.app.features.zeromix.ZeroMixNavigator
+import chromahub.rhythm.app.features.zeromix.ZeroMixTab
+import chromahub.rhythm.app.shared.presentation.components.player.ZEROMIX_MINI_PLAYER
+import chromahub.rhythm.app.shared.presentation.components.player.miniPlayerGapFor
+import chromahub.rhythm.app.shared.presentation.components.player.miniPlayerHeightFor
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -254,6 +270,17 @@ private fun libraryTabFromId(tabId: String?): LibraryTab {
         "EXPLORER" -> LibraryTab.EXPLORER
         else -> LibraryTab.SONGS
     }
+}
+
+private const val ZEROMIX_FOLDERS_ROUTE = "zeromix_folders"
+private const val ZEROMIX_COLLECTION_ROUTE = "zeromix_songs"
+
+private fun LibraryTab.toZeroMixTab(): ZeroMixTab? = when (this) {
+    LibraryTab.SONGS -> ZeroMixTab.SONGS
+    LibraryTab.ALBUMS -> ZeroMixTab.ALBUMS
+    LibraryTab.PLAYLISTS -> ZeroMixTab.PLAYLISTS
+    LibraryTab.ARTISTS -> ZeroMixTab.ARTISTS
+    else -> null
 }
 
 sealed class Screen(val route: String) {
@@ -554,10 +581,17 @@ fun LocalNavigation(
     // Default landing screen
     val defaultScreen by appSettings.defaultScreen.collectAsState()
     val floatingNavigationBar by appSettings.floatingNavigationBar.collectAsState()
-    val startDestination = when (defaultScreen) {
-        "library" -> Screen.Library.createRoute(firstVisibleLibraryTab)
+    // The library on this device has its own screens; streaming services keep theirs.
+    val zeroMix = !isStreamingMode
+    val startDestination = when {
+        zeroMix -> Screen.Home.route
+        defaultScreen == "library" -> Screen.Library.createRoute(firstVisibleLibraryTab)
         else -> Screen.Home.route
     }
+    var zeroMixTab by rememberSaveable {
+        mutableStateOf(firstVisibleLibraryTab.toZeroMixTab()?.takeIf { defaultScreen == "library" } ?: ZeroMixTab.HOME)
+    }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
 
     var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -687,8 +721,10 @@ fun LocalNavigation(
             currentRoute == Screen.Settings.route ||
             currentRoute == Screen.RhythmStats.route
     }
-    val showBottomNav = remember(currentRoute, floatingNavigationBar) {
-        if (floatingNavigationBar) {
+    val showBottomNav = remember(currentRoute, floatingNavigationBar, zeroMix) {
+        if (zeroMix) {
+            currentRoute == Screen.Home.route
+        } else if (floatingNavigationBar) {
             currentRoute == Screen.Home.route || isLibraryRoute
         } else {
             currentRoute == Screen.Home.route ||
@@ -705,8 +741,10 @@ fun LocalNavigation(
             !isMiniPlayerDismissed &&
             effectiveAnchorRoute != Screen.Search.route &&
             effectiveAnchorRoute != Screen.ReRhythm.route
-    val effectiveShowBottomNav = remember(effectiveAnchorRoute, floatingNavigationBar) {
-        if (floatingNavigationBar) {
+    val effectiveShowBottomNav = remember(effectiveAnchorRoute, floatingNavigationBar, zeroMix) {
+        if (zeroMix) {
+            effectiveAnchorRoute == Screen.Home.route
+        } else if (floatingNavigationBar) {
             effectiveAnchorRoute == Screen.Home.route || effectiveIsLibraryRoute
         } else {
             effectiveAnchorRoute == Screen.Home.route ||
@@ -717,7 +755,11 @@ fun LocalNavigation(
     
     val systemNavBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val miniPlayerBottomPadding by animateDpAsState(
-        targetValue = if (!isTablet) {
+        targetValue = if (zeroMix) {
+            val miniPlayer = if (effectiveShowMiniPlayer) miniPlayerHeightFor(miniPlayerThemeId) + miniPlayerGapFor(miniPlayerThemeId) else 0.dp
+            val bottomBar = if (effectiveShowBottomNav) ZeroMixDimens.BottomBarHeight else 0.dp
+            miniPlayer + bottomBar + systemNavBarPadding
+        } else if (!isTablet) {
             val miniPlayerHeight = if (miniPlayerThemeId == "EXPRESSIVE") 84.dp else 96.dp
             val bottomNavigationHeight = if (floatingNavigationBar) MusicDimensions.bottomNavigationHeight else 80.dp
             val basePadding = when {
@@ -770,7 +812,22 @@ fun LocalNavigation(
         SongShareHost(
             lyricsResolver = { song -> viewModel.fetchLyricsForPreviewSong(song) }
         ) {
-        if (isTablet) {
+        ZeroMixDrawer(
+            state = drawerState,
+            enabled = zeroMix && currentRoute == Screen.Home.route,
+            viewModel = viewModel,
+            destinations = remember(navController) {
+                ZeroMixDrawerDestinations(
+                    library = {},
+                    songs = { zeroMixTab = ZeroMixTab.SONGS },
+                    folders = { navController.navigate(ZEROMIX_FOLDERS_ROUTE) { launchSingleTop = true } },
+                    equalizer = { navController.navigate(Screen.Equalizer.route) { launchSingleTop = true } },
+                    settings = { navController.navigate(Screen.Settings.route) { launchSingleTop = true } },
+                    about = { navController.navigate(Screen.TunerAbout.route) { launchSingleTop = true } }
+                )
+            }
+        ) {
+        if (isTablet && !zeroMix) {
             val showDockedRail = showNavBar && !floatingNavigationBar
             val tabletContainerColor = MaterialTheme.colorScheme.surfaceContainer
             Box(
@@ -959,8 +1016,13 @@ fun LocalNavigation(
                 onToggleFavorite = onToggleFavorite,
                 onSeek = onSeek,
                 onLyricsSeek = onLyricsSeek,
-                streamingMusicViewModel = streamingMusicViewModel
+                streamingMusicViewModel = streamingMusicViewModel,
+                zeroMix = zeroMix,
+                zeroMixTab = zeroMixTab,
+                onZeroMixTabChange = { zeroMixTab = it },
+                onOpenMenu = { coroutineScope.launch { drawerState.open() } }
             )
+        }
         }
         }
     }
@@ -1042,7 +1104,11 @@ private fun LocalNavigationContent(
     onToggleFavorite: () -> Unit,
     onSeek: (Float) -> Unit,
     onLyricsSeek: (Long) -> Unit,
-    streamingMusicViewModel: StreamingMusicViewModel
+    streamingMusicViewModel: StreamingMusicViewModel,
+    zeroMix: Boolean = false,
+    zeroMixTab: ZeroMixTab = ZeroMixTab.HOME,
+    onZeroMixTabChange: (ZeroMixTab) -> Unit = {},
+    onOpenMenu: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -1339,6 +1405,36 @@ private fun LocalNavigationContent(
     val bottomNavIconOnly by appSettings.bottomNavIconOnly.collectAsState()
     val respectAlbumOnPlay by appSettings.respectAlbumOnPlay.collectAsState()
 
+    val zeroMixLibrary = ZeroMixLibrary(
+        songs = displaySongs,
+        albums = displayAlbums,
+        artists = displayArtists,
+        playlists = displayPlaylists,
+        recentlyPlayed = recentlyPlayed,
+        currentSong = currentSong,
+        isPlaying = isPlaying
+    )
+    val zeroMixNavigator = ZeroMixNavigator(
+        openMenu = onOpenMenu,
+        openSearch = { navigateToTopLevel(Screen.Search.route) },
+        openAlbum = { album ->
+            if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingAlbum(album, streamingAlbumIds, streamingSongIds)) {
+                navController.navigate(StreamingRoutes.album(album.id, album.title)) { launchSingleTop = true }
+            } else {
+                navController.navigate(Screen.AlbumDetail.createRoute(album.id, album.title))
+            }
+        },
+        openArtist = { artist ->
+            if (unifiedLibraryEnabled && UnifiedLibraryMerger.isStreamingArtist(artist, streamingArtistIds)) {
+                navController.navigate(StreamingRoutes.artist(artist.id, artist.name)) { launchSingleTop = true }
+            } else {
+                navController.navigate(Screen.ArtistDetail.createRoute(artist.name))
+            }
+        },
+        openPlaylist = { playlist -> navController.navigate(Screen.PlaylistDetail.createRoute(playlist.id)) },
+        openCollection = { collection -> navController.navigate("$ZEROMIX_COLLECTION_ROUTE/${collection.name}") }
+    )
+
     Scaffold(
         modifier = modifier,
         snackbarHost = {},
@@ -1352,6 +1448,9 @@ private fun LocalNavigationContent(
             val systemNavBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val miniPlayerBottomOffset by animateDpAsState(
                 targetValue = when {
+                    zeroMix && effectiveShowBottomNav ->
+                        ZeroMixDimens.BottomBarHeight + miniPlayerGapFor(miniPlayerThemeId) + systemNavBarPadding
+                    zeroMix -> miniPlayerGapFor(miniPlayerThemeId) + systemNavBarPadding
                     effectiveShowBottomNav -> MusicDimensions.bottomNavigationHeight + 12.dp + systemNavBarPadding
                     effectiveAnchorRoute == Screen.Search.route -> 88.dp + systemNavBarPadding
                     else -> 8.dp + systemNavBarPadding
@@ -1363,7 +1462,7 @@ private fun LocalNavigationContent(
                 label = "local_miniplayer_bottom_offset"
             )
 
-            val miniPlayerHeight = if (miniPlayerThemeId == "EXPRESSIVE") 84.dp else 110.dp
+            val miniPlayerHeight = miniPlayerHeightFor(miniPlayerThemeId)
             val gradientHeight by animateDpAsState(
                 targetValue = when {
                     effectiveShowBottomNav && effectiveShowMiniPlayer -> MusicDimensions.bottomNavigationHeight + 16.dp + miniPlayerHeight + 32.dp
@@ -1382,7 +1481,7 @@ private fun LocalNavigationContent(
                 modifier = Modifier
                     .fillMaxWidth()
             ) {
-                if (gradientHeight > 0.dp && !isTablet) {
+                if (gradientHeight > 0.dp && !isTablet && !zeroMix) {
                     val systemNavBarPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     Box(
                         modifier = Modifier
@@ -1408,6 +1507,17 @@ private fun LocalNavigationContent(
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter)
                 ) {
+
+                if (miniPlayerThemeId == ZEROMIX_MINI_PLAYER && showMiniPlayer && !showBottomNav) {
+                    // Continues the mini player behind the system navigation bar.
+                    Spacer(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(systemNavBarPadding)
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                    )
+                }
 
                 // Global RhythmPlayerSheet
                 val showPlayerSheet = currentSong != null && (showMiniPlayer || currentRoute == Screen.Player.route)
@@ -1612,7 +1722,9 @@ private fun LocalNavigationContent(
                         )
                     )
                 ) {
-                    if (floatingNavigationBar) {
+                    if (zeroMix) {
+                        ZeroMixBottomBar(zeroMixTab, onZeroMixTabChange)
+                    } else if (floatingNavigationBar) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -2089,6 +2201,10 @@ private fun LocalNavigationContent(
                         fadeOut(animationSpec = tween(200))
                     }
                 ) {
+                    if (zeroMix) {
+                        ZeroMixHome(zeroMixTab, onZeroMixTabChange, zeroMixLibrary, viewModel, appSettings, zeroMixNavigator)
+                        return@composable
+                    }
                     HomeScreen(
                             musicViewModel = viewModel,
                             songs = displaySongs,
@@ -2259,6 +2375,21 @@ private fun LocalNavigationContent(
                                 streamingMusicViewModel.playQueue(queue, 0, true)
                             }
                         )
+                }
+
+                composable(ZEROMIX_FOLDERS_ROUTE) {
+                    ZeroMixFoldersScreen(zeroMixLibrary, viewModel, appSettings, zeroMixNavigator, navigateBackOrToLanding)
+                }
+
+                composable(
+                    route = "$ZEROMIX_COLLECTION_ROUTE/{collection}",
+                    arguments = listOf(navArgument("collection") { type = NavType.StringType })
+                ) { entry ->
+                    val name = entry.arguments?.getString("collection")
+                    val collection = SongCollection.entries.firstOrNull { it.name == name } ?: SongCollection.HISTORY
+                    ZeroMixCollectionScreen(
+                        collection, zeroMixLibrary, viewModel, appSettings, zeroMixNavigator, navigateBackOrToLanding
+                    )
                 }
 
                 composable(
@@ -3848,6 +3979,17 @@ private fun LocalNavigationContent(
                 ) {
                     val tabArg = it.arguments?.getString("tab") ?: "songs"
                     val initialTab = libraryTabFromId(tabArg)
+                    val homeTab = initialTab.toZeroMixTab()
+                    if (zeroMix && homeTab != null) {
+                        // These lists are tabs of the home screen.
+                        LaunchedEffect(homeTab) {
+                            onZeroMixTabChange(homeTab)
+                            if (!navController.popBackStack(Screen.Home.route, inclusive = false)) {
+                                navController.navigate(Screen.Home.route) { launchSingleTop = true }
+                            }
+                        }
+                        return@composable
+                    }
 
                     LibraryScreen(
                         songs = displaySongs,

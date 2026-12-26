@@ -27,6 +27,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import chromahub.rhythm.app.features.zeromix.ZeroMixDefaults
+import chromahub.rhythm.app.features.zeromix.zeroMixColorScheme
+import chromahub.rhythm.app.shared.data.model.AppSettings
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -274,6 +277,12 @@ fun RhythmTheme(
     val isDoomTakeoverActive by RhythmThemeEffectTrigger.isDoomTakeoverActive.collectAsState()
     val activeDoomVariantIndex by RhythmThemeEffectTrigger.activeDoomVariantIndex.collectAsState()
 
+    val accentColor = if (view.isInEditMode) {
+        ZeroMixDefaults.ACCENT
+    } else {
+        remember(context) { AppSettings.getInstance(context).uiPrefs.accentColor }.collectAsState().value
+    }
+
     var currentDate by remember {
         mutableStateOf(
             if (view.isInEditMode) LocalDate.of(2026, 12, 1) else LocalDate.now()
@@ -322,9 +331,11 @@ fun RhythmTheme(
     val colorScheme = remember(
         darkTheme, amoledTheme, dynamicColor, customColorScheme,
         colorSource, extractedAlbumColorsJson, expressiveColors, themeIntensity,
-        activeDynamicTheme, activeDoomVariantIndex
+        activeDynamicTheme, activeDoomVariantIndex, accentColor
     ) {
+        val accentOnly = colorSource == ZeroMixDefaults.COLOR_SOURCE && !dynamicColor
         val rawBaseScheme = when {
+            accentOnly -> zeroMixColorScheme(Color(accentColor), darkTheme, amoledTheme)
             // Album art colors take highest priority when available
             colorSource == "ALBUM_ART" && extractedAlbumColorsJson != null -> {
                 getAlbumArtColorScheme(extractedAlbumColorsJson, darkTheme, themeIntensity)
@@ -387,7 +398,9 @@ fun RhythmTheme(
         }
 
         // Apply AMOLED theme modifications if enabled and in dark mode
-        if (amoledTheme && darkTheme) {
+        if (accentOnly) {
+            baseScheme
+        } else if (amoledTheme && darkTheme) {
             expressiveScheme.copy(
                 background = Color.Black,
                 surface = Color.Black,

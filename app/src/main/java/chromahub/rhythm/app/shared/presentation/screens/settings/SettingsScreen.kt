@@ -131,6 +131,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.mutableIntStateOf
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.features.zeromix.SettingsGroup
+import chromahub.rhythm.app.features.zeromix.ZeroMixSettingsGroupScreen
+import chromahub.rhythm.app.features.zeromix.ZeroMixSettingsRoutes
+import chromahub.rhythm.app.features.zeromix.ZeroMixSettingsScreen
+import chromahub.rhythm.app.features.zeromix.ZeroMixThemeScreen
 import chromahub.rhythm.app.BuildConfig
 import chromahub.rhythm.app.shared.presentation.components.common.CollapsibleHeaderScreen
 import chromahub.rhythm.app.ui.utils.LazyListStateSaver
@@ -832,9 +837,6 @@ fun SettingsScreenWrapper(
     navController: androidx.navigation.NavController,
     musicViewModel: MusicViewModel
 ) {
-    val isTablet = windowScreenWidthDp() >= 600
-    val isLandscapeTablet = isTablet && windowScreenWidthDp() > windowScreenHeightDp()
-
     var routeStack by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var showSleepTimerBottomSheet by rememberSaveable { mutableStateOf(false) }
     val currentSong by musicViewModel.currentSong.collectAsState()
@@ -906,347 +908,183 @@ fun SettingsScreenWrapper(
         }
     }
 
-    if (isLandscapeTablet) {
-        // Tablet layout: Master-detail with settings always visible on left
-        Row(modifier = Modifier.fillMaxSize()) {
-            // Master pane - always visible settings list
-            Surface(
-                modifier = Modifier
-                    .weight(0.35f)
-                    .fillMaxHeight(),
-            ) {
-                SettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = { route ->
-                        if (route == SettingsRoutes.RHYTHM_STATS || route == SettingsRoutes.EQUALIZER || route == SettingsRoutes.VIPER || route == SettingsRoutes.SLEEP_TIMER) {
-                            onNavigateToSubsetting(route)
-                        } else {
-                            routeStack = listOf(route)
-                        }
-                    },
-                    scrollState = mainSettingsScrollState,
-                    isTablet = true
+    AnimatedContent(
+        targetState = routeStack,
+        transitionSpec = {
+            val isBacking = targetState.size < initialState.size
+            if (!isBacking && targetState.isNotEmpty()) {
+                slideInHorizontally(
+                    initialOffsetX = { it },
+                    animationSpec = tween(
+                        durationMillis = 400,
+                        easing = androidx.compose.animation.core.EaseOutCubic
+                    )
+                ) + fadeIn(
+                    animationSpec = tween(
+                        durationMillis = 350,
+                        delayMillis = 50
+                    )
+                ) + scaleIn(
+                    initialScale = 0.92f,
+                    animationSpec = tween(
+                        durationMillis = 400,
+                        easing = androidx.compose.animation.core.EaseOutCubic
+                    )
+                ) togetherWith
+                slideOutHorizontally(
+                    targetOffsetX = { -it / 4 },
+                    animationSpec = tween(
+                        durationMillis = 350,
+                        easing = androidx.compose.animation.core.EaseInCubic
+                    )
+                ) + fadeOut(
+                    animationSpec = tween(durationMillis = 250)
+                ) + scaleOut(
+                    targetScale = 0.95f,
+                    animationSpec = tween(
+                        durationMillis = 350,
+                        easing = androidx.compose.animation.core.EaseInCubic
+                    )
+                )
+            } else {
+                slideInHorizontally(
+                    initialOffsetX = { -it / 4 },
+                    animationSpec = tween(
+                        durationMillis = 400,
+                        easing = androidx.compose.animation.core.EaseOutCubic
+                    )
+                ) + fadeIn(
+                    animationSpec = tween(
+                        durationMillis = 350,
+                        delayMillis = 50
+                    )
+                ) + scaleIn(
+                    initialScale = 0.95f,
+                    animationSpec = tween(
+                        durationMillis = 400,
+                        easing = androidx.compose.animation.core.EaseOutCubic
+                    )
+                ) togetherWith
+                slideOutHorizontally(
+                    targetOffsetX = { it },
+                    animationSpec = tween(
+                        durationMillis = 350,
+                        easing = androidx.compose.animation.core.EaseInCubic
+                    )
+                ) + fadeOut(
+                    animationSpec = tween(durationMillis = 250)
+                ) + scaleOut(
+                    targetScale = 0.92f,
+                    animationSpec = tween(
+                        durationMillis = 350,
+                        easing = androidx.compose.animation.core.EaseInCubic
+                    )
                 )
             }
-
-            // Divider
-
-            // Detail pane - subsettings or placeholder
-            Surface(
-                modifier = Modifier
-                    .weight(0.65f)
-                    .fillMaxHeight(),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 0.dp
-            ) {
-                AnimatedContent(
-                    targetState = routeStack,
-                    transitionSpec = {
-                        val isBacking = targetState.size < initialState.size
-                        if (!isBacking && targetState.isNotEmpty()) {
-                            slideInHorizontally(
-                                initialOffsetX = { it },
-                                animationSpec = tween(
-                                    durationMillis = 400,
-                                    easing = androidx.compose.animation.core.EaseOutCubic
-                                )
-                            ) + fadeIn(
-                                animationSpec = tween(
-                                    durationMillis = 350,
-                                    delayMillis = 50
-                                )
-                            ) togetherWith
-                            slideOutHorizontally(
-                                targetOffsetX = { -it / 4 },
-                                animationSpec = tween(
-                                    durationMillis = 350,
-                                    easing = androidx.compose.animation.core.EaseInCubic
-                                )
-                            ) + fadeOut(
-                                animationSpec = tween(durationMillis = 250)
-                            )
-                        } else {
-                            slideInHorizontally(
-                                initialOffsetX = { -it / 4 },
-                                animationSpec = tween(
-                                    durationMillis = 400,
-                                    easing = androidx.compose.animation.core.EaseOutCubic
-                                )
-                            ) + fadeIn(
-                                animationSpec = tween(
-                                    durationMillis = 350,
-                                    delayMillis = 50
-                                )
-                            ) togetherWith
-                            slideOutHorizontally(
-                                targetOffsetX = { it },
-                                animationSpec = tween(
-                                    durationMillis = 350,
-                                    easing = androidx.compose.animation.core.EaseInCubic
-                                )
-                            ) + fadeOut(
-                                animationSpec = tween(durationMillis = 250)
-                            )
-                        }
-                    },
-                    label = "tablet_detail_navigation",
-                    contentKey = { it.lastOrNull() ?: "placeholder" }
-                ) { stack ->
-                    val route = stack.lastOrNull()
-                    when (route) {
-                        SettingsRoutes.NOTIFICATIONS -> NotificationsSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.PLAYLISTS -> PlaylistsSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.DEFAULT_PLAYLISTS -> DefaultPlaylistsSettingsScreen(
-                            onBackClick = handleBack
-                        )
-                        SettingsRoutes.MEDIA_SCAN -> MediaScanSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.ARTIST_SEPARATORS -> ArtistSeparatorsSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.ABOUT -> chromahub.rhythm.app.shared.presentation.screens.settings.AboutScreen(
-                            onBackClick = handleBack,
-                            onNavigateToUpdates = { onNavigateToSubsetting(SettingsRoutes.UPDATES) },
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.NATIVE_CAPABILITIES, SettingsRoutes.DEVICE_CAPABILITIES -> NativeCapabilitiesSettingsScreen(
-                            onBackClick = handleBack
-                        )
-                        SettingsRoutes.EXTERNAL_CAPABILITIES, SettingsRoutes.AUDIO_CAPABILITIES, SettingsRoutes.AUDIO_ENGINE -> ExternalCapabilitiesSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.DECODER_EXTENSIONS, SettingsRoutes.FALLBACK_ENGINES -> DecoderExtensionsSettingsScreen(
-                            onBackClick = handleBack
-                        )
-                        SettingsRoutes.UPDATES -> UpdatesSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.LABS, SettingsRoutes.EXPERIMENTAL_FEATURES -> LabsSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting,
-                            onNavigateToGoSettings = { onNavigateToSubsetting(SettingsRoutes.GO_SETTINGS) }
-                        )
-                        SettingsRoutes.GO_SETTINGS -> chromahub.rhythm.app.features.streaming.presentation.screens.GoSettingsScreen(
-                            onBackClick = handleBack,
-                            onConfigureCurrentProvider = { serviceId ->
-                                appSettings.setInitialStreamingRoute("streaming_service_setup/$serviceId")
-                                appSettings.setAppMode("STREAMING")
-                                if (!navController.popBackStack()) {
-                                    safeNavigateToMain(navController)
-                                }
-                            }
-                        )
-                        SettingsRoutes.API_MANAGEMENT -> ApiManagementSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.CACHE_MANAGEMENT -> CacheManagementSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.BACKUP_RESTORE -> BackupRestoreSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.THEME_CUSTOMIZATION -> ThemeCustomizationSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateToRhythmThemes = { routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES }
-                        )
-                        SettingsRoutes.PLAYER_CUSTOMIZATION -> PlayerCustomizationSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.MINIPLAYER_CUSTOMIZATION -> MiniPlayerCustomizationSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.EXTERNAL_PLAYER_CUSTOMIZATION -> ExternalPlayerCustomizationSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.CRASH_LOG_HISTORY -> CrashLogHistorySettingsScreen(onBackClick = handleBack, appSettings = appSettings)
-                        SettingsRoutes.QUEUE -> QueueSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.PLAYBACK -> PlaybackSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.REPLAY_GAIN -> ReplayGainSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.CROSSFADE -> CrossfadeSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.RHYTHM_HAPTICS -> RhythmHapticsSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.RHYTHM_THEMES -> RhythmThemesSettingsScreen(
-                            onBackClick = handleBack,
-                            onNavigateTo = onNavigateToSubsetting
-                        )
-                        SettingsRoutes.LYRICS -> LyricsSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.WIDGET -> WidgetSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.HOME_SCREEN -> HomeScreenCustomizationSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.GESTURES -> GesturesSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.EXPRESSIVE_SHAPES -> ExpressiveShapesSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.LIBRARY_SETTINGS -> LibrarySettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.RHYTHM_GUARD -> RhythmGuardSettingsScreen(onBackClick = handleBack)
-                        SettingsRoutes.BATTERY_SAVER -> PerformanceSettingsScreen(onBackClick = handleBack)
-                        else -> PlaceholderSettingsScreen()
+        },
+        label = "settings_navigation",
+        contentKey = { it.lastOrNull() ?: "main_settings" }
+    ) { stack ->
+        val route = stack.lastOrNull()
+        when (route) {
+            SettingsRoutes.NOTIFICATIONS -> NotificationsSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.PLAYLISTS -> PlaylistsSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.DEFAULT_PLAYLISTS -> DefaultPlaylistsSettingsScreen(
+                onBackClick = handleBack
+            )
+            SettingsRoutes.MEDIA_SCAN -> MediaScanSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.ARTIST_SEPARATORS -> ArtistSeparatorsSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.ABOUT -> chromahub.rhythm.app.shared.presentation.screens.settings.AboutScreen(
+                onBackClick = handleBack,
+                onNavigateToUpdates = { onNavigateToSubsetting(SettingsRoutes.UPDATES) },
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.NATIVE_CAPABILITIES, SettingsRoutes.DEVICE_CAPABILITIES -> NativeCapabilitiesSettingsScreen(
+                onBackClick = handleBack
+            )
+            SettingsRoutes.EXTERNAL_CAPABILITIES, SettingsRoutes.AUDIO_CAPABILITIES, SettingsRoutes.AUDIO_ENGINE -> ExternalCapabilitiesSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.DECODER_EXTENSIONS, SettingsRoutes.FALLBACK_ENGINES -> DecoderExtensionsSettingsScreen(
+                onBackClick = handleBack
+            )
+            SettingsRoutes.UPDATES -> UpdatesSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.LABS, SettingsRoutes.EXPERIMENTAL_FEATURES -> LabsSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting,
+                onNavigateToGoSettings = { onNavigateToSubsetting(SettingsRoutes.GO_SETTINGS) }
+            )
+            SettingsRoutes.GO_SETTINGS -> chromahub.rhythm.app.features.streaming.presentation.screens.GoSettingsScreen(
+                onBackClick = handleBack,
+                onConfigureCurrentProvider = { serviceId ->
+                    appSettings.setInitialStreamingRoute("streaming_service_setup/$serviceId")
+                    appSettings.setAppMode("STREAMING")
+                    if (!navController.popBackStack()) {
+                        safeNavigateToMain(navController)
                     }
                 }
-            }
-        }
-    } else {
-        // Phone layout: Traditional navigation with AnimatedContent
-        AnimatedContent(
-            targetState = routeStack,
-            transitionSpec = {
-                val isBacking = targetState.size < initialState.size
-                if (!isBacking && targetState.isNotEmpty()) {
-                    slideInHorizontally(
-                        initialOffsetX = { it },
-                        animationSpec = tween(
-                            durationMillis = 400,
-                            easing = androidx.compose.animation.core.EaseOutCubic
-                        )
-                    ) + fadeIn(
-                        animationSpec = tween(
-                            durationMillis = 350,
-                            delayMillis = 50
-                        )
-                    ) + scaleIn(
-                        initialScale = 0.92f,
-                        animationSpec = tween(
-                            durationMillis = 400,
-                            easing = androidx.compose.animation.core.EaseOutCubic
-                        )
-                    ) togetherWith
-                    slideOutHorizontally(
-                        targetOffsetX = { -it / 4 },
-                        animationSpec = tween(
-                            durationMillis = 350,
-                            easing = androidx.compose.animation.core.EaseInCubic
-                        )
-                    ) + fadeOut(
-                        animationSpec = tween(durationMillis = 250)
-                    ) + scaleOut(
-                        targetScale = 0.95f,
-                        animationSpec = tween(
-                            durationMillis = 350,
-                            easing = androidx.compose.animation.core.EaseInCubic
-                        )
-                    )
+            )
+            SettingsRoutes.API_MANAGEMENT -> ApiManagementSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.CACHE_MANAGEMENT -> CacheManagementSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.BACKUP_RESTORE -> BackupRestoreSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.THEME_CUSTOMIZATION -> ThemeCustomizationSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateToRhythmThemes = { routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES }
+            )
+            SettingsRoutes.PLAYER_CUSTOMIZATION -> PlayerCustomizationSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.MINIPLAYER_CUSTOMIZATION -> MiniPlayerCustomizationSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.EXTERNAL_PLAYER_CUSTOMIZATION -> ExternalPlayerCustomizationSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.CRASH_LOG_HISTORY -> CrashLogHistorySettingsScreen(onBackClick = handleBack, appSettings = appSettings)
+            SettingsRoutes.QUEUE -> QueueSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.PLAYBACK -> PlaybackSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.REPLAY_GAIN -> ReplayGainSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.CROSSFADE -> CrossfadeSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.RHYTHM_HAPTICS -> RhythmHapticsSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.RHYTHM_THEMES -> RhythmThemesSettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting
+            )
+            SettingsRoutes.LYRICS -> LyricsSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.WIDGET -> WidgetSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.HOME_SCREEN -> HomeScreenCustomizationSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.GESTURES -> GesturesSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.EXPRESSIVE_SHAPES -> ExpressiveShapesSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.LIBRARY_SETTINGS -> LibrarySettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.RHYTHM_GUARD -> RhythmGuardSettingsScreen(onBackClick = handleBack)
+            SettingsRoutes.BATTERY_SAVER -> PerformanceSettingsScreen(onBackClick = handleBack)
+            ZeroMixSettingsRoutes.ALL -> SettingsScreen(
+                onBackClick = handleBack,
+                onNavigateTo = onNavigateToSubsetting,
+                scrollState = mainSettingsScrollState
+            )
+            ZeroMixSettingsRoutes.THEMES -> ZeroMixThemeScreen(
+                appSettings = appSettings,
+                onBack = handleBack,
+                onMoreOptions = { onNavigateToSubsetting(SettingsRoutes.THEME_CUSTOMIZATION) }
+            )
+            else -> {
+                val group = SettingsGroup.fromRoute(route)
+                if (group != null) {
+                    ZeroMixSettingsGroupScreen(group, handleBack, onNavigateToSubsetting)
                 } else {
-                    slideInHorizontally(
-                        initialOffsetX = { -it / 4 },
-                        animationSpec = tween(
-                            durationMillis = 400,
-                            easing = androidx.compose.animation.core.EaseOutCubic
-                        )
-                    ) + fadeIn(
-                        animationSpec = tween(
-                            durationMillis = 350,
-                            delayMillis = 50
-                        )
-                    ) + scaleIn(
-                        initialScale = 0.95f,
-                        animationSpec = tween(
-                            durationMillis = 400,
-                            easing = androidx.compose.animation.core.EaseOutCubic
-                        )
-                    ) togetherWith
-                    slideOutHorizontally(
-                        targetOffsetX = { it },
-                        animationSpec = tween(
-                            durationMillis = 350,
-                            easing = androidx.compose.animation.core.EaseInCubic
-                        )
-                    ) + fadeOut(
-                        animationSpec = tween(durationMillis = 250)
-                    ) + scaleOut(
-                        targetScale = 0.92f,
-                        animationSpec = tween(
-                            durationMillis = 350,
-                            easing = androidx.compose.animation.core.EaseInCubic
-                        )
-                    )
+                    ZeroMixSettingsScreen(handleBack, onNavigateToSubsetting)
                 }
-            },
-            label = "settings_navigation",
-            contentKey = { it.lastOrNull() ?: "main_settings" }
-        ) { stack ->
-            val route = stack.lastOrNull()
-            when (route) {
-                SettingsRoutes.NOTIFICATIONS -> NotificationsSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.PLAYLISTS -> PlaylistsSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.DEFAULT_PLAYLISTS -> DefaultPlaylistsSettingsScreen(
-                    onBackClick = handleBack
-                )
-                SettingsRoutes.MEDIA_SCAN -> MediaScanSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.ARTIST_SEPARATORS -> ArtistSeparatorsSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.ABOUT -> chromahub.rhythm.app.shared.presentation.screens.settings.AboutScreen(
-                    onBackClick = handleBack,
-                    onNavigateToUpdates = { onNavigateToSubsetting(SettingsRoutes.UPDATES) },
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.NATIVE_CAPABILITIES, SettingsRoutes.DEVICE_CAPABILITIES -> NativeCapabilitiesSettingsScreen(
-                    onBackClick = handleBack
-                )
-                SettingsRoutes.EXTERNAL_CAPABILITIES, SettingsRoutes.AUDIO_CAPABILITIES, SettingsRoutes.AUDIO_ENGINE -> ExternalCapabilitiesSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.DECODER_EXTENSIONS, SettingsRoutes.FALLBACK_ENGINES -> DecoderExtensionsSettingsScreen(
-                    onBackClick = handleBack
-                )
-                SettingsRoutes.UPDATES -> UpdatesSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.LABS, SettingsRoutes.EXPERIMENTAL_FEATURES -> LabsSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting,
-                    onNavigateToGoSettings = { onNavigateToSubsetting(SettingsRoutes.GO_SETTINGS) }
-                )
-                SettingsRoutes.GO_SETTINGS -> chromahub.rhythm.app.features.streaming.presentation.screens.GoSettingsScreen(
-                    onBackClick = handleBack,
-                    onConfigureCurrentProvider = { serviceId ->
-                        appSettings.setInitialStreamingRoute("streaming_service_setup/$serviceId")
-                        appSettings.setAppMode("STREAMING")
-                        if (!navController.popBackStack()) {
-                            safeNavigateToMain(navController)
-                        }
-                    }
-                )
-                SettingsRoutes.API_MANAGEMENT -> ApiManagementSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.CACHE_MANAGEMENT -> CacheManagementSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.BACKUP_RESTORE -> BackupRestoreSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.THEME_CUSTOMIZATION -> ThemeCustomizationSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateToRhythmThemes = { routeStack = routeStack + SettingsRoutes.RHYTHM_THEMES }
-                )
-                SettingsRoutes.PLAYER_CUSTOMIZATION -> PlayerCustomizationSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.MINIPLAYER_CUSTOMIZATION -> MiniPlayerCustomizationSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.EXTERNAL_PLAYER_CUSTOMIZATION -> ExternalPlayerCustomizationSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.CRASH_LOG_HISTORY -> CrashLogHistorySettingsScreen(onBackClick = handleBack, appSettings = appSettings)
-                SettingsRoutes.QUEUE -> QueueSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.PLAYBACK -> PlaybackSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.REPLAY_GAIN -> ReplayGainSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.CROSSFADE -> CrossfadeSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.RHYTHM_HAPTICS -> RhythmHapticsSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.RHYTHM_THEMES -> RhythmThemesSettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting
-                )
-                SettingsRoutes.LYRICS -> LyricsSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.WIDGET -> WidgetSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.HOME_SCREEN -> HomeScreenCustomizationSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.GESTURES -> GesturesSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.EXPRESSIVE_SHAPES -> ExpressiveShapesSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.LIBRARY_SETTINGS -> LibrarySettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.RHYTHM_GUARD -> RhythmGuardSettingsScreen(onBackClick = handleBack)
-                SettingsRoutes.BATTERY_SAVER -> PerformanceSettingsScreen(onBackClick = handleBack)
-                else -> SettingsScreen(
-                    onBackClick = handleBack,
-                    onNavigateTo = onNavigateToSubsetting,
-                    scrollState = mainSettingsScrollState
-                )
             }
         }
     }

@@ -125,7 +125,7 @@ fun RhythmPlayerSheet(
     ) {
         val screenHeightPx = constraints.maxHeight.toFloat()
 
-        val miniPlayerHeight = if (miniPlayerThemeId == "EXPRESSIVE") 84.dp else 110.dp
+        val miniPlayerHeight = miniPlayerHeightFor(miniPlayerThemeId)
         val miniPlayerHeightPx = with(density) { miniPlayerHeight.roundToPx() }
         val miniBottomOffsetPx = with(density) { miniPlayerBottomOffset.toPx() }
         val collapsedOffset = screenHeightPx - (miniBottomOffsetPx + miniPlayerHeight.let { with(density) { it.toPx() } })
@@ -183,8 +183,10 @@ fun RhythmPlayerSheet(
             }
         }
 
-        val maxCornerRadius = 32.dp
-        val sheetShape = remember(maxCornerRadius, expansionFractionProvider) {
+        val isZeroMix = miniPlayerThemeId == ZEROMIX_MINI_PLAYER
+        val maxCornerRadius = if (isZeroMix) 20.dp else 32.dp
+        val collapsedBottomRadius = if (isZeroMix) 0.dp else 28.dp
+        val sheetShape = remember(maxCornerRadius, collapsedBottomRadius, expansionFractionProvider) {
             object : androidx.compose.ui.graphics.Shape {
                 override fun createOutline(
                     size: androidx.compose.ui.geometry.Size,
@@ -195,7 +197,7 @@ fun RhythmPlayerSheet(
                     val cornerBlend = FullPlayerCompositionPolicy.cornerBlendProgress(exp)
                     val smoothBlend = cornerBlend * cornerBlend
                     val topPx = with(density) { (maxCornerRadius * (1f - smoothBlend)).toPx() }
-                    val bottomPx = with(density) { (28.dp * (1f - exp)).toPx() }
+                    val bottomPx = with(density) { (collapsedBottomRadius * (1f - exp)).toPx() }
                     val bottomEdgePx = screenHeightState.floatValue - miniBottomOffsetState.floatValue * (1f - exp)
                     val visualHeight = (bottomEdgePx - offsetAnim.value).coerceIn(0f, size.height)
                     return androidx.compose.ui.graphics.Outline.Rounded(
@@ -257,9 +259,9 @@ fun RhythmPlayerSheet(
                 expansionFractionProvider() < 0.15f && !isDraggingSheet
             }
         }
-        val isTabletCompact by remember(isTablet) {
+        val isTabletCompact by remember(isTablet, isZeroMix) {
             androidx.compose.runtime.derivedStateOf {
-                isTablet && expansionFractionProvider() < 0.15f
+                isTablet && !isZeroMix && expansionFractionProvider() < 0.15f
             }
         }
         var hasExpandedOnce by remember { mutableStateOf(isExpanded) }

@@ -161,7 +161,7 @@ import chromahub.rhythm.app.shared.presentation.components.bottomsheets.ExtraCon
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.LocalSongShareHandler
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.PlaybackBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.PlaybackQualityBottomSheet
-import chromahub.rhythm.app.shared.presentation.components.bottomsheets.PlaybackSpeedAndPitchBottomSheet
+import chromahub.rhythm.app.features.zeromix.SpeedChangerDialog
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.QueueBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongInfoBottomSheet
 import chromahub.rhythm.app.shared.presentation.components.bottomsheets.SongShareRequest
@@ -1583,23 +1583,16 @@ private fun MaterialPlayerControlAndToolSheets(
     }
 
     if (uiState.showPlaybackSpeedDialog || uiState.showPlaybackPitchDialog) {
-        val syncSpeedAndPitch by appSettings.syncSpeedAndPitch.collectAsState()
-        val playbackSpeed by musicViewModel.playbackSpeed.collectAsState()
-        val playbackPitch by musicViewModel.playbackPitch.collectAsState()
-        PlaybackSpeedAndPitchBottomSheet(
-            currentSpeed = playbackSpeed,
-            currentPitch = playbackPitch,
-            syncEnabled = syncSpeedAndPitch,
-            onSyncChange = { appSettings.setSyncSpeedAndPitch(it) },
+        SpeedChangerDialog(
+            viewModel = musicViewModel,
             onDismiss = {
                 uiState.showPlaybackSpeedDialog = false
                 uiState.showPlaybackPitchDialog = false
             },
-            onSave = { speed, pitch ->
-                musicViewModel.setPlaybackSpeed(speed)
-                musicViewModel.setPlaybackPitch(pitch)
+            onOpenEqualizer = {
                 uiState.showPlaybackSpeedDialog = false
                 uiState.showPlaybackPitchDialog = false
+                navController.navigate(Screen.Equalizer.route) { launchSingleTop = true }
             }
         )
     }

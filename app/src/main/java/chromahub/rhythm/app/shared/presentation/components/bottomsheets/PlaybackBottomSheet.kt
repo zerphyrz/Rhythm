@@ -104,6 +104,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.delay
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.features.zeromix.SpeedChangerDialog
 import chromahub.rhythm.app.shared.data.model.PlaybackLocation
 import chromahub.rhythm.app.shared.data.model.AppSettings
 import chromahub.rhythm.app.util.HapticUtils
@@ -396,17 +397,9 @@ fun PlaybackBottomSheet(
     }
 
     if (showSpeedPitchSheet) {
-        PlaybackSpeedAndPitchBottomSheet(
-            currentSpeed = playbackSpeed,
-            currentPitch = playbackPitch,
-            syncEnabled = syncSpeedAndPitch,
-            onSyncChange = { appSettings.setSyncSpeedAndPitch(it) },
-            onDismiss = { showSpeedPitchSheet = false },
-            onSave = { speed, pitch ->
-                musicViewModel.setPlaybackSpeed(speed)
-                musicViewModel.setPlaybackPitch(pitch)
-                showSpeedPitchSheet = false
-            }
+        SpeedChangerDialog(
+            viewModel = musicViewModel,
+            onDismiss = { showSpeedPitchSheet = false }
         )
     }
 }

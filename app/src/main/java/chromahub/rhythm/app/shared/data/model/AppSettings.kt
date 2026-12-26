@@ -910,13 +910,13 @@ class AppSettings private constructor(context: Context) {
     val translationAutoWord: StateFlow<Boolean> = _translationAutoWord.asStateFlow()
     
     // Theme Settings
-    private val _useSystemTheme = MutableStateFlow(prefs.getBoolean(KEY_USE_SYSTEM_THEME, true))
+    private val _useSystemTheme = MutableStateFlow(prefs.getBoolean(KEY_USE_SYSTEM_THEME, false))
     val useSystemTheme: StateFlow<Boolean> = _useSystemTheme.asStateFlow()
     
     private val _darkMode = MutableStateFlow(prefs.getBoolean(KEY_DARK_MODE, true))
     val darkMode: StateFlow<Boolean> = _darkMode.asStateFlow()
     
-    private val _amoledTheme = MutableStateFlow(prefs.getBoolean(KEY_AMOLED_THEME, false))
+    private val _amoledTheme = MutableStateFlow(prefs.getBoolean(KEY_AMOLED_THEME, true))
     val amoledTheme: StateFlow<Boolean> = _amoledTheme.asStateFlow()
 
     private val _floatingNavigationBar = MutableStateFlow(prefs.getBoolean(KEY_FLOATING_NAVIGATION_BAR, true))
@@ -925,7 +925,7 @@ class AppSettings private constructor(context: Context) {
     private val _floatingNavSearchLeft = MutableStateFlow(prefs.getBoolean(KEY_FLOATING_NAV_SEARCH_LEFT, false))
     val floatingNavSearchLeft: StateFlow<Boolean> = _floatingNavSearchLeft.asStateFlow()
     
-    private val _useDynamicColors = MutableStateFlow(prefs.getBoolean(KEY_USE_DYNAMIC_COLORS, true))
+    private val _useDynamicColors = MutableStateFlow(prefs.getBoolean(KEY_USE_DYNAMIC_COLORS, false))
     val useDynamicColors: StateFlow<Boolean> = _useDynamicColors.asStateFlow()
     
     // Artist Separator Settings
@@ -951,7 +951,7 @@ class AppSettings private constructor(context: Context) {
     private val _customFont = MutableStateFlow(prefs.getString(KEY_CUSTOM_FONT, "Geom") ?: "Geom")
     val customFont: StateFlow<String> = _customFont.asStateFlow()
     
-    private val _colorSource = MutableStateFlow(prefs.getString(KEY_COLOR_SOURCE, "MONET") ?: "MONET")
+    private val _colorSource = MutableStateFlow(prefs.getString(KEY_COLOR_SOURCE, "ACCENT") ?: "ACCENT")
     val colorSource: StateFlow<String> = _colorSource.asStateFlow()
     
     private val _extractedAlbumColors = MutableStateFlow(prefs.getString(KEY_EXTRACTED_ALBUM_COLORS, null))
@@ -970,7 +970,7 @@ class AppSettings private constructor(context: Context) {
     private val _playerThemeId = MutableStateFlow(prefs.getString(KEY_PLAYER_THEME_ID, "MATERIAL") ?: "MATERIAL")
     val playerThemeId: StateFlow<String> = _playerThemeId.asStateFlow()
     
-    private val _miniPlayerThemeId = MutableStateFlow(prefs.getString(KEY_MINI_PLAYER_THEME_ID, "EXPRESSIVE") ?: "EXPRESSIVE")
+    private val _miniPlayerThemeId = MutableStateFlow(prefs.getString(KEY_MINI_PLAYER_THEME_ID, "ZEROMIX") ?: "ZEROMIX")
     val miniPlayerThemeId: StateFlow<String> = _miniPlayerThemeId.asStateFlow()
 
     private val _externalPlayerIsolatePreview = MutableStateFlow(prefs.getBoolean(KEY_EXTERNAL_PLAYER_ISOLATE_PREVIEW, true))
@@ -5775,9 +5775,9 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         updateDerivedSettings()
         
         // Theme Settings
-        _useSystemTheme.value = prefs.getBoolean(KEY_USE_SYSTEM_THEME, true)
+        _useSystemTheme.value = prefs.getBoolean(KEY_USE_SYSTEM_THEME, false)
         _darkMode.value = prefs.getBoolean(KEY_DARK_MODE, true)
-        _amoledTheme.value = prefs.getBoolean(KEY_AMOLED_THEME, false)
+        _amoledTheme.value = prefs.getBoolean(KEY_AMOLED_THEME, true)
         _floatingNavigationBar.value = prefs.getBoolean(KEY_FLOATING_NAVIGATION_BAR, true)
         _floatingNavSearchLeft.value = prefs.getBoolean(KEY_FLOATING_NAV_SEARCH_LEFT, false)
         _useDynamicColors.value = prefs.getBoolean(KEY_USE_DYNAMIC_COLORS, false)
