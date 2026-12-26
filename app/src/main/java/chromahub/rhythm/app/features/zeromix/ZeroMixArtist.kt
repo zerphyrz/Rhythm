@@ -82,7 +82,9 @@ fun ZeroMixArtistScreen(
     val byAlbumArtist by appSettings.groupByAlbumArtist.collectAsState()
     val artist = remember(library.artists, name) { library.artists.firstOrNull { it.name.equals(name, ignoreCase = true) } }
     val songs = remember(library.songs, name, delimiters, split, byAlbumArtist) {
-        library.songs.filter { it.isBy(name, delimiters, split, byAlbumArtist) }.sortedBy { it.title.lowercase() }
+        library.songs.filter { it.isBy(name, delimiters, split, byAlbumArtist) }
+            .ifEmpty { library.songs.filter { it.isBy(name, delimiters, split, !byAlbumArtist) } }
+            .sortedBy { it.title.lowercase() }
     }
     val albums = remember(library.albums, songs) {
         val ids = songs.mapTo(HashSet()) { it.id }

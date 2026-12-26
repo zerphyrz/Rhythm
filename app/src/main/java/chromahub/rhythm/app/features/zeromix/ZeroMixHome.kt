@@ -37,6 +37,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -64,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -215,7 +218,9 @@ private fun HomeTab(
     val favoriteIds by viewModel.favoriteSongs.collectAsState()
     val favorites = remember(favoriteIds, library.songs) { library.songs.filter { it.id in favoriteIds } }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding()) {
+    val state = rememberLazyListState()
+    ScrollToTopOnTap(ZeroMixTab.HOME, state)
+    LazyColumn(Modifier.fillMaxSize(), state, contentPadding = listPadding()) {
         item(key = "search") {
             SearchBar(navigator.openMenu, navigator.openSearch, Modifier.padding(horizontal = margin))
         }
@@ -224,16 +229,16 @@ private fun HomeTab(
                 Modifier.fillMaxWidth().padding(top = if (isWideScreen()) 24.dp else 14.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
-                QuickAction(R.string.zm_history, "history", Color(0xFF448AFF)) {
+                QuickAction(R.string.zm_history, "history", Color(0xFF4285F4)) {
                     navigator.openCollection(SongCollection.HISTORY)
                 }
-                QuickAction(R.string.zm_favorites, "favorite", Color(0xFFFF2D78)) {
+                QuickAction(R.string.zm_favorites, "favorite", Color(0xFFE91E63)) {
                     navigator.openCollection(SongCollection.FAVORITES)
                 }
-                QuickAction(R.string.zm_most_played, "trending_up", Color(0xFF1DB954)) {
+                QuickAction(R.string.zm_most_played, "trending_up", Color(0xFF34A853)) {
                     navigator.openCollection(SongCollection.MOST_PLAYED)
                 }
-                QuickAction(R.string.zm_shuffle, "shuffle", Color(0xFFFFC107)) { viewModel.playShuffled(library.songs) }
+                QuickAction(R.string.zm_shuffle, "shuffle", Color(0xFFFBBC05)) { viewModel.playShuffled(library.songs) }
             }
         }
         if (library.songs.isEmpty()) {
@@ -338,20 +343,21 @@ internal fun List<Artist>.findArtistForSong(song: Song): Artist? =
 
 @Composable
 private fun QuickAction(labelRes: Int, icon: String, color: Color, onClick: () -> Unit) {
+    val neutral = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.025f)
     Column(
         Modifier.width(80.dp).clip(ArtShape).clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.size(56.dp).clip(CircleShape).background(color.copy(alpha = 0.14f)),
+            Modifier.size(56.dp).clip(CircleShape).background(color.copy(alpha = 0.1f).compositeOver(neutral)),
             contentAlignment = Alignment.Center
         ) {
             SymbolIcon(imageVector = MaterialSymbolIcon(icon), contentDescription = null, tint = color)
         }
         Text(
             text = stringResource(labelRes),
-            modifier = Modifier.padding(top = 8.dp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            modifier = Modifier.padding(top = 6.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -424,7 +430,7 @@ private fun SongCard(song: Song, onPlay: () -> Unit) {
         }
         Column(Modifier.align(Alignment.CenterStart).width(if (wide) 136.dp else 116.dp).padding(start = 16.dp)) {
             Text(song.title, color = colors.title, fontSize = 16.sp, lineHeight = 21.sp, maxLines = if (wide) 3 else 2, overflow = TextOverflow.Ellipsis)
-            Text(song.artist, color = colors.body, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(song.artist, color = colors.body, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -480,54 +486,58 @@ private fun SongsTab(
     val keepShuffle by appSettings.keepShuffleOnSelection.collectAsState()
     val shuffled by viewModel.isShuffleEnabled.collectAsState()
     val songs = library.songs
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding()) {
-        item(key = "search") {
-            SearchBar(navigator.openMenu, navigator.openSearch, Modifier.padding(horizontal = margin))
-        }
-        if (songs.isEmpty()) {
-            item(key = "empty") { NoSongs(viewModel) }
-            return@LazyColumn
-        }
-        item(key = "header") {
-            Row(
-                Modifier.fillMaxWidth().padding(start = margin - 8.dp, end = margin),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val current = songSorts.firstOrNull { it.second == order || it.third == order } ?: songSorts[1]
-                SortButton(
-                    choices = songSorts.map { SortChoice(it, stringResource(it.first)) },
-                    selected = current,
-                    ascending = order.name.endsWith("ASC"),
-                    onChange = { sort, ascending -> viewModel.setSortOrder(if (ascending) sort.second else sort.third) }
-                )
-                Box(Modifier.weight(1f))
-                IconButton(onClick = { viewModel.playShuffled(songs) }) {
-                    SymbolIcon(
-                        imageVector = MaterialSymbolIcon("shuffle"),
-                        contentDescription = stringResource(R.string.zm_shuffle_all),
-                        modifier = Modifier.size(22.dp),
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+    val state = rememberLazyListState()
+    ScrollToTopOnTap(ZeroMixTab.SONGS, state)
+    WithScrollHandle(state) {
+        LazyColumn(Modifier.fillMaxSize(), state, contentPadding = listPadding()) {
+            item(key = "search") {
+                SearchBar(navigator.openMenu, navigator.openSearch, Modifier.padding(horizontal = margin))
+            }
+            if (songs.isEmpty()) {
+                item(key = "empty") { NoSongs(viewModel) }
+                return@LazyColumn
+            }
+            item(key = "header") {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = margin - 8.dp, end = margin),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val current = songSorts.firstOrNull { it.second == order || it.third == order } ?: songSorts[1]
+                    SortButton(
+                        choices = songSorts.map { SortChoice(it, stringResource(it.first)) },
+                        selected = current,
+                        ascending = order.name.endsWith("ASC"),
+                        onChange = { sort, ascending -> viewModel.setSortOrder(if (ascending) sort.second else sort.third) }
+                    )
+                    Box(Modifier.weight(1f))
+                    IconButton(onClick = { viewModel.playShuffled(songs) }) {
+                        SymbolIcon(
+                            imageVector = MaterialSymbolIcon("shuffle"),
+                            contentDescription = stringResource(R.string.zm_shuffle_all),
+                            modifier = Modifier.size(22.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = pluralStringResource(R.plurals.zm_song_count, songs.size, songs.size),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium
                     )
                 }
-                Text(
-                    text = pluralStringResource(R.plurals.zm_song_count, songs.size, songs.size),
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
+            }
+            itemsIndexed(songs, key = { _, song -> song.id }, contentType = { _, _ -> "song" }) { index, song ->
+                SongRow(
+                    song = song,
+                    isCurrent = song.id == library.currentSong?.id,
+                    isPlaying = library.isPlaying,
+                    onClick = {
+                        val shuffle = keepShuffle && shuffled
+                        viewModel.playQueue(songs, enableShuffle = shuffle, startIndex = index, pinStartIndex = shuffle)
+                    },
+                    onMenuClick = { onSongMenu(song) }
                 )
             }
-        }
-        itemsIndexed(songs, key = { _, song -> song.id }, contentType = { _, _ -> "song" }) { index, song ->
-            SongRow(
-                song = song,
-                isCurrent = song.id == library.currentSong?.id,
-                isPlaying = library.isPlaying,
-                onClick = {
-                    val shuffle = keepShuffle && shuffled
-                    viewModel.playQueue(songs, enableShuffle = shuffle, startIndex = index, pinStartIndex = shuffle)
-                },
-                onMenuClick = { onSongMenu(song) }
-            )
         }
     }
 }
@@ -557,7 +567,7 @@ private fun CollectionHeader(
     onShuffle: (() -> Unit)? = null
 ) {
     val (sort, ascending) = parseSort(stored)
-    val tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
     // The offsets line the text and the last icon up with the margins; the touch areas reach past them.
     Row(modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         SortButton(
@@ -615,6 +625,7 @@ private fun AlbumsTab(library: ZeroMixLibrary, viewModel: MusicViewModel, appSet
         )
     }
     CollectionLayout(
+        tab = ZeroMixTab.ALBUMS,
         items = albums,
         key = { it.id },
         isList = isList,
@@ -656,6 +667,7 @@ private fun ArtistsTab(library: ZeroMixLibrary, viewModel: MusicViewModel, appSe
         library.artists.sortedWith(if (ascending) order else order.reversed())
     }
     CollectionLayout(
+        tab = ZeroMixTab.ARTISTS,
         items = artists,
         key = { it.id },
         isList = isList,
@@ -700,6 +712,7 @@ private fun ArtistsTab(library: ZeroMixLibrary, viewModel: MusicViewModel, appSe
 /** Search bar, sort header, then the items as rows or as a grid. */
 @Composable
 private fun <T> CollectionLayout(
+    tab: ZeroMixTab,
     items: List<T>,
     key: (T) -> Any,
     isList: Boolean,
@@ -711,34 +724,43 @@ private fun <T> CollectionLayout(
     margin: Int
 ) {
     if (isList) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding()) {
-            item(key = "search") { search(Modifier.padding(horizontal = margin.dp)) }
-            if (items.isEmpty()) {
-                item(key = "empty") { empty() }
-            } else {
-                item(key = "header") { header(Modifier.padding(horizontal = margin.dp)) }
-                items(items, key = key, contentType = { "row" }) { row(it) }
+        val state = rememberLazyListState()
+        ScrollToTopOnTap(tab, state)
+        WithScrollHandle(state) {
+            LazyColumn(Modifier.fillMaxSize(), state, contentPadding = listPadding()) {
+                item(key = "search") { search(Modifier.padding(horizontal = margin.dp)) }
+                if (items.isEmpty()) {
+                    item(key = "empty") { empty() }
+                } else {
+                    item(key = "header") { header(Modifier.padding(horizontal = margin.dp)) }
+                    items(items, key = key, contentType = { "row" }) { row(it) }
+                }
             }
         }
     } else {
         val fullWidth: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
-        LazyVerticalGrid(
-            columns = gridCells,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = listPadding(GRID_MARGIN),
-            horizontalArrangement = Arrangement.spacedBy(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            item(key = "search", span = fullWidth) {
-                Column {
-                    search(Modifier.padding(horizontal = (margin - GRID_MARGIN).dp))
-                    if (items.isNotEmpty()) header(Modifier.padding(horizontal = (margin - GRID_MARGIN).dp))
+        val state = rememberLazyGridState()
+        ScrollToTopOnTap(tab, state)
+        WithScrollHandle(state) {
+            LazyVerticalGrid(
+                columns = gridCells,
+                state = state,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = listPadding(GRID_MARGIN),
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                item(key = "search", span = fullWidth) {
+                    Column {
+                        search(Modifier.padding(horizontal = (margin - GRID_MARGIN).dp))
+                        if (items.isNotEmpty()) header(Modifier.padding(horizontal = (margin - GRID_MARGIN).dp))
+                    }
                 }
-            }
-            if (items.isEmpty()) {
-                item(key = "empty", span = fullWidth) { empty() }
-            } else {
-                items(items, key = key, contentType = { "tile" }) { tile(it) }
+                if (items.isEmpty()) {
+                    item(key = "empty", span = fullWidth) { empty() }
+                } else {
+                    items(items, key = key, contentType = { "tile" }) { tile(it) }
+                }
             }
         }
     }
@@ -766,8 +788,10 @@ private fun PlaylistsTab(library: ZeroMixLibrary, viewModel: MusicViewModel, nav
         }
     }
 
+    val state = rememberLazyListState()
+    ScrollToTopOnTap(ZeroMixTab.PLAYLISTS, state)
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding()) {
+        LazyColumn(Modifier.fillMaxSize(), state, contentPadding = listPadding()) {
             item(key = "search") {
                 SearchBar(navigator.openMenu, navigator.openSearch, Modifier.padding(horizontal = contentMargin()))
             }

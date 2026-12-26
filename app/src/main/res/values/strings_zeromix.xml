@@ -155,4 +155,18 @@
     <string name="zm_tag_remove_cover">Remove cover</string>
     <string name="zm_tag_find_cover">Find cover online</string>
     <string name="zm_tag_edit_lyrics">Edit lyrics</string>
+
+    <string name="zm_play_on_device">Play on another device</string>
+    <string name="zm_save_queue">Save playing queue</string>
+    <string name="zm_clear_queue">Clear playing queue</string>
+    <string name="zm_queue_saved">Saved as %1$s</string>
+    <string name="zm_go_to_album">Go to album</string>
+    <string name="zm_go_to_artist">Go to artist</string>
+    <string name="zm_go_to_album_artist">Go to album artist</string>
+    <string name="zm_go_to_folder">Go to folder</string>
+    <string name="zm_add_to_playlist">Add to playlist</string>
+    <string name="zm_details">Details</string>
+    <string name="zm_share">Share</string>
+    <string name="zm_widget_black">Black</string>
+    <string name="zm_widget_black_desc">White text and buttons on pure black</string>
 </resources>

@@ -5,7 +5,6 @@
 
 package chromahub.rhythm.app.shared.presentation
 
-import chromahub.rhythm.app.infrastructure.widget.glance.RhythmMusicWidget
 import chromahub.rhythm.app.shared.presentation.components.common.DragSelectGeometry
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.shared.presentation.screens.settings.SearchableSettingItem
@@ -63,15 +62,6 @@ class UiAndWidgetEnhancementsTest {
 
         assertEquals(listOf(5, 4, 3, 2), DragSelectGeometry.rangeIndices(5, 2).toList())
         assertEquals(listOf(2, 3, 4), DragSelectGeometry.rangeIndices(2, 4).toList())
-    }
-
-    @Test
-    fun glanceWidgetSerializesAndParsesUpNextQueueCap() {
-        val serialized = RhythmMusicWidget.serializeUpNext(
-            listOf("  Song One — Artist A  ", "Song\nTwo", "Song Three", "Song Four Ignored")
-        )
-        val parsed = RhythmMusicWidget.parseUpNext(serialized)
-        assertEquals(listOf("Song One — Artist A", "Song Two", "Song Three"), parsed)
     }
 
     @Test

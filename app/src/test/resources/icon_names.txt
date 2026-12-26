@@ -67,6 +67,7 @@ chevron_left
 chevron_right
 circle
 clear
+clear_all
 close
 cloud
 cloud_circle

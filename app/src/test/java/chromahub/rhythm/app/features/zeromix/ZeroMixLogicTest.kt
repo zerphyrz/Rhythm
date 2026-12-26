@@ -95,6 +95,17 @@ class ZeroMixLogicTest {
     }
 
     @Test
+    fun `the folder of a song is found from any depth`() {
+        val song = Song("7", "t", "x", "a", duration = 1, uri = TestUri("file", "/7.opus"))
+        val deep = FolderNode("Deep", "d", songs = listOf(song))
+        val between = FolderNode("Between", "b", subFolders = mapOf("Deep" to deep))
+        val root = FolderNode("Music", "m", subFolders = mapOf("Between" to between, "Other" to FolderNode("Other", "o")))
+        assertEquals(listOf("Between"), root.trailTo("7"))
+        assertEquals(emptyList<String>(), deep.trailTo("7"))
+        assertNull(root.trailTo("8"))
+    }
+
+    @Test
     fun `times`() {
         assertEquals("03:05", formatTrackTime(185_900))
         assertEquals("1:01:01", formatTrackTime(3_661_000))

@@ -276,9 +276,9 @@ private fun libraryTabFromId(tabId: String?): LibraryTab {
     }
 }
 
-private const val ZEROMIX_FOLDERS_ROUTE = "zeromix_folders"
+internal const val ZEROMIX_FOLDERS_ROUTE = "zeromix_folders"
 private const val ZEROMIX_COLLECTION_ROUTE = "zeromix_songs"
-private const val ZEROMIX_TAGS_ROUTE = "zeromix_tags"
+internal const val ZEROMIX_TAGS_ROUTE = "zeromix_tags"
 
 private fun LibraryTab.toZeroMixTab(): ZeroMixTab? = when (this) {
     LibraryTab.SONGS -> ZeroMixTab.SONGS
@@ -2383,8 +2383,14 @@ private fun LocalNavigationContent(
                         )
                 }
 
-                composable(ZEROMIX_FOLDERS_ROUTE) {
-                    ZeroMixFoldersScreen(zeroMixLibrary, viewModel, appSettings, zeroMixNavigator, navigateBackOrToLanding)
+                composable(
+                    route = "$ZEROMIX_FOLDERS_ROUTE?song={song}",
+                    arguments = listOf(navArgument("song") { type = NavType.StringType; nullable = true })
+                ) { entry ->
+                    ZeroMixFoldersScreen(
+                        zeroMixLibrary, viewModel, appSettings, zeroMixNavigator, navigateBackOrToLanding,
+                        songId = entry.arguments?.getString("song")
+                    )
                 }
 
                 composable(

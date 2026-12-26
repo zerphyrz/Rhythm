@@ -78,7 +78,7 @@ fun zeroMixColorScheme(accent: Color, dark: Boolean, extraDark: Boolean): ColorS
             surface = background,
             onSurface = Color.White,
             surfaceVariant = Color(0xFF242424),
-            onSurfaceVariant = Color(0xFF9E9E9E),
+            onSurfaceVariant = Color(0xFFC4C4C4),
             surfaceTint = accent,
             surfaceDim = background,
             surfaceBright = Color(0xFF303030),

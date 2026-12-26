@@ -44,7 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -76,6 +76,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -90,6 +92,7 @@ import chromahub.rhythm.app.R
 import chromahub.rhythm.app.shared.data.model.Song
 import chromahub.rhythm.app.shared.presentation.components.icons.MaterialSymbolIcon
 import chromahub.rhythm.app.util.M3ImageUtils
+import chromahub.rhythm.app.util.OutputSwitcherHelper
 import chromahub.rhythm.app.util.windowScreenWidthDp
 import kotlin.math.abs
 
@@ -103,10 +106,11 @@ internal fun contentMargin(): Dp = when {
     else -> 16.dp
 }
 
-enum class ZeroMixTab(val titleRes: Int, val icon: MaterialSymbolIcon) {
-    HOME(R.string.zm_home, MaterialSymbolIcon("home")),
+/** [outlined] and [solid] are drawings that replace the symbol where it differs from the design. */
+enum class ZeroMixTab(val titleRes: Int, val icon: MaterialSymbolIcon, val outlined: Int? = null, val solid: Int? = null) {
+    HOME(R.string.zm_home, MaterialSymbolIcon("home"), R.drawable.ic_tab_home, R.drawable.ic_tab_home_filled),
     ALBUMS(R.string.zm_albums, MaterialSymbolIcon("album")),
-    SONGS(R.string.zm_songs, MaterialSymbolIcon("music_note")),
+    SONGS(R.string.zm_songs, MaterialSymbolIcon("music_note"), R.drawable.ic_tab_songs),
     PLAYLISTS(R.string.zm_playlists, MaterialSymbolIcon("queue_music")),
     ARTISTS(R.string.zm_artists, MaterialSymbolIcon("artist"))
 }
@@ -115,7 +119,6 @@ enum class ZeroMixTab(val titleRes: Int, val icon: MaterialSymbolIcon) {
 fun ZeroMixBottomBar(selected: ZeroMixTab, onSelect: (ZeroMixTab) -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().background(colors.surfaceContainer)) {
-        HorizontalDivider(thickness = 1.dp, color = colors.outlineVariant.copy(alpha = 0.3f))
         Box(
             Modifier
                 .fillMaxWidth()
@@ -136,7 +139,9 @@ fun ZeroMixBottomBar(selected: ZeroMixTab, onSelect: (ZeroMixTab) -> Unit, modif
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .selectable(selected = isSelected, role = Role.Tab) { onSelect(tab) },
+                            .selectable(selected = isSelected, role = Role.Tab) {
+                                if (isSelected) tabTappedAgain.tryEmit(tab) else onSelect(tab)
+                            },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
@@ -147,12 +152,14 @@ fun ZeroMixBottomBar(selected: ZeroMixTab, onSelect: (ZeroMixTab) -> Unit, modif
                                 .background(if (isSelected) colors.secondaryContainer else Color.Transparent),
                             contentAlignment = Alignment.Center
                         ) {
-                            SymbolIcon(
-                                imageVector = if (isSelected) tab.icon.filled() else tab.icon,
-                                contentDescription = if (isSelected) null else title,
-                                modifier = Modifier.size(24.dp),
-                                tint = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant
-                            )
+                            val drawing = if (isSelected) tab.solid else tab.outlined
+                            val label = if (isSelected) null else title
+                            val tint = if (isSelected) colors.onSecondaryContainer else colors.onSurfaceVariant
+                            if (drawing != null) {
+                                Icon(painterResource(drawing), label, Modifier.size(24.dp), tint)
+                            } else {
+                                SymbolIcon(if (isSelected) tab.icon.filled() else tab.icon, label, Modifier.size(24.dp), tint)
+                            }
                         }
                         if (isSelected) {
                             Text(
@@ -227,7 +234,7 @@ fun ZeroMixMiniPlayer(
             Text(
                 text = song.artist,
                 color = colors.onSurfaceVariant,
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 lineHeight = 18.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -246,6 +253,7 @@ fun ZeroMixMiniPlayer(
 
 @Composable
 internal fun SearchBar(onMenuClick: () -> Unit, onSearchClick: () -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     val colors = MaterialTheme.colorScheme
     Row(
         modifier
@@ -255,23 +263,32 @@ internal fun SearchBar(onMenuClick: () -> Unit, onSearchClick: () -> Unit, modif
             .clip(CircleShape)
             .background(colors.surfaceContainer)
             .clickable(role = Role.Button, onClick = onSearchClick)
-            .padding(start = 4.dp, end = 20.dp),
+            .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onMenuClick) {
             SymbolIcon(
                 imageVector = MaterialSymbolIcon("menu"),
                 contentDescription = stringResource(R.string.zm_open_menu),
-                tint = colors.onSurface.copy(alpha = 0.75f)
+                tint = colors.onSurfaceVariant
             )
         }
         Text(
             text = stringResource(R.string.zm_search_hint),
-            modifier = Modifier.padding(start = 4.dp),
-            color = colors.onSurface.copy(alpha = 0.7f),
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+            color = colors.onSurfaceVariant,
             fontSize = 17.sp,
-            maxLines = 1
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
+        IconButton(onClick = { OutputSwitcherHelper.showOutputSwitcher(context) }) {
+            SymbolIcon(
+                imageVector = MaterialSymbolIcon("cast"),
+                contentDescription = stringResource(R.string.zm_play_on_device),
+                tint = colors.onSurfaceVariant
+            )
+        }
     }
 }
 
@@ -292,7 +309,7 @@ internal fun <T> SortButton(
         TextButton(onClick = { open = true }, contentPadding = PaddingValues(horizontal = 8.dp)) {
             Text(
                 text = choices.firstOrNull { it.value == selected }?.label ?: choices.first().label,
-                color = colors.onSurface.copy(alpha = 0.7f),
+                color = colors.onSurfaceVariant,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -300,7 +317,7 @@ internal fun <T> SortButton(
                 imageVector = MaterialSymbolIcon(if (ascending) "arrow_upward" else "arrow_downward"),
                 contentDescription = stringResource(R.string.zm_sort_reverse),
                 modifier = Modifier.padding(start = 6.dp).size(18.dp),
-                tint = colors.onSurface.copy(alpha = 0.7f)
+                tint = colors.onSurfaceVariant
             )
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = colors.surfaceContainerHigh) {

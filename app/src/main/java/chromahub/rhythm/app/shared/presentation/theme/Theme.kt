@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import chromahub.rhythm.app.features.zeromix.ZeroMixDefaults
 import chromahub.rhythm.app.features.zeromix.zeroMixColorScheme
 import chromahub.rhythm.app.shared.data.model.AppSettings
@@ -325,11 +324,11 @@ fun RhythmTheme(
                 background = Color.Black,
                 surface = Color.Black,
                 surfaceVariant = Color(0xFF121212),
-                surfaceContainer = if (dynamicColor) lerp(baseScheme.surfaceContainer, Color.Black, 0.5f) else Color(0xFF121212),
-                surfaceContainerLow = if (dynamicColor) lerp(baseScheme.surfaceContainerLow, Color.Black, 0.65f) else Color(0xFF0A0A0A),
+                surfaceContainer = if (dynamicColor) baseScheme.surfaceContainer.dimmed(0.5f) else Color(0xFF121212),
+                surfaceContainerLow = if (dynamicColor) baseScheme.surfaceContainerLow.dimmed(0.35f) else Color(0xFF0A0A0A),
                 surfaceContainerLowest = Color.Black,
-                surfaceContainerHigh = if (dynamicColor) lerp(baseScheme.surfaceContainerHigh, Color.Black, 0.3f) else Color(0xFF1E1E1E),
-                surfaceContainerHighest = if (dynamicColor) lerp(baseScheme.surfaceContainerHighest, Color.Black, 0.2f) else Color(0xFF2A2A2A),
+                surfaceContainerHigh = if (dynamicColor) baseScheme.surfaceContainerHigh.dimmed(0.7f) else Color(0xFF1E1E1E),
+                surfaceContainerHighest = if (dynamicColor) baseScheme.surfaceContainerHighest.dimmed(0.8f) else Color(0xFF2A2A2A),
                 surfaceDim = Color.Black,
                 surfaceBright = Color(0xFF2A2A2A)
             )
@@ -376,3 +375,6 @@ fun RhythmTheme(
         content = content
     )
 }
+
+/** Scales the channels as they are stored; lerp to black works on lightness and comes out far darker. */
+private fun Color.dimmed(factor: Float) = Color(red * factor, green * factor, blue * factor)

@@ -48,8 +48,7 @@ object GlanceWidgetUpdater {
         hasNext: Boolean = false,
         isFavorite: Boolean = false,
         isShuffleEnabled: Boolean = false,
-        repeatMode: Int = 0,
-        upNextItems: List<String> = emptyList()
+        repeatMode: Int = 0
     ) {
         // Use the application context for every widget/state API so short-lived
         // contexts (e.g. the playback service) are never retained by Glance's
@@ -81,7 +80,6 @@ object GlanceWidgetUpdater {
             putBoolean(RhythmMusicWidget.KEY_IS_FAVORITE, isFavorite)
             putBoolean("is_shuffle", isShuffleEnabled)
             putInt("repeat_mode", repeatMode)
-            putString(RhythmMusicWidget.KEY_UP_NEXT_QUEUE, RhythmMusicWidget.serializeUpNext(upNextItems))
         }
         
         // Update Glance widget state directly using Glance state system
@@ -95,7 +93,7 @@ object GlanceWidgetUpdater {
                             val imageLoader = coil.Coil.imageLoader(appContext)
                             val request = ImageRequest.Builder(appContext)
                                 .data(artworkUri)
-                                .size(Size(150, 150))
+                                .size(Size(400, 400))
                                 .build()
                             val result = imageLoader.execute(request)
                             val loaded = (result.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
@@ -119,7 +117,7 @@ object GlanceWidgetUpdater {
                         mutablePrefs[stringPreferencesKey(RhythmMusicWidget.KEY_ALBUM_NAME)] = song.album
                         song.artworkUri?.let {
                             mutablePrefs[stringPreferencesKey(RhythmMusicWidget.KEY_ARTWORK_URI)] = it.toString()
-                        }
+                        } ?: mutablePrefs.remove(stringPreferencesKey(RhythmMusicWidget.KEY_ARTWORK_URI))
                     } else {
                         mutablePrefs.remove(stringPreferencesKey(RhythmMusicWidget.KEY_SONG_ID))
                         mutablePrefs[stringPreferencesKey(RhythmMusicWidget.KEY_SONG_TITLE)] = "ZeroMix"
@@ -133,8 +131,6 @@ object GlanceWidgetUpdater {
                     mutablePrefs[booleanPreferencesKey(RhythmMusicWidget.KEY_IS_FAVORITE)] = isFavorite
                     mutablePrefs[booleanPreferencesKey("is_shuffle")] = isShuffleEnabled
                     mutablePrefs[intPreferencesKey("repeat_mode")] = repeatMode
-                    mutablePrefs[stringPreferencesKey(RhythmMusicWidget.KEY_UP_NEXT_QUEUE)] =
-                        RhythmMusicWidget.serializeUpNext(upNextItems)
                 }
 
                 // 1. RhythmMusicWidget

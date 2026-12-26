@@ -152,9 +152,10 @@ fun getTypographyWithCustomFont(customFontFamily: FontFamily?): Typography {
 
 fun getFontFamilyByName(fontName: String): FontFamily {
     return when (fontName) {
-        "Slate", "Classic" -> FontFamily(Typeface.SERIF)
-        "JetBrains", "Typewriter" -> FontFamily(Typeface.MONOSPACE)
-        "Inter", "Modern" -> FontFamily(Typeface.SANS_SERIF)
+        // A family made from a single Typeface ignores the weight, so nothing would be bold.
+        "Slate", "Classic" -> FontFamily.Serif
+        "JetBrains", "Typewriter" -> FontFamily.Monospace
+        "Inter", "Modern" -> FontFamily.SansSerif
         "Quicksand", "Playful", "Casual" -> {
             val roundedTypeface = try {
                 Typeface.create("sans-serif-rounded", Typeface.NORMAL)
@@ -167,7 +168,7 @@ fun getFontFamilyByName(fontName: String): FontFamily {
             }
             FontFamily(roundedTypeface)
         }
-        "System" -> FontFamily(Typeface.DEFAULT)
+        "System" -> FontFamily.Default
         "Geom" -> FontFamily(Font(R.font.geom))
         else -> FontFamily(Font(R.font.geom))
     }

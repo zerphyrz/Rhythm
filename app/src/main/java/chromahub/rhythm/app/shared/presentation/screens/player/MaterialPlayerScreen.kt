@@ -139,6 +139,11 @@ import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.media3.common.Player
 import androidx.navigation.NavController
+import chromahub.rhythm.app.features.zeromix.PlayerMenu
+import chromahub.rhythm.app.features.zeromix.PlayerMenuActions
+import chromahub.rhythm.app.features.local.presentation.navigation.ZEROMIX_FOLDERS_ROUTE
+import chromahub.rhythm.app.features.local.presentation.navigation.ZEROMIX_TAGS_ROUTE
+import chromahub.rhythm.app.shared.presentation.components.dialogs.CreatePlaylistDialog
 import chromahub.rhythm.app.R
 import chromahub.rhythm.app.features.local.presentation.navigation.Screen
 import chromahub.rhythm.app.features.local.presentation.screens.LibraryTab
@@ -223,6 +228,7 @@ private class MaterialPlayerUiState {
     var candidateArtists by mutableStateOf<List<Artist>>(emptyList())
     var showArtistChooserSheet by mutableStateOf(false)
     var showCompactChipsSheet by mutableStateOf(false)
+    var showSaveQueueDialog by mutableStateOf(false)
     var selectedSongForPlaylist by mutableStateOf<Song?>(null)
     var showAddToPlaylistSheetInternal by mutableStateOf(false)
     var showAutoEQSuggestion by mutableStateOf(false)
@@ -669,6 +675,7 @@ fun MaterialPlayerScreen(
         onAddToPlaylist = onAddToPlaylist,
         onLyricsSeek = onLyricsSeek,
         actions = actions,
+        zeroMixMenu = zeroMix && !isStreamingMode,
         uiState = uiState
     )
 
@@ -1166,6 +1173,11 @@ fun MaterialPlayerScreen(
     }
 }
 
+private fun leavePlayer(navController: NavController) {
+    val inStack = runCatching { navController.getBackStackEntry(Screen.Player.route) }.isSuccess
+    if (inStack) navController.popBackStack(Screen.Player.route, inclusive = true)
+}
+
 private fun openMaterialArtistForSong(
     currentSong: Song,
     artists: List<Artist>,
@@ -1182,15 +1194,7 @@ private fun openMaterialArtistForSong(
     )
     if (artistNames.size <= 1) {
         val artistName = artistNames.firstOrNull()?.trim() ?: currentSong.artist.trim()
-        val playerInStack = try {
-            navController.getBackStackEntry(Screen.Player.route)
-            true
-        } catch (_: IllegalArgumentException) {
-            false
-        }
-        if (playerInStack) {
-            navController.popBackStack(Screen.Player.route, inclusive = true)
-        }
+        leavePlayer(navController)
         try {
             if (isStreamingMode) {
                 val serviceId = currentSong.id.substringBefore("::", "JELLYFIN")
@@ -1219,15 +1223,7 @@ private fun navigateToMaterialAlbum(
     navController: NavController,
     isStreamingMode: Boolean
 ) {
-    val playerInStack = try {
-        navController.getBackStackEntry(Screen.Player.route)
-        true
-    } catch (_: IllegalArgumentException) {
-        false
-    }
-    if (playerInStack) {
-        navController.popBackStack(Screen.Player.route, inclusive = true)
-    }
+    leavePlayer(navController)
     if (isStreamingMode) {
         try {
             navController.navigate("streaming_album/${Uri.encode(id)}?albumName=${Uri.encode(title)}") {
@@ -1610,11 +1606,49 @@ private fun MaterialPlayerControlAndToolSheets(
     onAddToPlaylist: () -> Unit,
     onLyricsSeek: ((Long) -> Unit)?,
     actions: MaterialPlayerActions,
+    zeroMixMenu: Boolean,
     uiState: MaterialPlayerUiState
 ) {
     val haptic = LocalHapticFeedback.current
 
-    if (uiState.showCompactChipsSheet) {
+    if (uiState.showCompactChipsSheet && zeroMixMenu) {
+        PlayerMenu(
+            actions = PlayerMenuActions(
+                equalizer = { navController.navigate(Screen.Equalizer.route) { launchSingleTop = true } },
+                saveQueue = { uiState.showSaveQueueDialog = true },
+                clearQueue = musicViewModel::clearQueue,
+                goToAlbum = actions.openCurrentSongAlbum,
+                goToArtist = { song?.let(actions.openArtistForSong) },
+                goToAlbumArtist = {
+                    val name = song?.albumArtist?.trim()?.takeUnless { it.isEmpty() || it.equals("<unknown>", ignoreCase = true) }
+                    if (name != null) {
+                        leavePlayer(navController)
+                        navController.navigate(Screen.ArtistDetail.createRoute(name))
+                    } else {
+                        song?.let(actions.openArtistForSong)
+                    }
+                },
+                goToFolder = {
+                    song?.let {
+                        leavePlayer(navController)
+                        navController.navigate("$ZEROMIX_FOLDERS_ROUTE?song=${Uri.encode(it.id)}")
+                    }
+                },
+                addToPlaylist = onAddToPlaylist,
+                editTags = {
+                    song?.let {
+                        leavePlayer(navController)
+                        navController.navigate("$ZEROMIX_TAGS_ROUTE/${Uri.encode(it.id)}") { launchSingleTop = true }
+                    }
+                },
+                editLyrics = { uiState.showLyricsEditorDialog = true },
+                details = { uiState.showSongInfoSheet = true },
+                share = actions.shareSong,
+                bookmarks = { uiState.showBookmarksSheet = true }
+            ),
+            onDismiss = { uiState.showCompactChipsSheet = false }
+        )
+    } else if (uiState.showCompactChipsSheet) {
         val compactChipsSheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -1652,6 +1686,23 @@ private fun MaterialPlayerControlAndToolSheets(
             haptic = haptic,
             isExtraSmallWidth = metrics.isExtraSmallWidth,
             isCompactWidth = metrics.isCompactWidth
+        )
+    }
+
+    if (uiState.showSaveQueueDialog) {
+        val context = LocalContext.current
+        CreatePlaylistDialog(
+            onDismiss = { uiState.showSaveQueueDialog = false },
+            onConfirm = { name ->
+                uiState.showSaveQueueDialog = false
+                musicViewModel.createPlaylist(
+                    name = name,
+                    songs = musicViewModel.currentQueue.value.songs.distinctBy { it.id },
+                    onCreated = {
+                        Toast.makeText(context, context.getString(R.string.zm_queue_saved, name), Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
         )
     }
 

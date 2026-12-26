@@ -8158,6 +8158,7 @@ private fun WidgetAppearanceSection(
     var showThemeSheet by remember { mutableStateOf(false) }
 
     val themeName = when (widgetTheme) {
+        chromahub.rhythm.app.infrastructure.widget.glance.WIDGET_THEME_BLACK -> context.getString(R.string.zm_widget_black)
         1 -> context.getString(R.string.widget_theme_solid_dark)
         2 -> context.getString(R.string.widget_theme_translucent_dark)
         3 -> context.getString(R.string.widget_theme_solid_purple)

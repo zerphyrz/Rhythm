@@ -58,6 +58,7 @@ import chromahub.rhythm.app.util.HapticType
 import chromahub.rhythm.app.infrastructure.widget.glance.GlanceWidgetUpdater
 import chromahub.rhythm.app.infrastructure.widget.glance.RhythmWidgetReceiver
 import chromahub.rhythm.app.R
+import chromahub.rhythm.app.infrastructure.widget.glance.WIDGET_THEME_BLACK
 import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -200,6 +201,7 @@ fun WidgetSettingsScreen(
                             title = { Text(stringResource(R.string.widgetsettingsscreen_widget_theme)) },
                             description = {
                                 val themeName = when (widgetTheme) {
+                                    WIDGET_THEME_BLACK -> stringResource(R.string.zm_widget_black)
                                     1 -> stringResource(R.string.widget_theme_solid_dark)
                                     2 -> stringResource(R.string.widget_theme_translucent_dark)
                                     3 -> stringResource(R.string.widget_theme_solid_purple)
@@ -793,6 +795,7 @@ fun WidgetThemeSheet(
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
 
     val themes = listOf(
+        Triple(WIDGET_THEME_BLACK, stringResource(R.string.zm_widget_black), stringResource(R.string.zm_widget_black_desc)),
         Triple(0, stringResource(R.string.widget_theme_dynamic_system), stringResource(R.string.widget_theme_dynamic_desc)),
         Triple(1, stringResource(R.string.widget_theme_solid_dark), stringResource(R.string.widget_theme_solid_dark_desc)),
         Triple(2, stringResource(R.string.widget_theme_translucent_dark), stringResource(R.string.widget_theme_translucent_dark_desc)),
@@ -832,7 +835,7 @@ fun WidgetThemeSheet(
                 themes.forEachIndexed { index, (value, name, desc) ->
                     val isSelected = currentTheme == value
                     val icon = when (value) {
-                        1 -> MaterialSymbolIcon("dark_mode", filled = true)
+                        1, WIDGET_THEME_BLACK -> MaterialSymbolIcon("dark_mode", filled = true)
                         2 -> MaterialSymbolIcon("opacity")
                         3 -> MaterialSymbolIcon("palette")
                         else -> MaterialSymbolIcon("auto_awesome")

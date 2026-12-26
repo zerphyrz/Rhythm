@@ -5,6 +5,7 @@
 
 package chromahub.rhythm.app.shared.data.model
 
+import chromahub.rhythm.app.infrastructure.widget.glance.WIDGET_THEME_BLACK
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
@@ -6067,8 +6068,8 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         _widgetShowAlbum.value = prefs.getBoolean(KEY_WIDGET_SHOW_ALBUM, false)
         _widgetCornerRadius.value = prefs.getInt(KEY_WIDGET_CORNER_RADIUS, 28)
         _widgetAutoUpdate.value = prefs.getBoolean(KEY_WIDGET_AUTO_UPDATE, true)
-        _widgetShowFavoriteButton.value = prefs.getBoolean(KEY_WIDGET_SHOW_FAVORITE_BUTTON, true)
-        _widgetTheme.value = prefs.getInt(KEY_WIDGET_THEME, 0)
+        _widgetShowFavoriteButton.value = prefs.getBoolean(KEY_WIDGET_SHOW_FAVORITE_BUTTON, false)
+        _widgetTheme.value = prefs.getInt(KEY_WIDGET_THEME, WIDGET_THEME_BLACK)
         _widgetCookieBottomLeft.value = prefs.getInt(KEY_WIDGET_COOKIE_BOTTOM_LEFT, 3)
         _widgetCookieBottomRight.value = prefs.getInt(KEY_WIDGET_COOKIE_BOTTOM_RIGHT, 4)
         _widgetStatsRange.value = prefs.getInt(KEY_WIDGET_STATS_RANGE, 0)
@@ -6350,14 +6351,14 @@ private val _autoCheckForUpdates = MutableStateFlow(prefs.getBoolean(KEY_AUTO_CH
         prefs.edit { putBoolean(KEY_WIDGET_AUTO_UPDATE, value) }
     }
     
-    private val _widgetShowFavoriteButton = MutableStateFlow(prefs.getBoolean(KEY_WIDGET_SHOW_FAVORITE_BUTTON, true))
+    private val _widgetShowFavoriteButton = MutableStateFlow(prefs.getBoolean(KEY_WIDGET_SHOW_FAVORITE_BUTTON, false))
     val widgetShowFavoriteButton: StateFlow<Boolean> = _widgetShowFavoriteButton.asStateFlow()
     fun setWidgetShowFavoriteButton(value: Boolean) {
         _widgetShowFavoriteButton.value = value
         prefs.edit { putBoolean(KEY_WIDGET_SHOW_FAVORITE_BUTTON, value) }
     }
     
-    private val _widgetTheme = MutableStateFlow(prefs.getInt(KEY_WIDGET_THEME, 0))
+    private val _widgetTheme = MutableStateFlow(prefs.getInt(KEY_WIDGET_THEME, WIDGET_THEME_BLACK))
     val widgetTheme: StateFlow<Int> = _widgetTheme.asStateFlow()
     fun setWidgetTheme(value: Int) {
         _widgetTheme.value = value

@@ -17,11 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,16 +105,19 @@ private fun SongListScreen(
                 }
             }
         } else {
-            LazyColumn(contentPadding = bottomPadding()) {
-                item(key = "header") { SongCountHeader(songs, viewModel) }
-                itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
-                    SongRow(
-                        song = song,
-                        isCurrent = song.id == library.currentSong?.id,
-                        isPlaying = library.isPlaying,
-                        onClick = { viewModel.playQueue(songs, enableShuffle = false, startIndex = index) },
-                        onMenuClick = { songMenu = song }
-                    )
+            val state = rememberLazyListState()
+            WithScrollHandle(state) {
+                LazyColumn(Modifier.fillMaxSize(), state, contentPadding = bottomPadding()) {
+                    item(key = "header") { SongCountHeader(songs, viewModel) }
+                    itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
+                        SongRow(
+                            song = song,
+                            isCurrent = song.id == library.currentSong?.id,
+                            isPlaying = library.isPlaying,
+                            onClick = { viewModel.playQueue(songs, enableShuffle = false, startIndex = index) },
+                            onMenuClick = { songMenu = song }
+                        )
+                    }
                 }
             }
         }
@@ -124,7 +130,7 @@ private fun bottomPadding() = PaddingValues(bottom = LocalMiniPlayerPadding.curr
 
 @Composable
 private fun SongCountHeader(songs: List<Song>, viewModel: MusicViewModel) {
-    val tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+    val tint = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         Modifier.fillMaxWidth().padding(start = contentMargin(), end = contentMargin() - 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -149,6 +155,12 @@ internal fun FolderNode.firstBranch(): FolderNode {
     return node
 }
 
+/** Names of the folders to open, from here to the one that holds the song. */
+internal fun FolderNode.trailTo(songId: String): List<String>? {
+    if (songs.any { it.id == songId }) return emptyList()
+    return subFolders.firstNotNullOfOrNull { (name, node) -> node.firstBranch().trailTo(songId)?.let { listOf(name) + it } }
+}
+
 internal fun FolderNode.allSongs(): List<Song> = songs + subFolders.values.flatMap { it.allSongs() }
 
 @Composable
@@ -157,16 +169,27 @@ fun ZeroMixFoldersScreen(
     viewModel: MusicViewModel,
     appSettings: AppSettings,
     navigator: ZeroMixNavigator,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    songId: String? = null
 ) {
     val tree by viewModel.folderTree.collectAsState()
     val visibleIds = remember(library.songs) { library.songs.mapTo(HashSet()) { it.id } }
     val root = remember(tree) { tree?.firstBranch() }
     // Names of the opened folders below the root.
     var trail by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // With a song given, the screen starts in its folder and going back leaves from there.
+    var start by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var opened by rememberSaveable { mutableStateOf(songId == null) }
+    LaunchedEffect(root) {
+        if (!opened && root != null) {
+            start = root.trailTo(songId.orEmpty()).orEmpty()
+            trail = start
+            opened = true
+        }
+    }
     val folder = trail.fold(root) { node, name -> node?.subFolders?.get(name)?.firstBranch() } ?: root
     var songMenu by remember { mutableStateOf<Song?>(null) }
-    val goUp = { if (trail.isEmpty()) onBack() else trail = trail.dropLast(1) }
+    val goUp = { if (trail.isEmpty() || (start.isNotEmpty() && trail == start)) onBack() else trail = trail.dropLast(1) }
 
     BackHandler(enabled = trail.isNotEmpty()) { goUp() }
 
@@ -184,33 +207,36 @@ fun ZeroMixFoldersScreen(
         val songs = remember(folder, visibleIds) {
             folder?.songs.orEmpty().filter { it.id in visibleIds }.sortedBy { it.title.lowercase() }
         }
-        LazyColumn(contentPadding = bottomPadding()) {
-            items(folders, key = { "folder:${it.first}" }) { (name, node, content) ->
-                ItemRow(
-                    title = node.name,
-                    subtitle = pluralStringResource(R.plurals.zm_song_count, content.size, content.size),
-                    onClick = { trail = trail + name },
-                    menu = listOf(
-                        R.string.zm_play_now to { viewModel.playSongs(content) },
-                        R.string.zm_shuffle to { viewModel.playShuffled(content) },
-                        R.string.zm_add_to_queue to { content.forEach(viewModel::addSongToQueue) }
+        val state = remember(folder) { LazyListState() }
+        WithScrollHandle(state) {
+            LazyColumn(Modifier.fillMaxSize(), state, contentPadding = bottomPadding()) {
+                items(folders, key = { "folder:${it.first}" }) { (name, node, content) ->
+                    ItemRow(
+                        title = node.name,
+                        subtitle = pluralStringResource(R.plurals.zm_song_count, content.size, content.size),
+                        onClick = { trail = trail + name },
+                        menu = listOf(
+                            R.string.zm_play_now to { viewModel.playSongs(content) },
+                            R.string.zm_shuffle to { viewModel.playShuffled(content) },
+                            R.string.zm_add_to_queue to { content.forEach(viewModel::addSongToQueue) }
+                        )
+                    ) { IconTile("folder", MaterialTheme.colorScheme.primary) }
+                }
+                if (songs.isNotEmpty()) {
+                    item(key = "header") { SongCountHeader(songs, viewModel) }
+                }
+                itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
+                    SongRow(
+                        song = song,
+                        isCurrent = song.id == library.currentSong?.id,
+                        isPlaying = library.isPlaying,
+                        onClick = { viewModel.playQueue(songs, enableShuffle = false, startIndex = index) },
+                        onMenuClick = { songMenu = song }
                     )
-                ) { IconTile("folder", MaterialTheme.colorScheme.primary) }
-            }
-            if (songs.isNotEmpty()) {
-                item(key = "header") { SongCountHeader(songs, viewModel) }
-            }
-            itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
-                SongRow(
-                    song = song,
-                    isCurrent = song.id == library.currentSong?.id,
-                    isPlaying = library.isPlaying,
-                    onClick = { viewModel.playQueue(songs, enableShuffle = false, startIndex = index) },
-                    onMenuClick = { songMenu = song }
-                )
-            }
-            if (folder != null && folders.isEmpty() && songs.isEmpty()) {
-                item(key = "empty") { NoSongs(viewModel) }
+                }
+                if (folder != null && folders.isEmpty() && songs.isEmpty()) {
+                    item(key = "empty") { NoSongs(viewModel) }
+                }
             }
         }
     }
