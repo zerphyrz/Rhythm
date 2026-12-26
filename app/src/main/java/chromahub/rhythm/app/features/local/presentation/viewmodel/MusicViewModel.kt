@@ -84,6 +84,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import chromahub.rhythm.app.infrastructure.service.player.AbLoop
+import chromahub.rhythm.app.infrastructure.service.player.AbLoopController
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
@@ -4783,12 +4785,14 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 lastMonotonicPositionMs = 0L
             }
 
-            val rawPosition = controller.currentPosition
+            val loop = AbLoopController.loop.value?.takeIf { it.isComplete && it.mediaId == currentSongId }
+            val rawPosition = loop?.wrap(controller.currentPosition) ?: controller.currentPosition
             val isPlayingNow = controller.isPlaying
 
             // Allow backward updates if paused, intentional seek (> 1000ms jump), or song reset
             val effectivePosition = if (
                 !isPlayingNow ||
+                loop != null ||
                 rawPosition >= lastMonotonicPositionMs ||
                 (lastMonotonicPositionMs - rawPosition) > 1000L
             ) {
@@ -4814,7 +4818,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun currentPositionSnapshot(): Long {
         val controller = mediaController ?: return _currentPositionMs.value
         if (!controller.isConnected) return _currentPositionMs.value
-        return runCatching { controller.currentPosition }.getOrDefault(_currentPositionMs.value)
+        return runCatching {
+            val position = controller.currentPosition
+            AbLoopController.loop.value?.takeIf { it.mediaId == _currentSong.value?.id }?.wrap(position) ?: position
+        }.getOrDefault(_currentPositionMs.value)
     }
 
     private fun resolvePlaybackDuration(controller: MediaController): Long {
@@ -9819,6 +9826,32 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val currentSpeed = appSettings.playbackSpeed.value.coerceIn(0.25f, 3.0f)
         mediaController?.playbackParameters = androidx.media3.common.PlaybackParameters(currentSpeed, clamped)
     }
+
+    /** Changes tempo and pitch together, as one update to the player. */
+    fun setTempoAndPitch(speed: Float, pitch: Float) {
+        val clampedSpeed = speed.coerceIn(0.25f, 3.0f)
+        val clampedPitch = pitch.coerceIn(0.5f, 2.0f)
+        mediaController?.playbackParameters = androidx.media3.common.PlaybackParameters(clampedSpeed, clampedPitch)
+        appSettings.setPlaybackSpeed(clampedSpeed)
+        appSettings.setPlaybackPitch(clampedPitch)
+    }
+
+    // A-B loop
+    val abLoop: StateFlow<AbLoop?> = AbLoopController.loop
+
+    fun setLoopStart(positionMs: Long = currentPositionSnapshot()) {
+        val song = _currentSong.value ?: return
+        AbLoopController.setStart(song.id, positionMs, loopDurationMs(song))
+    }
+
+    fun setLoopEnd(positionMs: Long = currentPositionSnapshot()) {
+        val song = _currentSong.value ?: return
+        AbLoopController.setEnd(song.id, positionMs, loopDurationMs(song))
+    }
+
+    fun clearLoop() = AbLoopController.clear()
+
+    private fun loopDurationMs(song: Song): Long = _duration.value.takeIf { it > 0 } ?: song.duration
 
     // Enhanced play tracking with user preferences
     private fun updateListeningStats(song: Song) {

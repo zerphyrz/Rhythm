@@ -59,6 +59,10 @@ import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
 import chromahub.rhythm.app.util.calculateVolumeIn
 import chromahub.rhythm.app.util.calculateVolumeOut
 import chromahub.rhythm.app.util.envelope
+import chromahub.rhythm.app.infrastructure.audio.dsp.LoopRegion
+import chromahub.rhythm.app.infrastructure.audio.dsp.LoopingAudioSink
+import chromahub.rhythm.app.infrastructure.audio.dsp.TempoPitchAudioProcessor
+import chromahub.rhythm.nativeaudio.NativeTempoPitch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -97,6 +101,7 @@ class RhythmPlayerEngine(
     private val appContext: Context = context.applicationContext ?: context
     companion object {
         private const val TAG = "RhythmPlayerEngine"
+        private const val MAX_LOOP_CAPTURE_BYTES = 48L * 1024 * 1024
         private const val PREF_OFFLOAD_FAILED_FINGERPRINT = "offload_failed_build_fingerprint"
     }
 
@@ -147,6 +152,7 @@ class RhythmPlayerEngine(
 
     @Volatile
     private var internalTempoSyncActive: Boolean = false
+    private val loopingSinks = java.util.IdentityHashMap<Player, LoopingAudioSink>()
     private var preTempoSyncPlaybackParameters: PlaybackParameters? = null
 
     val isInternalTempoSyncActive: Boolean
@@ -285,6 +291,25 @@ class RhythmPlayerEngine(
             }
         }
 
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            AbLoopController.onSongChanged(mediaItem?.mediaId)
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            if (reason != Player.DISCONTINUITY_REASON_SEEK) return
+            val loop = AbLoopController.loop.value ?: return
+            val region = loop.takeIf { it.mediaId == newPosition.mediaItem?.mediaId }?.toRegion() ?: return
+            val leadInMs = 2 * LoopingAudioSink.LEAD_IN_US / 1000
+            // Seeking out of the loop goes back to its start.
+            if (newPosition.positionMs < region.startUs / 1000 - leadInMs || newPosition.positionMs >= region.endUs / 1000) {
+                scope.launch { restartLoop(region) }
+            }
+        }
+
         override fun onVolumeChanged(volume: Float) {
             if (!transitionRunning && !isInternalVolumeAdjustment) {
                 userVolume = volume
@@ -344,12 +369,14 @@ class RhythmPlayerEngine(
         if (::playerA.isInitialized) {
             try {
                 detachAnalyticsListener(playerA)
+                loopingSinks.remove(playerA)
                 playerA.release()
             } catch (_: Exception) {}
         }
         if (::playerB.isInitialized) {
             try {
                 detachAnalyticsListener(playerB)
+                loopingSinks.remove(playerB)
                 playerB.release()
             } catch (_: Exception) {}
         }
@@ -464,6 +491,7 @@ class RhythmPlayerEngine(
                     updateTrackSelectionParameters()
                 }
             }
+            launch { AbLoopController.loop.collect { applyLoop(it) } }
             launch { appSettings.gaplessPlayback.collect { updateTrackSelectionParameters() } }
             launch { appSettings.skipSilenceEnabled.collect { updateTrackSelectionParameters() } }
             launch {
@@ -487,6 +515,25 @@ class RhythmPlayerEngine(
                 } catch (_: Exception) {}
             }
         }
+    }
+
+    private fun applyLoop(loop: AbLoop?) {
+        val region = loop?.takeIf { it.mediaId == playerA.currentMediaItem?.mediaId }?.toRegion()
+        // Finish a running crossfade first: it decides which player is the master.
+        if (region != null) snapCompleteTransition()
+        loopingSinks.forEach { (player, sink) -> sink.region = region.takeIf { player === playerA } }
+        updateTrackSelectionParameters()
+        if (region != null) restartLoop(region)
+    }
+
+    private fun AbLoop.toRegion(): LoopRegion? {
+        if (startMs == null || endMs == null) return null
+        return LoopRegion(startUs = startMs * 1000, endUs = endMs * 1000)
+    }
+
+    private fun restartLoop(region: LoopRegion) {
+        if (loopingSinks[playerA]?.region != region) return
+        playerA.seekTo(((region.startUs - LoopingAudioSink.LEAD_IN_US) / 1000).coerceAtLeast(0L))
     }
 
     private fun requestAudioFocus() {
@@ -574,6 +621,7 @@ class RhythmPlayerEngine(
             decoders
         }
 
+        var loopingSink: LoopingAudioSink? = null
         val renderersFactory = object : DefaultRenderersFactory(appContext) {
             override fun buildAudioSink(
                 context: Context,
@@ -620,13 +668,18 @@ class RhythmPlayerEngine(
                     /* silenceThresholdLevel = */ 40.toShort()
                 )
                 val safeSilenceSkippingProcessor = SafeSilenceSkippingAudioProcessor(silenceSkippingDelegate)
+                // Sonic is tuned for speech and restarts on every change; only used if ours cannot load.
+                val tempoProcessor = if (NativeTempoPitch.isAvailable) TempoPitchAudioProcessor() else null
                 val sonicAudioProcessor = SonicAudioProcessor()
+                val rateProcessor: androidx.media3.common.audio.AudioProcessor = tempoProcessor ?: sonicAudioProcessor
                 val allProcessors: Array<androidx.media3.common.audio.AudioProcessor> =
-                    (listOf(safeSilenceSkippingProcessor) + processors + sonicAudioProcessor).toTypedArray()
+                    (listOf(safeSilenceSkippingProcessor) + processors + rateProcessor).toTypedArray()
                 val processorChain = object : androidx.media3.common.audio.AudioProcessorChain {
                     override fun getAudioProcessors(): Array<androidx.media3.common.audio.AudioProcessor> = allProcessors
 
                     override fun applyPlaybackParameters(playbackParameters: PlaybackParameters): PlaybackParameters {
+                        // The tempo processor is driven directly; report what it is doing right now.
+                        if (tempoProcessor != null) return PlaybackParameters(tempoProcessor.speed, tempoProcessor.pitch)
                         sonicAudioProcessor.setSpeed(playbackParameters.speed)
                         sonicAudioProcessor.setPitch(playbackParameters.pitch)
                         return playbackParameters
@@ -638,6 +691,7 @@ class RhythmPlayerEngine(
                     }
 
                     override fun getMediaDuration(playoutDuration: Long): Long {
+                        if (tempoProcessor != null) return tempoProcessor.getMediaDuration(playoutDuration)
                         return if (sonicAudioProcessor.isActive) sonicAudioProcessor.getMediaDuration(playoutDuration) else playoutDuration
                     }
 
@@ -648,7 +702,7 @@ class RhythmPlayerEngine(
                 fun createConfiguredSink(floatEnabled: Boolean): DefaultAudioSink {
                     return DefaultAudioSink.Builder(context)
                         .setEnableFloatOutput(floatEnabled)
-                        .setEnableAudioOutputPlaybackParameters(true)
+                        .setEnableAudioOutputPlaybackParameters(tempoProcessor == null)
                         .setAudioProcessorChain(processorChain)
                         .build().apply {
                             val defaultOutputProvider =
@@ -682,15 +736,21 @@ class RhythmPlayerEngine(
                 val baseSink = createConfiguredSink(floatOutputPref)
                 val fallbackSink = if (floatOutputPref) createConfiguredSink(false) else null
 
-                return RhythmAudioSinkCoordinator(
+                val coordinator = RhythmAudioSinkCoordinator(
                     primarySink = baseSink,
                     fallbackSink = fallbackSink,
                     replayGainProcessor = replayGainProcessor,
+                    tempoProcessor = tempoProcessor,
                     isBitPerfectActive = {
                         appSettings.audioRoutingMode.value == "app"
                     },
                     onTelemetryChanged = { _pipelineTelemetry.value = it }
                 )
+                return LoopingAudioSink(
+                    sink = coordinator,
+                    maxCaptureBytes = minOf(MAX_LOOP_CAPTURE_BYTES, Runtime.getRuntime().maxMemory() / 6),
+                    onSeekToStart = { region -> scope.launch { restartLoop(region) } }
+                ).also { loopingSink = it }
             }
 
             override fun buildAudioRenderers(
@@ -755,6 +815,8 @@ class RhythmPlayerEngine(
                     try { setPreferredAudioDevice(dev) } catch (e: Exception) { Log.w(TAG, "Failed to apply preferred device", e) }
                 }
             }
+
+        loopingSink?.let { loopingSinks[player] = it }
 
         if (replayGainProcessor != null) {
             player.addListener(object : Player.Listener {
@@ -1149,6 +1211,7 @@ class RhythmPlayerEngine(
         playerA.pauseAtEndOfMediaItems = false
 
         playerA.addListener(masterPlayerListener)
+        AbLoopController.onSongChanged(playerA.currentMediaItem?.mediaId)
         _playWhenReadyFlow.value = playerA.playWhenReady
         playerA.setWakeMode(if (playerA.playWhenReady) C.WAKE_MODE_LOCAL else C.WAKE_MODE_NONE)
         playerB.setWakeMode(C.WAKE_MODE_NONE)
@@ -1298,6 +1361,7 @@ class RhythmPlayerEngine(
                 Log.w(TAG, "Failed to reset playerB standby parameters, falling back to clean rebuild", e)
                 try {
                     detachAnalyticsListener(playerB)
+                    loopingSinks.remove(playerB)
                     playerB.release()
                 } catch (_: Exception) {}
                 val otherReplayGain = if (incomingReplayGain === playerAReplayGain) playerBReplayGain else playerAReplayGain
@@ -1401,7 +1465,7 @@ class RhythmPlayerEngine(
             appSettings.isAudioOffloadActive.value &&
             (!isCrossfadeEnabled && !isEqualizerEnabled && !isReplayGainEnabled &&
              !isBassBoostEnabled && !isVirtualizerEnabled && !isMonoAudioEnabled &&
-             !isPlaybackRateModified && !isSkipSilenceEnabled && !isViperActive)
+             !AbLoopController.isLooping && !isPlaybackRateModified && !isSkipSilenceEnabled && !isViperActive)
         lastOffloadRequested = isOffloadSupported
 
         val audioOffloadPreferences = TrackSelectionParameters.AudioOffloadPreferences.Builder()
@@ -1471,10 +1535,12 @@ class RhythmPlayerEngine(
         if (::playerA.isInitialized) {
             detachAnalyticsListener(playerA)
             playerA.removeListener(masterPlayerListener)
+            loopingSinks.remove(playerA)
             playerA.release()
         }
         if (::playerB.isInitialized) {
             detachAnalyticsListener(playerB)
+            loopingSinks.remove(playerB)
             playerB.release()
         }
         isReleased = true

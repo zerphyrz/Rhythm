@@ -145,6 +145,7 @@ class TransitionController(
     }
 
     private fun canSchedule(player: Player = engine.masterPlayer): Boolean {
+        if (AbLoopController.isLooping) return false
         return TransitionSchedulingPolicy.shouldSchedule(
             isPlaying = player.isPlaying,
             crossfadeEnabled = appSettings.crossfade.value,
@@ -329,6 +330,9 @@ class TransitionController(
                     engine.masterPlayer.currentMediaItem?.let { scheduleTransitionFor(it) }
                 }
             }
+        }
+        scope.launch {
+            AbLoopController.loop.collect { reevaluateSchedule() }
         }
         scope.launch {
             appSettings.audioRoutingMode.collect { reevaluateSchedule() }

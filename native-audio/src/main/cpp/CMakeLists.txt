@@ -46,3 +46,17 @@ target_link_libraries(
     android
     log
 )
+
+# Tempo / pitch engine. Kept in its own library so it carries no audio-device dependencies.
+add_library(
+    zeromix_tempo
+    SHARED
+    tempo_pitch_engine.cpp
+    tempo_pitch_jni.cpp
+)
+
+target_include_directories(zeromix_tempo PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(zeromix_tempo SYSTEM PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+
+# Always optimised: an -O0 build cannot keep up with real time on slower phones.
+target_compile_options(zeromix_tempo PRIVATE -O3 -fno-math-errno -Wall -Wextra)
